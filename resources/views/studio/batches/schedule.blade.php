@@ -4,7 +4,7 @@
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
         {{-- Live classes --}}
         <x-ui.card :title="__('Live classes')" :padding="false">
-            <x-slot:actions><x-ui.button type="button" size="small" icon="ri-add-line" x-data @click="$dispatch('open-modal', 'live-class')">{{ __('Schedule') }}</x-ui.button></x-slot:actions>
+            <x-slot:actions><x-ui.button type="button" size="small" icon="ri-add-line" x-data @click="$dispatch('open-modal', 'live-class')">{{ __('New live class') }}</x-ui.button></x-slot:actions>
             @forelse ($batch->liveClasses as $class)
                 <div class="flex items-start gap-3 border-b border-separator-border px-4 py-3 last:border-0" x-data="{ edit: false }">
                     <div class="min-w-0 flex-1">
@@ -109,7 +109,7 @@
             <x-ui.input name="join_url" type="url" :label="__('Join URL')" placeholder="https://meet.google.com/…" />
             <x-ui.input name="start_url" type="url" :label="__('Host URL (optional)')" />
             <x-ui.textarea name="description" :label="__('Description')" rows="2" />
-            <div class="flex justify-end"><x-ui.button icon="ri-calendar-check-line">{{ __('Schedule') }}</x-ui.button></div>
+            <div class="flex justify-end"><x-ui.button icon="ri-calendar-check-line">{{ __('Create') }}</x-ui.button></div>
         </form>
     </x-ui.modal>
 </x-layouts.app>
