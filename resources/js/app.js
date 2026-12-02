@@ -192,5 +192,54 @@ Alpine.data('counter', (target) => ({
     },
 }));
 
+/* ---------------------------------------------------------------------------
+ * x-reveal — the element rises and fades in once when it enters the viewport.
+ * Content stays visible without JavaScript; elements already on screen are not hidden.
+ * ------------------------------------------------------------------------- */
+Alpine.directive('reveal', (el, _, { cleanup }) => {
+    if (!('IntersectionObserver' in window)) return;
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+    el.classList.add('reveal-pending');
+    requestAnimationFrame(() => el.classList.add('reveal-ready'));
+    const io = new IntersectionObserver(
+        (entries) => {
+            if (!entries[0].isIntersecting) return;
+            el.classList.remove('reveal-pending');
+            io.disconnect();
+        },
+        { rootMargin: '0px 0px -10% 0px' },
+    );
+    io.observe(el);
+    cleanup(() => io.disconnect());
+});
+
+/* Tagline: each word goes from a muted tone to full colour as it crosses the middle of the screen. */
+Alpine.data('wordReveal', () => ({
+    io: null,
+    init() {
+        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const words = [...this.$el.querySelectorAll('[data-word]')];
+        words.forEach((w) => w.classList.replace('opacity-100', 'opacity-30'));
+        this.io = new IntersectionObserver(
+            (entries) => {
+                // Words that cross together (one line) still light up one after another, in reading order.
+                entries
+                    .filter((e) => e.isIntersecting)
+                    .map((e) => e.target)
+                    .sort((a, b) => words.indexOf(a) - words.indexOf(b))
+                    .forEach((w, i) => {
+                        this.io.unobserve(w);
+                        setTimeout(() => w.classList.replace('opacity-30', 'opacity-100'), i * 90);
+                    });
+            },
+            { rootMargin: '0px 0px -45% 0px' },
+        );
+        words.forEach((w) => this.io.observe(w));
+    },
+    destroy() {
+        this.io?.disconnect();
+    },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();

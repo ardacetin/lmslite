@@ -198,6 +198,7 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
         Route::get('home', [Studio\HomePageController::class, 'index'])->name('home.index');
         Route::post('home/reorder', [Studio\HomePageController::class, 'reorder'])->name('home.reorder');
         Route::post('home/reset', [Studio\HomePageController::class, 'reset'])->name('home.reset');
+        Route::put('home/options', [Studio\HomePageController::class, 'options'])->name('home.options');
         Route::post('home/{kind}/{id}/toggle', [Studio\HomePageController::class, 'toggle'])->whereIn('kind', ['slides', 'blocks'])->whereNumber('id')->name('home.toggle');
         Route::get('home/slides/create', [Studio\HomePageController::class, 'createSlide'])->name('home.slides.create');
         Route::post('home/slides', [Studio\HomePageController::class, 'storeSlide'])->name('home.slides.store');

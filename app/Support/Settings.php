@@ -23,6 +23,7 @@ class Settings
         'show_certificates' => true,
         'show_blog' => true,
         'home_initialized' => false,
+        'home_show_proof' => true,
         'site_url' => null,
         'mail_enabled' => false,
         'mail_host' => null,
@@ -37,7 +38,7 @@ class Settings
         'certificate_signatory_title' => null,
     ];
 
-    public const BOOLEANS = ['allow_signup', 'allow_guest_access', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'home_initialized', 'mail_enabled'];
+    public const BOOLEANS = ['allow_signup', 'allow_guest_access', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'home_initialized', 'home_show_proof', 'mail_enabled'];
 
     protected ?array $values = null;
 
