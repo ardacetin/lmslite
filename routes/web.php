@@ -187,6 +187,21 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
         Route::post('users', [Studio\UserController::class, 'store'])->name('users.store');
         Route::get('users/{user}/edit', [Studio\UserController::class, 'edit'])->name('users.edit');
         Route::put('users/{user}', [Studio\UserController::class, 'update'])->name('users.update');
+        Route::get('home', [Studio\HomePageController::class, 'index'])->name('home.index');
+        Route::post('home/reorder', [Studio\HomePageController::class, 'reorder'])->name('home.reorder');
+        Route::post('home/reset', [Studio\HomePageController::class, 'reset'])->name('home.reset');
+        Route::post('home/{kind}/{id}/toggle', [Studio\HomePageController::class, 'toggle'])->whereIn('kind', ['slides', 'blocks'])->whereNumber('id')->name('home.toggle');
+        Route::get('home/slides/create', [Studio\HomePageController::class, 'createSlide'])->name('home.slides.create');
+        Route::post('home/slides', [Studio\HomePageController::class, 'storeSlide'])->name('home.slides.store');
+        Route::get('home/slides/{slide}/edit', [Studio\HomePageController::class, 'editSlide'])->name('home.slides.edit');
+        Route::put('home/slides/{slide}', [Studio\HomePageController::class, 'updateSlide'])->name('home.slides.update');
+        Route::delete('home/slides/{slide}', [Studio\HomePageController::class, 'destroySlide'])->name('home.slides.destroy');
+        Route::get('home/blocks/create', [Studio\HomePageController::class, 'createBlock'])->name('home.blocks.create');
+        Route::post('home/blocks', [Studio\HomePageController::class, 'storeBlock'])->name('home.blocks.store');
+        Route::get('home/blocks/{block}/edit', [Studio\HomePageController::class, 'editBlock'])->name('home.blocks.edit');
+        Route::put('home/blocks/{block}', [Studio\HomePageController::class, 'updateBlock'])->name('home.blocks.update');
+        Route::delete('home/blocks/{block}', [Studio\HomePageController::class, 'destroyBlock'])->name('home.blocks.destroy');
+
         Route::get('settings', [Studio\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [Studio\SettingsController::class, 'update'])->name('settings.update');
     });
