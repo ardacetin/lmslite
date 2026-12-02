@@ -1,0 +1,41 @@
+<x-layouts.app :title="__('Account Settings')" width="max-w-3xl">
+    <x-ui.page-header :title="__('Account Settings')" />
+    <div class="mt-6 flex flex-col gap-5">
+        <x-ui.card :title="__('Profile')" :description="__('This information appears on your public profile.')">
+            <form method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data" class="flex flex-col gap-4">
+                @csrf @method('PUT')
+                <div class="flex items-center gap-4">
+                    <x-ui.avatar :user="$user" size="xl" />
+                    <div class="flex flex-col gap-2">
+                        <input type="file" name="avatar" accept="image/*" class="text-body-2-regular text-text-secondary file:me-3 file:rounded-lg file:border-0 file:bg-background-tertiary-default file:px-3 file:py-1.5 file:text-body-medium file:text-text-primary">
+                        @if ($user->avatar)<x-ui.checkbox name="remove_avatar" :label="__('Remove photo')" />@endif
+                        @error('avatar')<x-ui.hint error>{{ $message }}</x-ui.hint>@enderror
+                    </div>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-ui.input name="name" :label="__('Full name')" :value="$user->name" required />
+                    <x-ui.input name="username" :label="__('Username')" :value="$user->username" required :hint="route('profile.show', $user)" />
+                    <x-ui.input name="email" type="email" :label="__('Email')" :value="$user->email" required />
+                    <x-ui.select name="locale" :label="__('Language')" :options="['tr' => 'Türkçe', 'en' => 'English']" :value="$user->locale ?? app()->getLocale()" />
+                </div>
+                <x-ui.input name="headline" :label="__('Headline')" :value="$user->headline" :placeholder="__('e.g. Software developer')" />
+                <x-ui.textarea name="bio" :label="__('Bio')" rows="4" :value="$user->bio" />
+                <div><x-ui.button icon="ri-save-line">{{ __('Save') }}</x-ui.button></div>
+            </form>
+        </x-ui.card>
+
+        <x-ui.card :title="__('Password')">
+            <form method="POST" action="{{ route('user-password.update') }}" class="flex flex-col gap-4">
+                @csrf @method('PUT')
+                <x-ui.input name="current_password" type="password" :label="__('Current password')" autocomplete="current-password" />
+                @error('current_password', 'updatePassword')<x-ui.hint error>{{ $message }}</x-ui.hint>@enderror
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-ui.input name="password" type="password" :label="__('New password')" autocomplete="new-password" />
+                    <x-ui.input name="password_confirmation" type="password" :label="__('Confirm password')" autocomplete="new-password" />
+                </div>
+                @error('password', 'updatePassword')<x-ui.hint error>{{ $message }}</x-ui.hint>@enderror
+                <div><x-ui.button variant="secondary" icon="ri-lock-password-line">{{ __('Update password') }}</x-ui.button></div>
+            </form>
+        </x-ui.card>
+    </div>
+</x-layouts.app>
