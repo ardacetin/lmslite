@@ -54,6 +54,7 @@
                     @include('partials.nav-item', ['route' => 'studio.categories.index', 'pattern' => 'studio.categories.*', 'icon' => 'ri-price-tag-3-line', 'label' => __('Categories')])
                 @endcan
                 @can('manage-settings')
+                    @include('partials.nav-item', ['route' => 'studio.home.index', 'pattern' => 'studio.home.*', 'icon' => 'ri-home-gear-line', 'label' => __('Homepage')])
                     @include('partials.nav-item', ['route' => 'studio.users.index', 'pattern' => 'studio.users.*', 'icon' => 'ri-user-settings-line', 'label' => __('Users')])
                     @include('partials.nav-item', ['route' => 'studio.settings.edit', 'pattern' => 'studio.settings.*', 'icon' => 'ri-settings-3-line', 'label' => __('Settings')])
                 @endcan

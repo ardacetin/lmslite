@@ -121,5 +121,76 @@ Alpine.data('quizPlayer', (config) => ({
     },
 }));
 
+/* ---------------------------------------------------------------------------
+ * Homepage slider — autoplay with progress, pause on hover/focus, swipe,
+ * keyboard arrows. Autoplay is off for prefers-reduced-motion.
+ * ------------------------------------------------------------------------- */
+Alpine.data('slider', ({ count, interval = 6500 }) => ({
+    index: 0,
+    progress: 0,
+    paused: false,
+    timer: null,
+    startX: null,
+    init() {
+        if (count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const step = 100;
+        this.timer = setInterval(() => {
+            if (this.paused || document.hidden) return;
+            this.progress += (step / interval) * 100;
+            if (this.progress >= 100) this.next();
+        }, step);
+    },
+    destroy() {
+        clearInterval(this.timer);
+    },
+    go(i) {
+        this.index = (i + count) % count;
+        this.progress = 0;
+    },
+    next() {
+        this.go(this.index + 1);
+    },
+    prev() {
+        this.go(this.index - 1);
+    },
+    pause() {
+        this.paused = true;
+    },
+    resume() {
+        this.paused = false;
+    },
+    dragStart(e) {
+        this.startX = e.clientX;
+    },
+    dragEnd(e) {
+        if (this.startX === null) return;
+        const dx = e.clientX - this.startX;
+        this.startX = null;
+        if (Math.abs(dx) > 50) dx < 0 ? this.next() : this.prev();
+    },
+}));
+
+/* Count-up number that starts when scrolled into view. */
+Alpine.data('counter', (target) => ({
+    display: new Intl.NumberFormat(document.documentElement.lang || 'tr').format(target),
+    init() {
+        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const fmt = new Intl.NumberFormat(document.documentElement.lang || 'tr');
+        this.display = fmt.format(0);
+        const io = new IntersectionObserver((entries) => {
+            if (!entries[0].isIntersecting) return;
+            io.disconnect();
+            const start = performance.now();
+            const tick = (now) => {
+                const t = Math.min(1, (now - start) / 1200);
+                this.display = fmt.format(Math.round(target * (1 - Math.pow(1 - t, 3))));
+                if (t < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        });
+        io.observe(this.$el);
+    },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();
