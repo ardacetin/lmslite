@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Providers;
+
+use App\Listeners\LmsEventSubscriber;
+use App\Models\Assignment;
+use App\Models\Batch;
+use App\Models\Certificate;
+use App\Models\Course;
+use App\Models\Lesson;
+use App\Models\LiveClass;
+use App\Models\Quiz;
+use App\Models\User;
+use App\Support\Settings;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->singleton(Settings::class);
+    }
+
+    public function boot(): void
+    {
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'course' => Course::class,
+            'lesson' => Lesson::class,
+            'quiz' => Quiz::class,
+            'assignment' => Assignment::class,
+            'batch' => Batch::class,
+            'live_class' => LiveClass::class,
+            'certificate' => Certificate::class,
+        ]);
+
+        Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
+
+        // Admins can do everything.
+        Gate::before(fn (User $user) => $user->isAdmin() ? true : null);
+
+        Gate::define('access-studio', fn (User $user) => $user->isStaff());
+        Gate::define('moderate', fn (User $user) => $user->isModerator());
+        Gate::define('teach', fn (User $user) => $user->isInstructor());
+        Gate::define('evaluate', fn (User $user) => $user->isEvaluator());
+        Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
+
+        Event::subscribe(LmsEventSubscriber::class);
+
+        Paginator::defaultView('components.ui.pagination');
+        Paginator::defaultSimpleView('components.ui.pagination');
+
+        View::composer('*', function ($view) {
+            static $shared = null;
+            $shared ??= ['settings' => app(Settings::class)->all()];
+            $view->with('lmsSettings', $shared['settings']);
+        });
+    }
+}
