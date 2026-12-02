@@ -16,6 +16,9 @@
             @if ($lmsSettings['show_programs'])
                 @include('partials.nav-item', ['route' => 'programs.index', 'pattern' => 'programs.*', 'icon' => 'ri-route-line', 'label' => __('Programs')])
             @endif
+            @if ($lmsSettings['show_blog'])
+                @include('partials.nav-item', ['route' => 'blog.index', 'pattern' => 'blog.*', 'icon' => 'ri-article-line', 'label' => __('Blog')])
+            @endif
             @auth
                 @if ($lmsSettings['show_certificates'])
                     @include('partials.nav-item', ['route' => 'certificates.index', 'pattern' => 'certificates.*', 'icon' => 'ri-award-line', 'label' => __('My Certificates')])
@@ -46,6 +49,7 @@
                 @endif
                 @can('moderate')
                     @include('partials.nav-item', ['route' => 'studio.programs.index', 'pattern' => 'studio.programs.*', 'icon' => 'ri-route-fill', 'label' => __('Manage Programs')])
+                    @include('partials.nav-item', ['route' => 'studio.posts.index', 'pattern' => 'studio.posts.*', 'icon' => 'ri-quill-pen-line', 'label' => __('Blog Posts')])
                     @include('partials.nav-item', ['route' => 'studio.badges.index', 'pattern' => 'studio.badges.*', 'icon' => 'ri-medal-line', 'label' => __('Badges')])
                     @include('partials.nav-item', ['route' => 'studio.categories.index', 'pattern' => 'studio.categories.*', 'icon' => 'ri-price-tag-3-line', 'label' => __('Categories')])
                 @endcan

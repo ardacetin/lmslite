@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Batch;
 use App\Models\Certificate;
 use App\Models\Course;
+use App\Models\Post;
 use App\Models\User;
 
 class HomeController extends Controller
@@ -19,7 +20,12 @@ class HomeController extends Controller
             ? Batch::published()->where('end_date', '>=', today())->orderBy('start_date')->take(3)->get()
             : collect();
 
+        $posts = setting('show_blog')
+            ? Post::published()->with('author')->latest('published_at')->take(3)->get()
+            : collect();
+
         return view('learn.home', [
+            'posts' => $posts,
             'featured' => $featured,
             'batches' => $batches,
             'stats' => [

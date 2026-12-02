@@ -25,6 +25,7 @@
                 <x-ui.switch name="show_batches" :checked="$values['show_batches']" :label="__('Batches')" />
                 <x-ui.switch name="show_programs" :checked="$values['show_programs']" :label="__('Programs')" />
                 <x-ui.switch name="show_certificates" :checked="$values['show_certificates']" :label="__('Certificates')" />
+                <x-ui.switch name="show_blog" :checked="$values['show_blog']" :label="__('Blog')" />
             </div>
         </x-ui.card>
         <x-ui.card :title="__('Certificates')">

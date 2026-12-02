@@ -54,7 +54,7 @@ class DemoSeeder extends Seeder
         // Badges
         Badge::firstOrCreate(['title' => 'İlk Adım'], ['description' => 'İlk dersini tamamladın.', 'icon' => 'ri-footprint-line', 'color' => 'blue', 'trigger' => BadgeTrigger::LessonsCompleted, 'threshold' => 1]);
         Badge::firstOrCreate(['title' => 'Azimli Öğrenci'], ['description' => '10 ders tamamladın.', 'icon' => 'ri-fire-line', 'color' => 'orange', 'trigger' => BadgeTrigger::LessonsCompleted, 'threshold' => 10]);
-        Badge::firstOrCreate(['title' => 'Kurs Bitirici'], ['description' => 'Bir kursu baştan sona tamamladın.', 'icon' => 'ri-flag-2-line', 'color' => 'lime', 'trigger' => BadgeTrigger::CourseCompleted]);
+        Badge::firstOrCreate(['title' => 'Eğitim Bitirici'], ['description' => 'Bir eğitimi baştan sona tamamladın.', 'icon' => 'ri-flag-2-line', 'color' => 'lime', 'trigger' => BadgeTrigger::CourseCompleted]);
         Badge::firstOrCreate(['title' => 'Quiz Ustası'], ['description' => 'Bir quizi başarıyla geçtin.', 'icon' => 'ri-brain-line', 'color' => 'purple', 'trigger' => BadgeTrigger::QuizPassed]);
         Badge::firstOrCreate(['title' => 'Sertifikalı'], ['description' => 'İlk sertifikanı aldın.', 'icon' => 'ri-award-line', 'color' => 'yellow', 'trigger' => BadgeTrigger::CertificateIssued]);
         Badge::firstOrCreate(['title' => 'Topluluk Yıldızı'], ['description' => 'Topluluğa katkıların için teşekkürler.', 'icon' => 'ri-star-smile-line', 'color' => 'rose', 'trigger' => BadgeTrigger::Manual]);
@@ -63,7 +63,7 @@ class DemoSeeder extends Seeder
         $laravel = $this->course([
             'title' => 'Laravel ile Modern Web Geliştirme',
             'short_introduction' => 'Sıfırdan bir Laravel uygulaması geliştirerek rotalar, Eloquent, Blade ve test yazmayı öğrenin.',
-            'description' => "## Bu kursta neler öğreneceksiniz?\n\n- Laravel kurulumu ve proje yapısı\n- Rotalar, controller'lar ve **Blade** şablonları\n- Eloquent ORM ile veritabanı işlemleri\n- Form doğrulama ve yetkilendirme\n- Feature testleri yazma\n\n> Kurs sonunda kendi projenizi yayına alabileceksiniz.",
+            'description' => "## Bu eğitimde neler öğreneceksiniz?\n\n- Laravel kurulumu ve proje yapısı\n- Rotalar, controller'lar ve **Blade** şablonları\n- Eloquent ORM ile veritabanı işlemleri\n- Form doğrulama ve yetkilendirme\n- Feature testleri yazma\n\n> Eğitim sonunda kendi projenizi yayına alabileceksiniz.",
             'category_id' => $dev->id,
             'video_link' => 'https://www.youtube.com/watch?v=ImtZ5yENzgE',
             'tags' => ['php', 'laravel', 'backend'],
@@ -132,7 +132,7 @@ class DemoSeeder extends Seeder
         $ui = $this->course([
             'title' => 'UI Tasarımının Temelleri',
             'short_introduction' => 'Renk, tipografi, boşluk ve bileşen sistemleriyle tutarlı arayüzler tasarlayın.',
-            'description' => 'Bu kısa kurs, iyi bir arayüzün yapı taşlarını pratik örneklerle anlatır.',
+            'description' => 'Bu kısa eğitim, iyi bir arayüzün yapı taşlarını pratik örneklerle anlatır.',
             'category_id' => $design->id,
             'tags' => ['ui', 'tasarım', 'figma'],
             'enable_certification' => true,
@@ -153,7 +153,7 @@ class DemoSeeder extends Seeder
             'short_introduction' => 'Doğru grafik türünü seçin ve verinizle ikna edici hikâyeler anlatın.',
             'category_id' => $data->id,
             'upcoming' => true,
-        ], [$instructor], ['Yakında' => [['Tanışma', 'Bu kurs çok yakında yayında!', null, false]]]);
+        ], [$instructor], ['Yakında' => [['Tanışma', 'Bu eğitim çok yakında yayında!', null, false]]]);
 
         // Draft waiting for review
         $draft = $this->course([
@@ -265,6 +265,8 @@ class DemoSeeder extends Seeder
             $course->reviews()->updateOrCreate(['user_id' => $user->id], ['rating' => $rating, 'review' => $text]);
             $course->refreshCounters();
         }
+
+        $this->call(BlogDemoSeeder::class);
     }
 
     /**

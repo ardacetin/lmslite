@@ -48,4 +48,16 @@
             </div>
         </section>
     @endif
+
+    @if ($posts->isNotEmpty())
+        <section class="mt-10">
+            <div class="mb-4 flex items-end justify-between">
+                <h2 class="text-title-3-semibold text-text-primary">{{ __('Latest from the blog') }}</h2>
+                <a href="{{ route('blog.index') }}" class="text-body-medium text-accent-600 hover:underline">{{ __('View all') }}</a>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($posts as $post)<x-post-card :post="$post" />@endforeach
+            </div>
+        </section>
+    @endif
 </x-layouts.app>
