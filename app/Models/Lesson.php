@@ -72,7 +72,14 @@ class Lesson extends Model
 
     public function getAttachmentUrlAttribute(): ?string
     {
-        return $this->attachment_path ? Storage::disk('public')->url($this->attachment_path) : null;
+        return $this->attachment_path ? route('lessons.attachment', [$this->course, $this]) : null;
+    }
+
+    /** Disk holding the attachment: private "local"; older uploads may still be on "public". */
+    public function attachmentDisk(): string
+    {
+        return $this->attachment_path && ! Storage::disk('local')->exists($this->attachment_path)
+            && Storage::disk('public')->exists($this->attachment_path) ? 'public' : 'local';
     }
 
     public function isCompletedBy(?User $user): bool

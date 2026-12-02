@@ -7,6 +7,9 @@ enum HomeBlockType: string
     use EnumHelpers;
 
     case Text = 'text';
+    case Tagline = 'tagline';
+    case Steps = 'steps';
+    case Faq = 'faq';
     case TextImage = 'text_image';
     case Features = 'features';
     case Stats = 'stats';
@@ -20,6 +23,9 @@ enum HomeBlockType: string
     {
         return match ($this) {
             self::Text => __('Text'),
+            self::Tagline => __('Large tagline'),
+            self::Steps => __('How it works'),
+            self::Faq => __('Frequently asked questions'),
             self::TextImage => __('Text with image'),
             self::Features => __('Feature cards'),
             self::Stats => __('Statistics'),
@@ -34,7 +40,8 @@ enum HomeBlockType: string
     public function color(): string
     {
         return match ($this) {
-            self::Text, self::TextImage => 'blue',
+            self::Text, self::TextImage, self::Tagline => 'blue',
+            self::Steps, self::Faq => 'purple',
             self::Features => 'purple',
             self::Stats => 'cyan',
             self::Courses, self::Batches, self::Posts => 'green',
@@ -47,6 +54,9 @@ enum HomeBlockType: string
     {
         return match ($this) {
             self::Text => 'ri-text',
+            self::Tagline => 'ri-font-size-2',
+            self::Steps => 'ri-list-ordered-2',
+            self::Faq => 'ri-question-answer-line',
             self::TextImage => 'ri-image-line',
             self::Features => 'ri-layout-grid-line',
             self::Stats => 'ri-bar-chart-2-line',
@@ -55,6 +65,16 @@ enum HomeBlockType: string
             self::Posts => 'ri-article-line',
             self::Testimonials => 'ri-chat-quote-line',
             self::Cta => 'ri-megaphone-line',
+        };
+    }
+
+    /** Blocks edited as a list of items, and how many they take. */
+    public function maxItems(): int
+    {
+        return match ($this) {
+            self::Features, self::Steps => 6,
+            self::Faq => 12,
+            default => 0,
         };
     }
 

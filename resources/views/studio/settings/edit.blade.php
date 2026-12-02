@@ -6,6 +6,7 @@
             <div class="flex flex-col gap-4">
                 <x-ui.input name="site_name" :label="__('Site name')" :value="$values['site_name']" required />
                 <x-ui.input name="site_tagline" :label="__('Tagline')" :value="$values['site_tagline']" />
+                <x-ui.input name="site_url" type="url" :label="__('Site address')" :value="$values['site_url']" placeholder="https://lms.example.com" :hint="__('Used for links in emails. Detected automatically on the first visit.')" />
                 <x-ui.input name="contact_email" type="email" :label="__('Contact email')" :value="$values['contact_email']" />
                 <x-ui.field :label="__('Logo')" name="logo">
                     @if ($values['logo'])<img src="{{ Storage::disk('public')->url($values['logo']) }}" alt="" class="mb-2 h-10 w-auto"><x-ui.checkbox name="remove_logo" :label="__('Remove logo')" />@endif

@@ -6,6 +6,7 @@ use App\Models\CourseReview;
 use App\Models\HomeBlock;
 use App\Models\HomeSlide;
 use App\Models\Post;
+use App\Support\Settings;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,7 +15,7 @@ it('shows the starter slider and sections before an admin edits them', function 
     Post::factory()->create(['title' => 'Bir Blog Yazısı']);
 
     $this->get(route('home'))->assertOk()
-        ->assertSee('Öğrenmenin en keyifli hali')
+        ->assertSee('Kendi hızınızda yeni beceriler kazanın')
         ->assertSee('Popüler Eğitim')
         ->assertSee('Bir Blog Yazısı')
         ->assertSee('Bugün öğrenmeye başlayın');
@@ -23,9 +24,9 @@ it('shows the starter slider and sections before an admin edits them', function 
 });
 
 it('saves the starter content when an admin opens the editor', function () {
-    $this->actingAs(userWithRole('admin'))->get(route('studio.home.index'))->assertOk()->assertSee('Öğrenmenin en keyifli hali');
+    $this->actingAs(userWithRole('admin'))->get(route('studio.home.index'))->assertOk()->assertSee('Kendi hızınızda yeni beceriler kazanın');
 
-    expect(HomeSlide::count())->toBe(3)->and(HomeBlock::count())->toBe(8);
+    expect(HomeSlide::count())->toBe(3)->and(HomeBlock::count())->toBe(9);
 
     // Opening it again does not duplicate anything.
     $this->get(route('studio.home.index'));
@@ -101,7 +102,11 @@ it('shows learner reviews and live statistics', function () {
     $course = Course::factory()->create();
     CourseReview::create(['course_id' => $course->id, 'user_id' => userWithRole()->id, 'rating' => 5, 'review' => 'Harika bir eğitimdi!']);
 
-    $this->get(route('home'))->assertSee('Harika bir eğitimdi!')->assertSee('Rakamlarla platformumuz');
+    $this->get(route('home'))->assertSee('Harika bir eğitimdi!');
+
+    HomeBlock::create(['type' => HomeBlockType::Stats, 'title' => 'Rakamlarla platformumuz', 'background' => 'muted']);
+    app(Settings::class)->set(['home_initialized' => true]);
+    $this->get(route('home'))->assertSee('Rakamlarla platformumuz');
 });
 
 it('resets to the starter content', function () {
@@ -112,5 +117,75 @@ it('resets to the starter content', function () {
 
     $this->post(route('studio.home.reset'))->assertRedirect();
 
-    expect(HomeBlock::where('title', 'Geçici')->exists())->toBeFalse()->and(HomeBlock::count())->toBe(8);
+    expect(HomeBlock::where('title', 'Geçici')->exists())->toBeFalse()->and(HomeBlock::count())->toBe(9);
+});
+
+it('shows a live proof strip under the slider that admins can switch off', function () {
+    Course::factory()->count(2)->create();
+    userWithRole();
+
+    $this->get(route('home'))->assertOk()->assertSee('Rakamlarla platform')->assertSeeText('2 eğitim');
+
+    $this->actingAs(userWithRole('admin'))->put(route('studio.home.options'), ['home_show_proof' => '0'])->assertRedirect();
+    auth()->logout();
+
+    $this->get(route('home'))->assertDontSeeText('2 eğitim');
+});
+
+it('renders the tagline, steps and FAQ sections with FAQ structured data', function () {
+    $html = $this->get(route('home'))->assertOk()
+        ->assertSeeText('Her gün biraz daha ilerleyin.')
+        ->assertSee('Üç adımda öğrenmeye başlayın')
+        ->assertSee('Eğitimler ücretli mi?')
+        ->getContent();
+
+    preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+    $schema = json_decode($m[1] ?? '', true);
+    expect($schema['@type'] ?? null)->toBe('FAQPage')
+        ->and($schema['mainEntity'][0]['name'])->toBe('Eğitimler ücretli mi?');
+});
+
+it('escapes FAQ content inside the structured data', function () {
+    app(Settings::class)->set(['home_initialized' => true]);
+    HomeBlock::create(['type' => HomeBlockType::Faq, 'background' => 'default', 'items' => [['title' => 'Soru </script><script>alert(1)</script>', 'text' => 'Cevap']]]);
+
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    expect($html)->not->toContain('</script><script>alert(1)');
+});
+
+it('lets an admin create tagline, steps and FAQ sections', function () {
+    $this->actingAs(userWithRole('admin'));
+    $this->get(route('studio.home.index'));
+    $this->get(route('studio.home.blocks.create', ['type' => 'faq']))->assertOk()->assertSee(__('Add question'));
+
+    $this->post(route('studio.home.blocks.store'), ['type' => 'tagline', 'background' => 'default', 'title' => "Birinci satır\nİkinci satır", 'is_active' => '1'])->assertRedirect();
+    $this->post(route('studio.home.blocks.store'), ['type' => 'tagline', 'background' => 'default', 'title' => ''])->assertSessionHasErrors('title');
+
+    $this->post(route('studio.home.blocks.store'), ['type' => 'steps', 'background' => 'default', 'title' => 'Adımlar', 'is_active' => '1', 'items' => [
+        ['title' => 'Kaydol', 'text' => 'Bir dakika sürer', 'icon' => 'ri-star-line'],
+        ['title' => '', 'text' => 'boş başlık atlanır'],
+    ]])->assertRedirect();
+    $this->post(route('studio.home.blocks.store'), ['type' => 'faq', 'background' => 'default', 'title' => 'SSS', 'is_active' => '1', 'items' => [
+        ['title' => 'Soru bir?', 'text' => str_repeat('Uzun cevap. ', 40)],
+    ]])->assertRedirect();
+
+    // MySQL stores JSON object keys in its own order, so compare without key order.
+    expect(HomeBlock::where('title', 'Adımlar')->first()->items)->toEqual([['title' => 'Kaydol', 'text' => 'Bir dakika sürer']])
+        ->and(HomeBlock::where('title', 'SSS')->first()->items[0]['title'])->toBe('Soru bir?');
+
+    $this->get(route('home'))->assertSeeText('İkinci satır')->assertSee('Soru bir?')->assertSee('Kaydol');
+});
+
+it('adds the tagline and FAQ to a homepage that was already saved', function () {
+    $this->actingAs(userWithRole('admin'))->get(route('studio.home.index'));
+    HomeBlock::whereIn('type', ['tagline', 'faq'])->delete();
+
+    (require database_path('migrations/2026_12_02_230000_add_tagline_and_faq_home_blocks.php'))->up();
+
+    $types = HomeBlock::orderBy('position')->pluck('type')->map->value->all();
+    expect($types)->toContain('tagline', 'faq')
+        ->and(array_search('tagline', $types))->toBe(array_search('courses', $types) + 1)
+        ->and(end($types))->toBe('cta')
+        ->and($types[count($types) - 2])->toBe('faq');
 });

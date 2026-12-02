@@ -30,7 +30,8 @@ class CertificateController extends Controller
 
     public function store(Request $request, CertificateService $service)
     {
-        abort_unless($request->user()->isModerator() || $request->user()->isEvaluator(), 403);
+        // Evaluators issue certificates by passing an evaluation; issuing by hand is for moderators.
+        abort_unless($request->user()->isModerator(), 403);
 
         $data = $request->validate([
             'email' => ['required', 'email', 'exists:users,email'],

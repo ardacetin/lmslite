@@ -30,8 +30,8 @@ class BatchScheduleController extends Controller
             'batch' => $batch,
             'lessons' => Lesson::whereIn('course_id', $courseIds)->with('course')->orderBy('course_id')->orderBy('position')->get()
                 ->mapWithKeys(fn ($l) => [$l->id => $l->course->title.' › '.$l->title]),
-            'quizzes' => Quiz::query()->where(fn ($q) => $q->whereIn('course_id', $courseIds)->orWhereNull('course_id'))->orderBy('title')->pluck('title', 'id'),
-            'assignments' => Assignment::query()->where(fn ($q) => $q->whereIn('course_id', $courseIds)->orWhereNull('course_id'))->orderBy('title')->pluck('title', 'id'),
+            'quizzes' => $this->assessable(Quiz::query(), $courseIds)->orderBy('title')->pluck('title', 'id'),
+            'assignments' => $this->assessable(Assignment::query(), $courseIds)->orderBy('title')->pluck('title', 'id'),
         ]);
     }
 
@@ -104,8 +104,11 @@ class BatchScheduleController extends Controller
             'assessable_type' => ['required', Rule::in(['quiz', 'assignment'])],
             'assessable_id' => ['required', 'integer'],
         ]);
-        $exists = $data['assessable_type'] === 'quiz' ? Quiz::whereKey($data['assessable_id'])->exists() : Assignment::whereKey($data['assessable_id'])->exists();
-        abort_unless($exists, 422);
+        $item = ($data['assessable_type'] === 'quiz' ? Quiz::query() : Assignment::query())->find($data['assessable_id']);
+        abort_unless($item, 422);
+        // Learners of the batch can take the assessment, so it must belong to one of the batch's courses
+        // or be one this user may edit.
+        abort_unless(($item->course_id && $batch->courses()->whereKey($item->course_id)->exists()) || $item->isEditableBy($request->user()), 403);
 
         BatchAssessment::firstOrCreate(['batch_id' => $batch->id] + $data);
 
@@ -136,5 +139,14 @@ class BatchScheduleController extends Controller
         unset($data['date'], $data['time']);
 
         return $data;
+    }
+
+    /** Quizzes or assignments of the batch's courses, plus unattached ones this user created (all for moderators). */
+    protected function assessable($query, $courseIds)
+    {
+        $user = request()->user();
+
+        return $query->where(fn ($q) => $q->whereIn('course_id', $courseIds)
+            ->orWhere(fn ($q) => $q->whereNull('course_id')->when(! $user->isModerator(), fn ($q) => $q->where('created_by', $user->id))));
     }
 }

@@ -17,6 +17,17 @@
 
 [x-cloak] { display: none !important; }
 
+/* Weighted, decelerating curve for motion (landing page sections, accordions, reveals). */
+@theme { --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Scroll reveal: sections rise 32px and fade in once (see x-reveal in app.js). */
+.reveal-pending { opacity: 0; transform: translateY(2rem); }
+.reveal-ready { transition: opacity 700ms var(--ease-smooth), transform 700ms var(--ease-smooth); }
+@media (prefers-reduced-motion: reduce) {
+    .reveal-pending { transform: none; }
+    .reveal-ready { transition: opacity 300ms linear; }
+}
+
 html,
 body {
     -webkit-font-smoothing: antialiased;

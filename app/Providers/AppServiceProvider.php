@@ -7,16 +7,20 @@ use App\Models\Assignment;
 use App\Models\Batch;
 use App\Models\Certificate;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LiveClass;
 use App\Models\Quiz;
 use App\Models\User;
+use App\Support\MailSettings;
 use App\Support\Settings;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -38,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
             'batch' => Batch::class,
             'live_class' => LiveClass::class,
             'certificate' => Certificate::class,
+            'enrollment' => Enrollment::class,
         ]);
 
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
@@ -52,6 +57,27 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
 
         Event::subscribe(LmsEventSubscriber::class);
+
+        // Mail and URL settings come from the panel, not from .env.
+        if (! $this->app->runningUnitTests()) {
+            // Mail settings are applied when the mailer is first used, not at boot, so
+            // `config:cache` never writes the decrypted SMTP password to bootstrap/cache.
+            $this->app->afterResolving('mail.manager', fn () => rescue(fn () => MailSettings::apply(), report: false));
+            try {
+                if ($url = setting('site_url')) {
+                    config(['app.url' => $url]);
+                    if ($this->app->runningInConsole()) {
+                        URL::forceRootUrl($url);
+                    }
+                }
+            } catch (\Throwable) {
+                // Database not ready yet (fresh install / migrations).
+            }
+        }
+
+        // Password reset links use the configured site address, never request headers.
+        ResetPassword::createUrlUsing(fn (User $user, string $token) => rtrim(setting('site_url') ?: url('/'), '/')
+            .route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
 
         Paginator::defaultView('components.ui.pagination');
         Paginator::defaultSimpleView('components.ui.pagination');

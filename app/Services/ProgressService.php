@@ -64,7 +64,9 @@ class ProgressService
     public function markComplete(User $user, Lesson $lesson): ?Enrollment
     {
         $enrollment = Enrollment::query()->where('user_id', $user->id)->where('course_id', $lesson->course_id)->first();
-        if (! $enrollment) {
+        // Sequential courses: a lesson behind the lock cannot be completed, whichever path asks
+        // (the Complete button, a quiz submission or an assignment submission).
+        if (! $enrollment || $this->isLocked($user, $lesson)) {
             return null;
         }
 
@@ -99,21 +101,35 @@ class ProgressService
             ->count();
 
         $percent = $total > 0 ? round($done / $total * 100, 2) : 0;
-        $wasCompleted = $enrollment->completed_at !== null;
+
+        if ($percent >= 100) {
+            // Atomic: of two concurrent completions only one sees the row change and fires the event.
+            $now = now();
+            $won = Enrollment::query()->whereKey($enrollment->id)->whereNull('completed_at')
+                ->update(['progress' => $percent, 'completed_at' => $now, 'updated_at' => $now]) === 1;
+            $enrollment->refresh();
+            if ($won) {
+                CourseCompleted::dispatch($enrollment);
+            }
+
+            return $enrollment;
+        }
 
         $enrollment->progress = $percent;
-        if ($percent >= 100 && ! $wasCompleted) {
-            $enrollment->completed_at = now();
-        } elseif ($percent < 100) {
-            $enrollment->completed_at = null;
-        }
+        $enrollment->completed_at = null;
         $enrollment->save();
 
-        if ($percent >= 100 && ! $wasCompleted) {
-            CourseCompleted::dispatch($enrollment);
-        }
-
         return $enrollment;
+    }
+
+    /**
+     * Refresh the progress of learners who have not finished the course yet, after lessons were
+     * added or removed. Finished enrollments keep their completion (and certificate).
+     */
+    public function recalculateCourse(Course $course): void
+    {
+        Enrollment::query()->where('course_id', $course->id)->whereNull('completed_at')
+            ->chunkById(200, fn ($enrollments) => $enrollments->each(fn (Enrollment $e) => $this->recalculate($e)));
     }
 
     public function setCurrentLesson(User $user, Lesson $lesson): void

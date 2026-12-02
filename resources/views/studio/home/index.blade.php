@@ -76,6 +76,14 @@
             @endif
         </x-ui.card>
 
+        <x-ui.card :title="__('Options')">
+            <form method="POST" action="{{ route('studio.home.options') }}" class="flex flex-wrap items-center justify-between gap-3">
+                @csrf @method('PUT')
+                <x-ui.switch name="home_show_proof" :checked="(bool) setting('home_show_proof')" :label="__('Show live numbers under the slider')" :description="__('Course, learner and certificate counts and the average rating, taken from the site.')" />
+                <x-ui.button size="small" variant="secondary" icon="ri-save-line">{{ __('Save') }}</x-ui.button>
+            </form>
+        </x-ui.card>
+
         <div class="flex justify-end">
             <x-ui.confirm-form :action="route('studio.home.reset')" :confirm="__('Replace all slides and sections with the starter content? Your changes will be lost.')">
                 <button type="submit" class="text-caption-1-medium text-text-tertiary hover:text-text-destructive">{{ __('Reset to starter content') }}</button>

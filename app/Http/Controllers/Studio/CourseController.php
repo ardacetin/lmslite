@@ -13,6 +13,7 @@ use App\Notifications\LmsNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
@@ -110,7 +111,7 @@ class CourseController extends Controller
             'disable_self_learning' => ['boolean'],
             'enable_certification' => ['boolean'],
             'evaluation_required' => ['boolean'],
-            'evaluator_id' => ['nullable', 'required_if:evaluation_required,1', 'exists:users,id'],
+            'evaluator_id' => ['nullable', 'required_if:evaluation_required,1', Rule::in(User::role(['evaluator', 'moderator', 'admin'])->pluck('id')->all())],
             'upcoming' => ['boolean'],
             'featured' => ['boolean'],
             'related' => ['nullable', 'array'],

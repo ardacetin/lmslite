@@ -15,7 +15,9 @@ use App\Models\LessonProgress;
 use App\Models\QuizSubmission;
 use App\Services\BadgeService;
 use App\Services\CertificateService;
+use App\Services\LifecycleMailer;
 use App\Services\ProgressService;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Events\Dispatcher;
 
 class LmsEventSubscriber
@@ -32,10 +34,17 @@ class LmsEventSubscriber
         $this->badges->handle(BadgeTrigger::LessonsCompleted, $event->user, $event->lesson, $count);
     }
 
+    public function onRegistered(Registered $event): void
+    {
+        $user = $event->user;
+        defer(fn () => app(LifecycleMailer::class)->welcome($user));
+    }
+
     public function onCourseCompleted(CourseCompleted $event): void
     {
         $enrollment = $event->enrollment->loadMissing('course', 'user');
         $this->certificates->issueOnCompletion($enrollment);
+        defer(fn () => app(LifecycleMailer::class)->courseCompleted($enrollment->fresh()));
 
         $count = Enrollment::query()->where('user_id', $enrollment->user_id)->whereNotNull('completed_at')->count();
         $this->badges->handle(BadgeTrigger::CourseCompleted, $enrollment->user, $enrollment->course, $count);
@@ -74,6 +83,7 @@ class LmsEventSubscriber
     public function subscribe(Dispatcher $events): array
     {
         return [
+            Registered::class => 'onRegistered',
             LessonCompleted::class => 'onLessonCompleted',
             CourseCompleted::class => 'onCourseCompleted',
             QuizSubmitted::class => 'onQuizSubmitted',

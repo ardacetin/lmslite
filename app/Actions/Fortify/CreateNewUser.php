@@ -5,6 +5,7 @@ namespace App\Actions\Fortify;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +28,12 @@ class CreateNewUser implements CreatesNewUsers
             throw ValidationException::withMessages(['email' => __('Sign up is currently disabled.')]);
         }
 
+        // Each sign up sends a welcome email, so limit sign ups per IP address.
+        $key = 'register:'.request()->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages(['email' => __('Too many sign ups from this network. Please try again in :minutes minutes.', ['minutes' => (int) ceil(RateLimiter::availableIn($key) / 60)])]);
+        }
+
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -38,6 +45,8 @@ class CreateNewUser implements CreatesNewUsers
             ],
             'password' => $this->passwordRules(),
         ])->validate();
+
+        RateLimiter::hit($key, 3600);
 
         $user = User::create([
             'name' => $input['name'],

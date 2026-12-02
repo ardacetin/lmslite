@@ -9,6 +9,7 @@ use App\Models\Lesson;
 use App\Models\LessonNote;
 use App\Services\ProgressService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class LessonController extends Controller
 {
@@ -37,6 +38,8 @@ class LessonController extends Controller
         }
 
         $course->load('chapters.lessons', 'instructors');
+        // The sidebar checks the lock per lesson; give each lesson this course so that does not query.
+        $course->chapters->each(fn ($chapter) => $chapter->lessons->each->setRelation('course', $course));
         $ordered = $course->orderedLessons();
         $completed = $this->progress->completedLessonIds($user, $course);
 
@@ -71,9 +74,25 @@ class LessonController extends Controller
         ]);
     }
 
+    /** Lesson attachments are private files; only users who may view the lesson can download them. */
+    public function attachment(Request $request, Course $course, Lesson $lesson)
+    {
+        $user = $request->user();
+        abort_unless($lesson->attachment_path && $this->progress->canView($user, $lesson), $user ? 403 : 404);
+        abort_if($this->progress->isLocked($user, $lesson), 403);
+
+        $disk = Storage::disk($lesson->attachmentDisk());
+        abort_unless($disk->exists($lesson->attachment_path), 404);
+
+        return $disk->download($lesson->attachment_path, $lesson->attachment_name ?: basename($lesson->attachment_path));
+    }
+
     public function complete(Request $request, Course $course, Lesson $lesson)
     {
         abort_unless($this->progress->canView($request->user(), $lesson) && $request->user()->isEnrolledIn($course), 403);
+        abort_if($this->progress->isLocked($request->user(), $lesson), 403);
+        // Quiz and assignment lessons are completed by submitting the quiz or the assignment.
+        abort_if($lesson->quiz_id || $lesson->assignment_id, 403);
 
         $this->progress->markComplete($request->user(), $lesson);
 
