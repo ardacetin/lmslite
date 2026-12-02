@@ -42,6 +42,7 @@ class QuizSubmissionController extends Controller
     public function update(Request $request, QuizSubmission $submission, QuizGrader $grader)
     {
         $this->authorize('review', $submission->quiz);
+        abort_if($submission->user_id === $request->user()->id, 403, __('You cannot grade your own submission.'));
 
         $data = $request->validate([
             'reviews' => ['required', 'array'],

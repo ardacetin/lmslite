@@ -18,7 +18,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
 
-    protected $fillable = ['name', 'username', 'email', 'password', 'headline', 'bio', 'avatar', 'locale', 'is_active'];
+    protected $fillable = ['name', 'username', 'email', 'password', 'headline', 'bio', 'avatar', 'locale', 'is_active', 'email_opt_out'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -30,6 +30,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'email_opt_out' => 'boolean',
         ];
     }
 

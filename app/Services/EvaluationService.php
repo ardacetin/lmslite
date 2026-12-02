@@ -82,7 +82,7 @@ class EvaluationService
 
     public function book(User $user, Course $course, string $date, string $startTime, ?Batch $batch = null): CertificateRequest
     {
-        if (! $this->canRequest($user, $course)) {
+        if (! $this->canRequest($user, $course) || $course->evaluator_id === $user->id) {
             throw ValidationException::withMessages(['slot' => __('You cannot request an evaluation for this course right now.')]);
         }
 

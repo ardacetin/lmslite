@@ -139,6 +139,13 @@ class HomePageController extends Controller
     }
 
     /** Replace everything with the starter content. */
+    public function options(Request $request)
+    {
+        app(Settings::class)->set(['home_show_proof' => $request->boolean('home_show_proof')]);
+
+        return back()->with('success', __('Homepage options saved.'));
+    }
+
     public function reset()
     {
         DB::transaction(function () {
@@ -178,10 +185,13 @@ class HomePageController extends Controller
 
     protected function blockData(Request $request, ?HomeBlock $block = null): array
     {
+        $type = $block?->type ?? HomeBlockType::tryFrom((string) $request->input('type'));
+        $tagline = $type === HomeBlockType::Tagline;
+
         $data = $request->validate([
             'type' => [$block ? 'prohibited' : 'required', Rule::enum(HomeBlockType::class)],
             'eyebrow' => ['nullable', 'string', 'max:60'],
-            'title' => ['nullable', 'string', 'max:160'],
+            'title' => [$tagline ? 'required' : 'nullable', 'string', 'max:'.($tagline ? 255 : 160)],
             'subtitle' => ['nullable', 'string', 'max:400'],
             'body' => ['nullable', 'string', 'max:20000'],
             'image_position' => ['nullable', Rule::in(['left', 'right'])],
@@ -190,18 +200,24 @@ class HomePageController extends Controller
             'item_limit' => ['nullable', 'integer', 'min:1', 'max:12'],
             'background' => ['required', Rule::in(HomeBlock::BACKGROUNDS)],
             'is_active' => ['boolean'],
-            'items' => ['nullable', 'array', 'max:6'],
+            'items' => ['nullable', 'array', 'max:'.max(1, $type?->maxItems() ?? 0)],
             'items.*.icon' => ['nullable', 'string', 'max:60', 'regex:/^ri-[a-z0-9-]+$/'],
-            'items.*.title' => ['nullable', 'string', 'max:80'],
-            'items.*.text' => ['nullable', 'string', 'max:240'],
+            'items.*.title' => ['nullable', 'string', 'max:160'],
+            'items.*.text' => ['nullable', 'string', 'max:1000'],
             'image' => ['nullable', 'image', 'max:4096'],
             'remove_image' => ['nullable', 'boolean'],
         ]);
 
-        $data['items'] = collect($data['items'] ?? [])
-            ->filter(fn ($i) => filled($i['title'] ?? null))
-            ->map(fn ($i) => ['icon' => $i['icon'] ?: 'ri-star-line', 'title' => $i['title'], 'text' => $i['text'] ?? null])
-            ->values()->all();
+        $data['items'] = $type?->maxItems()
+            ? collect($data['items'] ?? [])
+                ->filter(fn ($i) => filled($i['title'] ?? null))
+                ->map(fn ($i) => array_filter([
+                    'icon' => $type === HomeBlockType::Features ? (($i['icon'] ?? null) ?: 'ri-star-line') : null,
+                    'title' => $i['title'],
+                    'text' => $i['text'] ?? null,
+                ], fn ($v) => $v !== null))
+                ->values()->all()
+            : null;
 
         return collect($data)->except(['image', 'remove_image'])->all();
     }

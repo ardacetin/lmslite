@@ -17,6 +17,7 @@ Route::get('/courses', [Learn\CourseController::class, 'index'])->name('courses.
 Route::get('/courses/{course}', [Learn\CourseController::class, 'show'])->name('courses.show');
 Route::get('/courses/{course}/learn', [Learn\LessonController::class, 'resume'])->name('courses.learn');
 Route::get('/courses/{course}/learn/{lesson:slug}', [Learn\LessonController::class, 'show'])->scopeBindings()->name('lessons.show');
+Route::get('/courses/{course}/learn/{lesson:slug}/attachment', [Learn\LessonController::class, 'attachment'])->scopeBindings()->name('lessons.attachment');
 
 Route::get('/batches', [Learn\BatchController::class, 'index'])->name('batches.index');
 Route::get('/batches/{batch}', [Learn\BatchController::class, 'show'])->name('batches.show');
@@ -32,6 +33,8 @@ Route::get('/blog/feed', [Learn\BlogController::class, 'feed'])->name('blog.feed
 Route::get('/blog/{post}', [Learn\BlogController::class, 'show'])->name('blog.show');
 
 Route::get('/u/{user}', [Learn\ProfileController::class, 'show'])->name('profile.show');
+Route::match(['get', 'post'], '/email/unsubscribe/{id}', [Learn\EmailPreferenceController::class, 'unsubscribe'])
+    ->whereNumber('id')->middleware(['signed', 'throttle:20,1'])->name('emails.unsubscribe');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [Learn\DashboardController::class, 'index'])->name('dashboard');
@@ -96,6 +99,9 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
         Route::get('courses/{course}/students', [Studio\CourseStudentController::class, 'index'])->name('courses.students');
         Route::post('courses/{course}/students', [Studio\CourseStudentController::class, 'store'])->name('courses.students.store');
         Route::delete('courses/{course}/students/{user}', [Studio\CourseStudentController::class, 'destroy'])->name('courses.students.destroy');
+        Route::get('courses/{course}/students/export', [Studio\ExportController::class, 'courseStudents'])->name('courses.students.export');
+        Route::get('courses/{course}/report.xlsx', [Studio\ExportController::class, 'courseReportExcel'])->name('courses.report.excel');
+        Route::get('courses/{course}/report.pdf', [Studio\ExportController::class, 'courseReportPdf'])->name('courses.report.pdf');
 
         Route::post('courses/{course}/chapters', [Studio\ChapterController::class, 'store'])->name('chapters.store');
         Route::put('chapters/{chapter}', [Studio\ChapterController::class, 'update'])->name('chapters.update');
@@ -123,6 +129,7 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
         Route::get('batches/{batch}/students', [Studio\BatchStudentController::class, 'index'])->name('batches.students');
         Route::post('batches/{batch}/students', [Studio\BatchStudentController::class, 'store'])->name('batches.students.store');
         Route::delete('batches/{batch}/students/{user}', [Studio\BatchStudentController::class, 'destroy'])->name('batches.students.destroy');
+        Route::get('batches/{batch}/students/export', [Studio\ExportController::class, 'batchStudents'])->name('batches.students.export');
         Route::post('batches/{batch}/certificates', [Studio\BatchStudentController::class, 'issueCertificates'])->name('batches.certificates');
         Route::get('batches/{batch}/schedule', [Studio\BatchScheduleController::class, 'index'])->name('batches.schedule');
         Route::post('batches/{batch}/live-classes', [Studio\BatchScheduleController::class, 'storeLiveClass'])->name('batches.live-classes.store');
@@ -184,12 +191,14 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
     // Administration
     Route::middleware('can:manage-settings')->group(function () {
         Route::get('users', [Studio\UserController::class, 'index'])->name('users.index');
+        Route::get('users/export', [Studio\ExportController::class, 'users'])->name('users.export');
         Route::post('users', [Studio\UserController::class, 'store'])->name('users.store');
         Route::get('users/{user}/edit', [Studio\UserController::class, 'edit'])->name('users.edit');
         Route::put('users/{user}', [Studio\UserController::class, 'update'])->name('users.update');
         Route::get('home', [Studio\HomePageController::class, 'index'])->name('home.index');
         Route::post('home/reorder', [Studio\HomePageController::class, 'reorder'])->name('home.reorder');
         Route::post('home/reset', [Studio\HomePageController::class, 'reset'])->name('home.reset');
+        Route::put('home/options', [Studio\HomePageController::class, 'options'])->name('home.options');
         Route::post('home/{kind}/{id}/toggle', [Studio\HomePageController::class, 'toggle'])->whereIn('kind', ['slides', 'blocks'])->whereNumber('id')->name('home.toggle');
         Route::get('home/slides/create', [Studio\HomePageController::class, 'createSlide'])->name('home.slides.create');
         Route::post('home/slides', [Studio\HomePageController::class, 'storeSlide'])->name('home.slides.store');
@@ -201,6 +210,16 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
         Route::get('home/blocks/{block}/edit', [Studio\HomePageController::class, 'editBlock'])->name('home.blocks.edit');
         Route::put('home/blocks/{block}', [Studio\HomePageController::class, 'updateBlock'])->name('home.blocks.update');
         Route::delete('home/blocks/{block}', [Studio\HomePageController::class, 'destroyBlock'])->name('home.blocks.destroy');
+
+        Route::get('emails', [Studio\EmailController::class, 'index'])->name('emails.index');
+        Route::get('emails/logs', [Studio\EmailController::class, 'logs'])->name('emails.logs');
+        Route::put('emails/settings', [Studio\EmailController::class, 'updateSettings'])->name('emails.settings');
+        Route::post('emails/settings/test', [Studio\EmailController::class, 'sendTest'])->name('emails.settings.test');
+        Route::get('emails/{template}/edit', [Studio\EmailController::class, 'edit'])->name('emails.edit');
+        Route::put('emails/{template}', [Studio\EmailController::class, 'update'])->name('emails.update');
+        Route::post('emails/{template}/toggle', [Studio\EmailController::class, 'toggle'])->name('emails.toggle');
+        Route::post('emails/{template}/preview', [Studio\EmailController::class, 'preview'])->name('emails.preview');
+        Route::post('emails/{template}/test', [Studio\EmailController::class, 'test'])->name('emails.test');
 
         Route::get('settings', [Studio\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [Studio\SettingsController::class, 'update'])->name('settings.update');

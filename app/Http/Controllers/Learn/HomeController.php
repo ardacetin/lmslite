@@ -13,6 +13,7 @@ use App\Models\HomeSlide;
 use App\Models\Post;
 use App\Models\User;
 use App\Support\HomeDefaults;
+use Illuminate\Support\Number;
 
 class HomeController extends Controller
 {
@@ -28,8 +29,32 @@ class HomeController extends Controller
 
         return view('learn.home', [
             'slides' => $slides,
+            'proof' => $slides->isNotEmpty() && setting('home_show_proof') ? $this->proof() : null,
+            'ogImage' => $slides->first()?->image_url ?? $blocks->first(fn (HomeBlock $b) => $b->image)?->image_url,
             'blocks' => $blocks->map(fn (HomeBlock $block) => ['block' => $block, 'data' => $this->dataFor($block)]),
         ]);
+    }
+
+    /**
+     * Short list of real numbers shown under the slider. Items with a zero count are left out,
+     * and the strip is hidden when fewer than two remain.
+     *
+     * @return list<array{icon: string, value: string, label: string}>|null
+     */
+    protected function proof(): ?array
+    {
+        $number = fn (int|float $n, int $decimals = 0) => Number::format($n, $decimals, locale: app()->getLocale());
+        $rating = CourseReview::query()->whereHas('course', fn ($q) => $q->published());
+        $reviews = (clone $rating)->count();
+
+        $items = array_values(array_filter([
+            ($c = Course::published()->count()) ? ['icon' => 'ri-book-open-line', 'value' => $number($c), 'label' => __('courses')] : null,
+            ($l = User::count()) ? ['icon' => 'ri-user-smile-line', 'value' => $number($l), 'label' => __('learners')] : null,
+            ($z = Certificate::count()) ? ['icon' => 'ri-award-line', 'value' => $number($z), 'label' => __('certificates issued')] : null,
+            $reviews >= 3 ? ['icon' => 'ri-star-fill', 'value' => $number((float) $rating->avg('rating'), 1).'/5', 'label' => __('from :count reviews', ['count' => $number($reviews)])] : null,
+        ]));
+
+        return count($items) >= 2 ? $items : null;
     }
 
     protected function dataFor(HomeBlock $block): mixed

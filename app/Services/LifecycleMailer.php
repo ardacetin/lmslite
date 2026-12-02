@@ -1,0 +1,227 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\EmailTemplateKey;
+use App\Mail\TemplateMail;
+use App\Models\Certificate;
+use App\Models\Course;
+use App\Models\EmailLog;
+use App\Models\EmailTemplate;
+use App\Models\Enrollment;
+use App\Models\LessonProgress;
+use App\Models\User;
+use App\Support\EmailDefaults;
+use App\Support\MailSettings;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
+
+class LifecycleMailer
+{
+    /** Cache key shared by the web trigger and the cron command so scheduled emails run once an hour. */
+    public const HOURLY_LOCK = 'lms:lifecycle-emails';
+
+    /** New accounts older than this are never nudged (avoids mailing old accounts at once). */
+    public const NUDGE_WINDOW_DAYS = 14;
+
+    public function welcome(User $user): bool
+    {
+        return $this->send(EmailTemplateKey::Welcome, $user);
+    }
+
+    public function courseCompleted(Enrollment $enrollment): bool
+    {
+        $enrollment->loadMissing('user', 'course');
+        // Once per enrollment: completing, un-completing and completing again does not resend it.
+        if ($this->alreadySent(EmailTemplateKey::CourseCompleted, $enrollment)) {
+            return false;
+        }
+        $certificate = Certificate::where('user_id', $enrollment->user_id)->where('course_id', $enrollment->course_id)->first();
+
+        return $this->send(EmailTemplateKey::CourseCompleted, $enrollment->user, [
+            'course' => $enrollment->course->title,
+            'course_url' => route('courses.show', $enrollment->course),
+            'certificate_url' => $certificate ? '['.__('View your certificate').']('.route('certificates.show', $certificate).')' : '',
+        ], $enrollment);
+    }
+
+    /** Run the time-based emails. Returns the number of emails sent. */
+    public function runScheduled(): int
+    {
+        // While sending is off, scheduled emails wait (they are not "used up" in the log).
+        if (! setting('mail_enabled')) {
+            return 0;
+        }
+        // Links always point at the configured site address, whatever request triggered the run.
+        if ($url = setting('site_url')) {
+            URL::forceRootUrl($url);
+        }
+        EmailDefaults::ensure();
+
+        return $this->sendEnrollNudges() + $this->sendCourseReminders();
+    }
+
+    public function sendEnrollNudges(): int
+    {
+        $template = $this->template(EmailTemplateKey::EnrollNudge);
+        if (! $template->enabled) {
+            return 0;
+        }
+        $days = max(1, $template->delay_days ?? 3);
+        $sent = 0;
+
+        User::query()
+            ->where('is_active', true)->where('email_opt_out', false)
+            ->whereBetween('created_at', [now()->subDays($days + self::NUDGE_WINDOW_DAYS), now()->subDays($days)])
+            ->whereDoesntHave('enrollments')
+            ->whereNotIn('id', EmailLog::query()->where('template', EmailTemplateKey::EnrollNudge->value)->where('status', 'sent')->whereNotNull('user_id')->select('user_id'))
+            ->role('student')
+            ->chunkById(100, function ($users) use (&$sent) {
+                $popular = $this->popularCourses();
+                foreach ($users as $user) {
+                    $sent += (int) $this->send(EmailTemplateKey::EnrollNudge, $user, ['popular_courses' => $popular]);
+                }
+            });
+
+        return $sent;
+    }
+
+    public function sendCourseReminders(): int
+    {
+        $template = $this->template(EmailTemplateKey::CourseReminder);
+        if (! $template->enabled) {
+            return 0;
+        }
+        $days = max(1, $template->delay_days ?? 7);
+        $max = max(1, $template->max_sends ?? 2);
+        $cutoff = now()->subDays($days);
+        $sent = 0;
+
+        Enrollment::query()
+            ->whereNull('completed_at')->where('progress', '<', 100)
+            ->where('created_at', '<=', $cutoff)
+            ->whereHas('course', fn ($q) => $q->published())
+            ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('email_opt_out', false))
+            ->with('user', 'course')
+            ->chunkById(100, function ($enrollments) use ($cutoff, $max, &$sent) {
+                foreach ($enrollments as $enrollment) {
+                    $lastActivity = LessonProgress::query()->where('user_id', $enrollment->user_id)->where('course_id', $enrollment->course_id)->max('completed_at');
+                    $lastActivity = $lastActivity ? Carbon::parse($lastActivity) : $enrollment->created_at;
+                    if ($lastActivity->gt($cutoff)) {
+                        continue;
+                    }
+
+                    $logs = EmailLog::query()->where('template', EmailTemplateKey::CourseReminder->value)->where('status', 'sent')
+                        ->where('reference_type', 'enrollment')->where('reference_id', $enrollment->id);
+                    // At most $max reminders per enrollment, one per inactive period, spaced by the delay.
+                    if ((clone $logs)->count() >= $max || (clone $logs)->where('created_at', '>', $lastActivity->copy()->max($cutoff))->exists()) {
+                        continue;
+                    }
+
+                    $sent += (int) $this->send(EmailTemplateKey::CourseReminder, $enrollment->user, [
+                        'course' => $enrollment->course->title,
+                        'course_url' => route('courses.learn', $enrollment->course),
+                        'progress' => (string) round($enrollment->progress),
+                    ], $enrollment);
+                }
+            });
+
+        return $sent;
+    }
+
+    /**
+     * Render and send one template to one user. Never throws: failures are logged.
+     *
+     * @param  array<string, string>  $vars
+     */
+    public function send(EmailTemplateKey $key, User $user, array $vars = [], ?Model $reference = null, bool $force = false): bool
+    {
+        $template = $this->template($key);
+
+        if (! $force && (! $template->enabled || ! $user->is_active || blank($user->email) || ($key->respectsOptOut() && $user->email_opt_out))) {
+            return false;
+        }
+
+        MailSettings::apply();
+        [$subject, $body] = $this->render($template, $user, $vars);
+        $unsubscribe = $key->respectsOptOut() ? URL::signedRoute('emails.unsubscribe', ['id' => $user->id]) : null;
+
+        $subject = mb_substr($subject, 0, 250);
+        $log = ['user_id' => $user->id, 'template' => $key->value, 'recipient' => mb_substr($user->email, 0, 255), 'subject' => $subject,
+            'reference_type' => $reference?->getMorphClass(), 'reference_id' => $reference?->getKey()];
+
+        try {
+            Mail::to($user->email, $user->name)->send(new TemplateMail($subject, $body, $unsubscribe));
+        } catch (\Throwable $e) {
+            Log::warning('Lifecycle email failed', ['template' => $key->value, 'user' => $user->id, 'error' => $e->getMessage()]);
+            $this->log($log + ['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 1000)]);
+
+            return false;
+        }
+
+        $this->log($log + ['status' => 'sent']);
+
+        return true;
+    }
+
+    /** @return array{0: string, 1: string} */
+    public function render(EmailTemplate $template, User $user, array $vars = []): array
+    {
+        $values = array_merge([
+            'name' => $this->escape($user->name),
+            'site_name' => $this->escape((string) setting('site_name')),
+            'courses_url' => route('courses.index'),
+            'dashboard_url' => route('dashboard'),
+            'popular_courses' => '',
+            'course' => '',
+            'course_url' => '',
+            'progress' => '',
+            'certificate_url' => '',
+        ], array_map(fn ($v) => (string) $v, $vars));
+        if (isset($vars['course'])) {
+            $values['course'] = $this->escape($vars['course']);
+        }
+
+        $fill = fn (string $text) => preg_replace_callback('/\{\{\s*([a-z_]+)\s*\}\}/', fn ($m) => $values[$m[1]] ?? $m[0], $text);
+        $subject = strip_tags(str_replace('\\', '', $fill((string) $template->subject)));
+
+        return [$subject, $fill((string) $template->body)];
+    }
+
+    /** @var array<string, EmailTemplate> */
+    protected array $templates = [];
+
+    public function template(EmailTemplateKey $key): EmailTemplate
+    {
+        return $this->templates[$key->value] ??= EmailDefaults::template($key);
+    }
+
+    protected function alreadySent(EmailTemplateKey $key, Model $reference): bool
+    {
+        return EmailLog::query()->where('template', $key->value)->where('status', 'sent')
+            ->where('reference_type', $reference->getMorphClass())->where('reference_id', $reference->getKey())->exists();
+    }
+
+    /** Writing the log must never undo or repeat a send, so failures here are only reported. */
+    protected function log(array $attributes): void
+    {
+        rescue(fn () => EmailLog::query()->create($attributes));
+    }
+
+    protected function popularCourses(): string
+    {
+        return Course::published()->where('upcoming', false)->orderByDesc('enrollments_count')->take(3)->get()
+            ->map(fn ($c) => '- ['.$this->escape($c->title).']('.route('courses.show', $c).')')
+            ->implode("\n");
+    }
+
+    /** Neutralise Markdown/HTML in user-provided values (names, titles). */
+    protected function escape(string $value): string
+    {
+        // ":" too, so a URL inside a name is not auto-linked.
+        return preg_replace('/([\\\\`*_\[\]<>#|!:])/', '\\\\$1', $value);
+    }
+}

@@ -33,8 +33,14 @@
     "src": "node_modules/apexcharts/dist/apexcharts.esm.js",
     "isDynamicEntry": true
   },
+  "node_modules/dompurify/dist/purify.es.mjs": {
+    "file": "assets/purify.es-B_dfWLHp.js",
+    "name": "purify.es",
+    "src": "node_modules/dompurify/dist/purify.es.mjs",
+    "isDynamicEntry": true
+  },
   "node_modules/easymde/src/js/easymde.js": {
-    "file": "assets/easymde-DBwyDhFR.js",
+    "file": "assets/easymde-DH5PiWdX.js",
     "name": "easymde",
     "src": "node_modules/easymde/src/js/easymde.js",
     "isDynamicEntry": true,
@@ -63,7 +69,7 @@
     "src": "node_modules/remixicon/fonts/remixicon.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BYZE2q27.css",
+    "file": "assets/app-DuTKSFav.css",
     "name": "app",
     "names": [
       "app.css"
@@ -86,12 +92,13 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BboaefXF.js",
+    "file": "assets/app-fHevJV1P.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
       "node_modules/easymde/src/js/easymde.js",
+      "node_modules/dompurify/dist/purify.es.mjs",
       "node_modules/apexcharts/dist/apexcharts.esm.js"
     ]
   }
