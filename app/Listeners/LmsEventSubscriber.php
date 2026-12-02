@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Listeners;
+
+use App\Enums\AssignmentStatus;
+use App\Enums\BadgeTrigger;
+use App\Events\AssignmentGraded;
+use App\Events\CertificateIssued;
+use App\Events\CourseCompleted;
+use App\Events\LessonCompleted;
+use App\Events\QuizSubmitted;
+use App\Models\Certificate;
+use App\Models\Enrollment;
+use App\Models\LessonProgress;
+use App\Models\QuizSubmission;
+use App\Services\BadgeService;
+use App\Services\CertificateService;
+use App\Services\ProgressService;
+use Illuminate\Events\Dispatcher;
+
+class LmsEventSubscriber
+{
+    public function __construct(
+        protected BadgeService $badges,
+        protected CertificateService $certificates,
+        protected ProgressService $progress,
+    ) {}
+
+    public function onLessonCompleted(LessonCompleted $event): void
+    {
+        $count = LessonProgress::query()->where('user_id', $event->user->id)->count();
+        $this->badges->handle(BadgeTrigger::LessonsCompleted, $event->user, $event->lesson, $count);
+    }
+
+    public function onCourseCompleted(CourseCompleted $event): void
+    {
+        $enrollment = $event->enrollment->loadMissing('course', 'user');
+        $this->certificates->issueOnCompletion($enrollment);
+
+        $count = Enrollment::query()->where('user_id', $enrollment->user_id)->whereNotNull('completed_at')->count();
+        $this->badges->handle(BadgeTrigger::CourseCompleted, $enrollment->user, $enrollment->course, $count);
+    }
+
+    public function onQuizSubmitted(QuizSubmitted $event): void
+    {
+        $submission = $event->submission->loadMissing('quiz.lessons', 'user');
+
+        // Attempting the quiz completes any lesson it is embedded in.
+        foreach ($submission->quiz->lessons as $lesson) {
+            $this->progress->markComplete($submission->user, $lesson);
+        }
+
+        if ($submission->passed) {
+            $count = QuizSubmission::query()->where('user_id', $submission->user_id)->where('passed', true)->distinct()->count('quiz_id');
+            $this->badges->handle(BadgeTrigger::QuizPassed, $submission->user, $submission->quiz, $count);
+        }
+    }
+
+    public function onAssignmentGraded(AssignmentGraded $event): void
+    {
+        $submission = $event->submission->loadMissing('user', 'assignment');
+        if ($submission->status === AssignmentStatus::Pass) {
+            $this->badges->handle(BadgeTrigger::AssignmentPassed, $submission->user, $submission->assignment);
+        }
+    }
+
+    public function onCertificateIssued(CertificateIssued $event): void
+    {
+        $certificate = $event->certificate->loadMissing('user');
+        $count = Certificate::query()->where('user_id', $certificate->user_id)->count();
+        $this->badges->handle(BadgeTrigger::CertificateIssued, $certificate->user, $certificate, $count);
+    }
+
+    public function subscribe(Dispatcher $events): array
+    {
+        return [
+            LessonCompleted::class => 'onLessonCompleted',
+            CourseCompleted::class => 'onCourseCompleted',
+            QuizSubmitted::class => 'onQuizSubmitted',
+            AssignmentGraded::class => 'onAssignmentGraded',
+            CertificateIssued::class => 'onCertificateIssued',
+        ];
+    }
+}

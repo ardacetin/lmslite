@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers\Learn;
+
+use App\Http\Controllers\Controller;
+use App\Models\AssignmentSubmission;
+use App\Models\Course;
+use App\Models\Lesson;
+use App\Models\LessonNote;
+use App\Services\ProgressService;
+use Illuminate\Http\Request;
+
+class LessonController extends Controller
+{
+    public function __construct(protected ProgressService $progress) {}
+
+    public function resume(Request $request, Course $course)
+    {
+        $this->authorize('view', $course);
+        $lesson = $this->progress->resumeLesson($request->user(), $course);
+
+        return $lesson
+            ? redirect()->route('lessons.show', [$course, $lesson])
+            : redirect()->route('courses.show', $course)->with('error', __('This course has no lessons yet.'));
+    }
+
+    public function show(Request $request, Course $course, Lesson $lesson)
+    {
+        $user = $request->user();
+
+        if (! $this->progress->canView($user, $lesson)) {
+            if (! $user) {
+                return redirect()->guest(route('login'));
+            }
+
+            return redirect()->route('courses.show', $course)->with('error', __('Enroll in the course to access this lesson.'));
+        }
+
+        $course->load('chapters.lessons', 'instructors');
+        $ordered = $course->orderedLessons();
+        $completed = $this->progress->completedLessonIds($user, $course);
+
+        if ($this->progress->isLocked($user, $lesson, $ordered, $completed)) {
+            $next = $ordered->first(fn ($l) => ! $completed->contains($l->id));
+
+            return redirect()->route('lessons.show', [$course, $next])->with('error', __('Complete the previous lessons first.'));
+        }
+
+        $enrollment = $user?->enrollmentFor($course);
+        if ($enrollment) {
+            $this->progress->setCurrentLesson($user, $lesson);
+        }
+
+        $index = $ordered->search(fn ($l) => $l->id === $lesson->id);
+        $lesson->load('quiz', 'assignment');
+
+        return view('learn.lessons.show', [
+            'course' => $course,
+            'lesson' => $lesson,
+            'enrollment' => $enrollment,
+            'completed' => $completed,
+            'ordered' => $ordered,
+            'previous' => $index > 0 ? $ordered[$index - 1] : null,
+            'next' => $ordered[$index + 1] ?? null,
+            'isComplete' => $completed->contains($lesson->id),
+            'isInstructor' => $user && ($user->isModerator() || $course->isInstructor($user)),
+            'note' => $user ? LessonNote::where('user_id', $user->id)->where('lesson_id', $lesson->id)->value('note') : null,
+            'assignmentSubmission' => $user && $lesson->assignment ? AssignmentSubmission::where('assignment_id', $lesson->assignment_id)->where('user_id', $user->id)->first() : null,
+            'quizSubmissions' => $user && $lesson->quiz ? $lesson->quiz->submissions()->where('user_id', $user->id)->latest()->get() : collect(),
+            'locked' => fn (Lesson $l) => $this->progress->isLocked($user, $l, $ordered, $completed),
+        ]);
+    }
+
+    public function complete(Request $request, Course $course, Lesson $lesson)
+    {
+        abort_unless($this->progress->canView($request->user(), $lesson) && $request->user()->isEnrolledIn($course), 403);
+
+        $this->progress->markComplete($request->user(), $lesson);
+
+        $ordered = $course->orderedLessons();
+        $index = $ordered->search(fn ($l) => $l->id === $lesson->id);
+        $next = $ordered[$index + 1] ?? null;
+
+        if ($request->boolean('next') && $next) {
+            return redirect()->route('lessons.show', [$course, $next]);
+        }
+
+        return back()->with('success', __('Lesson marked as complete.'));
+    }
+
+    public function incomplete(Request $request, Course $course, Lesson $lesson)
+    {
+        $this->progress->markIncomplete($request->user(), $lesson);
+
+        return back();
+    }
+
+    public function note(Request $request, Course $course, Lesson $lesson)
+    {
+        abort_unless($this->progress->canView($request->user(), $lesson), 403);
+        $data = $request->validate(['note' => ['nullable', 'string', 'max:10000']]);
+
+        if (blank($data['note'] ?? null)) {
+            LessonNote::where('user_id', $request->user()->id)->where('lesson_id', $lesson->id)->delete();
+        } else {
+            LessonNote::updateOrCreate(['user_id' => $request->user()->id, 'lesson_id' => $lesson->id], ['note' => $data['note']]);
+        }
+
+        return back()->with('success', __('Note saved.'));
+    }
+}
