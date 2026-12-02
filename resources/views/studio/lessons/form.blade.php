@@ -1,0 +1,54 @@
+<x-layouts.app :title="$lesson->exists ? $lesson->title : __('New lesson')" width="max-w-5xl">
+    <x-ui.page-header :title="$lesson->exists ? $lesson->title : __('New lesson')" :description="$chapter->title">
+        <x-slot:breadcrumb><x-ui.breadcrumb :items="[__('Manage Courses') => route('studio.courses.index'), $course->title => route('studio.courses.curriculum', $course), ($lesson->exists ? $lesson->title : __('New lesson')) => null]" /></x-slot:breadcrumb>
+        <x-slot:actions>
+            @if ($lesson->exists)<x-ui.button :href="route('lessons.show', [$course, $lesson])" variant="secondary" icon="ri-eye-line" target="_blank">{{ __('Student view') }}</x-ui.button>@endif
+        </x-slot:actions>
+    </x-ui.page-header>
+
+    <form method="POST" action="{{ $lesson->exists ? route('studio.lessons.update', $lesson) : route('studio.lessons.store', $chapter) }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]">
+        @csrf
+        @if ($lesson->exists) @method('PUT') @endif
+        <div class="flex min-w-0 flex-col gap-5">
+            <x-ui.card>
+                <div class="flex flex-col gap-4">
+                    <x-ui.input name="title" :label="__('Title')" :value="$lesson->title" required />
+                    <x-ui.input name="video_url" type="url" :label="__('Video URL')" :value="$lesson->video_url" :hint="__('YouTube, Vimeo or a direct .mp4 link.')" />
+                    <x-ui.textarea name="body" :label="__('Content')" rows="16" :value="$lesson->body" markdown data-min-height="360px" />
+                </div>
+            </x-ui.card>
+            <x-ui.card :title="__('Instructor notes')" :description="__('Only visible to instructors.')">
+                <x-ui.textarea name="instructor_notes" rows="4" :value="$lesson->instructor_notes" />
+            </x-ui.card>
+        </div>
+        <div class="flex flex-col gap-5">
+            <x-ui.card>
+                <div class="flex flex-col gap-4">
+                    <x-ui.switch name="include_in_preview" :checked="$lesson->include_in_preview" :label="__('Free preview')" :description="__('Visible without enrolling.')" />
+                    <x-ui.select name="quiz_id" :label="__('Quiz')" :options="$quizzes" :value="$lesson->quiz_id" :placeholder="__('None')" />
+                    <x-ui.select name="assignment_id" :label="__('Assignment')" :options="$assignments" :value="$lesson->assignment_id" :placeholder="__('None')" />
+                    <x-ui.field :label="__('Attachment')" name="attachment" :hint="__('PDF, slides or any resource (max 50 MB).')">
+                        @if ($lesson->attachment_path)
+                            <a href="{{ $lesson->attachment_url }}" target="_blank" class="flex items-center gap-1 text-body-medium text-accent-600 hover:underline"><i class="ri-attachment-2"></i>{{ $lesson->attachment_name }}</a>
+                            <x-ui.checkbox name="remove_attachment" :label="__('Remove')" />
+                        @endif
+                        <input type="file" name="attachment" class="mt-1 block w-full text-body-2-regular text-text-secondary file:me-3 file:rounded-lg file:border-0 file:bg-background-tertiary-default file:px-3 file:py-1.5 file:text-body-medium file:text-text-primary">
+                    </x-ui.field>
+                    <p class="text-caption-1-regular text-text-tertiary">
+                        <a href="{{ route('studio.quizzes.create', ['course_id' => $course->id]) }}" class="text-accent-600 hover:underline" target="_blank">{{ __('New quiz') }}</a> ·
+                        <a href="{{ route('studio.assignments.create', ['course_id' => $course->id]) }}" class="text-accent-600 hover:underline" target="_blank">{{ __('New assignment') }}</a>
+                    </p>
+                </div>
+                <x-slot:footer>
+                    @if ($lesson->exists)
+                        <button type="submit" form="delete-lesson" class="me-auto text-body-medium text-text-destructive hover:underline">{{ __('Delete') }}</button>
+                    @endif
+                    <x-ui.button icon="ri-save-line">{{ $lesson->exists ? __('Save') : __('Create lesson') }}</x-ui.button>
+                </x-slot:footer>
+            </x-ui.card>
+        </div>
+    </form>
+    @if ($lesson->exists)
+        <form id="delete-lesson" method="POST" action="{{ route('studio.lessons.destroy', $lesson) }}" onsubmit="return confirm(@js(__('Delete this lesson?')))">@csrf @method('DELETE')</form>
+    @endif
+</x-layouts.app>
