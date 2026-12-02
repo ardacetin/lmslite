@@ -34,6 +34,11 @@ it('tracks lesson progress and completes the course', function () {
 
     [$first, $second] = $course->orderedLessons()->all();
 
+    // Unlabelled form controls (notes textarea, header search) must render.
+    $this->get(route('lessons.show', [$course, $first]))->assertOk()
+        ->assertSee('name="note"', false)
+        ->assertSee('name="q"', false);
+
     $this->post(route('lessons.complete', [$course, $first]))->assertRedirect();
     expect(Enrollment::first()->progress)->toEqual(50.0);
 

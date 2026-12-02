@@ -7,10 +7,10 @@
                 <x-ui.button :href="route('courses.index')" variant="secondary" icon="ri-book-open-line">{{ __('Explore courses') }}</x-ui.button>
                 @guest
                     @if ($lmsSettings['allow_signup'])
-                        <x-ui.button :href="route('register')" variant="ghost" class="!text-white hover:!bg-white/15">{{ __('Create a free account') }}</x-ui.button>
+                        <x-ui.button :href="route('register')" variant="ghost" class="!bg-white/15 !text-white hover:!bg-white/25">{{ __('Create a free account') }}</x-ui.button>
                     @endif
                 @else
-                    <x-ui.button :href="route('dashboard')" variant="ghost" class="!text-white hover:!bg-white/15" iconRight="ri-arrow-right-line">{{ __('Go to my dashboard') }}</x-ui.button>
+                    <x-ui.button :href="route('dashboard')" variant="ghost" class="!bg-white/15 !text-white hover:!bg-white/25" iconRight="ri-arrow-right-line">{{ __('Go to my dashboard') }}</x-ui.button>
                 @endguest
             </div>
         </div>

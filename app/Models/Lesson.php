@@ -24,6 +24,12 @@ class Lesson extends Model
         return ['include_in_preview' => 'boolean'];
     }
 
+    /** Lessons are addressed by id in the studio; learner URLs bind `{lesson:slug}` explicitly. */
+    public function getRouteKeyName(): string
+    {
+        return 'id';
+    }
+
     protected function slugScope($query)
     {
         return $query->where('course_id', $this->course_id);

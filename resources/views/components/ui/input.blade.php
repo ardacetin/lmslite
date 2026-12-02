@@ -9,7 +9,8 @@
         .($invalid ? 'bg-background-tertiary-error text-foreground-icon-error' : 'bg-background-tertiary-default text-foreground-icon-tertiary hover:ring-border-button-hover focus-within:ring-border-button-active');
 @endphp
 @if ($label)
-<x-ui.field :label="$label" :name="$name" :for="$id" :hint="$hint" :required="$required">
+<div class="flex flex-col gap-1.5">
+    <x-ui.label :for="$id" :required="$required">{{ $label }}</x-ui.label>
 @endif
 <div class="{{ $shell }}">
     @if ($icon)<i class="{{ $icon }} text-[18px] leading-none shrink-0" aria-hidden="true"></i>@endif
@@ -18,6 +19,11 @@
         {{ $attributes->except('id')->class('min-w-0 flex-1 bg-transparent border-0 outline-none p-0 px-1 m-0 font-sans text-body-regular text-text-primary placeholder:text-text-tertiary disabled:text-input-disabled-text') }}>
     {{ $trailing ?? '' }}
 </div>
+@if ($invalid)
+    <x-ui.hint error>{{ $errors->first($errorKey) }}</x-ui.hint>
+@elseif ($hint)
+    <x-ui.hint>{{ $hint }}</x-ui.hint>
+@endif
 @if ($label)
-</x-ui.field>
+</div>
 @endif

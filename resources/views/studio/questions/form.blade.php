@@ -26,7 +26,7 @@
 
                 <div x-show="type !== 'open_ended'" class="flex flex-col gap-2">
                     <div class="flex items-center justify-between">
-                        <x-ui.label x-text="type === 'user_input' ? @js(__('Accepted answers')) : @js(__('Options'))"></x-ui.label>
+                        <span class="text-body-medium text-text-primary" x-text="type === 'user_input' ? @js(__('Accepted answers')) : @js(__('Options'))"></span>
                         <span class="text-caption-1-regular text-text-tertiary" x-show="type !== 'user_input'">{{ __('Tick the correct option(s).') }}</span>
                     </div>
                     @error('options')<x-ui.hint error>{{ $message }}</x-ui.hint>@enderror
