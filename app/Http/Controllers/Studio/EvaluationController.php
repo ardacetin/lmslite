@@ -90,5 +90,6 @@ class EvaluationController extends Controller
     protected function authorizeRequest(Request $request, CertificateRequest $certificateRequest): void
     {
         abort_unless($request->user()->isModerator() || $certificateRequest->evaluator_id === $request->user()->id, 403);
+        abort_if($certificateRequest->user_id === $request->user()->id, 403, __('You cannot evaluate yourself.'));
     }
 }

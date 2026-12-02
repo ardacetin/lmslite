@@ -74,6 +74,8 @@ class BatchStudentController extends Controller
     public function issueCertificates(Request $request, Batch $batch, CertificateService $certificates)
     {
         $this->authorize('update', $batch);
+        // Only batches that give certificates, and never past a required evaluation.
+        abort_unless($batch->certification && ! $batch->evaluation_required, 403, __('This batch does not issue certificates directly.'));
         $data = $request->validate(['users' => ['required', 'array'], 'users.*' => ['integer']]);
 
         $count = $certificates->bulkIssueForBatch($batch, $data['users'], $request->user());

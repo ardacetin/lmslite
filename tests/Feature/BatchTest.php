@@ -3,6 +3,7 @@
 use App\Models\Batch;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Quiz;
 
 beforeEach(function () {
     $this->courses = Course::factory()->count(2)->withLessons()->create();
@@ -41,9 +42,22 @@ it('enrolls existing learners when a course is added to the batch', function () 
     $instructor = userWithRole('instructor');
     $this->batch->instructors()->attach($instructor);
     $newCourse = Course::factory()->withLessons()->create();
+    $newCourse->instructors()->attach($instructor);
 
     $this->actingAs($instructor)->post(route('studio.batches.courses.attach', $this->batch), ['course_id' => $newCourse->id])->assertRedirect();
     expect($student->isEnrolledIn($newCourse))->toBeTrue();
+});
+
+it('does not let a batch instructor pull in another instructor\'s course or quiz', function () {
+    $instructor = userWithRole('instructor');
+    $this->batch->instructors()->attach($instructor);
+    $foreign = Course::factory()->withLessons()->create(['published' => false]);
+    $foreignQuiz = Quiz::create(['title' => 'Başkasının sınavı', 'created_by' => userWithRole('instructor')->id]);
+
+    $this->actingAs($instructor)->post(route('studio.batches.courses.attach', $this->batch), ['course_id' => $foreign->id])->assertForbidden();
+    $this->post(route('studio.batches.assessments.store', $this->batch), ['assessable_type' => 'quiz', 'assessable_id' => $foreignQuiz->id])->assertForbidden();
+
+    expect($this->batch->courses()->whereKey($foreign->id)->exists())->toBeFalse();
 });
 
 it('lets instructors add students in bulk by email', function () {

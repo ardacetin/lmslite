@@ -7,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Spatie\Permission\Middleware\RoleMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -16,13 +17,20 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Hosting providers terminate TLS at a proxy; trust it so URLs and assets use https.
-        $middleware->trustProxies(at: '*');
+        // Hosting providers terminate TLS at a proxy; trust it for the scheme and the client IP.
+        // X-Forwarded-Host/Port are deliberately not trusted: a CDN can pass client-sent values
+        // through, which would let anyone poison absolute URLs such as password reset links.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
         $middleware->web(append: [
             SetLocale::class,
             EnsureUserIsActive::class,
             RunLifecycleEmails::class,
         ]);
+        // Sign out other sessions when a user's password changes (reset or settings).
+        $middleware->appendToGroup('web', AuthenticateSession::class);
+        // One-click unsubscribe (RFC 8058) is POSTed by mail clients without a session;
+        // the route is protected by its URL signature instead.
+        $middleware->validateCsrfTokens(except: ['email/unsubscribe/*']);
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);

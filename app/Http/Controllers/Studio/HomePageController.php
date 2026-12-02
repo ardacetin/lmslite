@@ -191,7 +191,7 @@ class HomePageController extends Controller
         $data = $request->validate([
             'type' => [$block ? 'prohibited' : 'required', Rule::enum(HomeBlockType::class)],
             'eyebrow' => ['nullable', 'string', 'max:60'],
-            'title' => [$tagline ? 'required' : 'nullable', 'string', 'max:'.($tagline ? 300 : 160)],
+            'title' => [$tagline ? 'required' : 'nullable', 'string', 'max:'.($tagline ? 255 : 160)],
             'subtitle' => ['nullable', 'string', 'max:400'],
             'body' => ['nullable', 'string', 'max:20000'],
             'image_position' => ['nullable', Rule::in(['left', 'right'])],

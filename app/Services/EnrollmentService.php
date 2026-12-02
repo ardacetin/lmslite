@@ -71,6 +71,8 @@ class EnrollmentService
                 }
             }
 
+            // Lock the batch row so two requests cannot both take the last seat.
+            Batch::query()->whereKey($batch->id)->lockForUpdate()->first();
             $seatsLeft = $batch->seatsLeft();
             if ($seatsLeft !== null && $seatsLeft <= 0) {
                 throw ValidationException::withMessages(['batch' => __('There are no seats left in this batch.')]);
@@ -112,7 +114,7 @@ class EnrollmentService
     {
         $program->members()->syncWithoutDetaching([$user->id]);
         foreach ($program->courses as $course) {
-            if ($course->published && ! $course->disable_self_learning) {
+            if ($this->canSelfEnroll($user, $course)) {
                 $this->enroll($user, $course);
             }
         }

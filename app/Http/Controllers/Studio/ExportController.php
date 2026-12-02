@@ -96,7 +96,7 @@ class ExportController extends Controller
             ->withCount(['enrollments', 'enrollments as completed_count' => fn ($q) => $q->whereNotNull('completed_at'), 'certificates', 'batchEnrollments'])
             ->when($request->query('q'), fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('email', 'like', "%{$s}%")))
             ->when($request->query('role'), fn ($q, $r) => $q->role($r))
-            ->orderBy('name')->lazy();
+            ->orderBy('name')->orderBy('id')->lazy();
 
         return Spreadsheet::download('kullanicilar-'.now()->format('Y-m-d').'.xlsx', [
             __('Users') => [

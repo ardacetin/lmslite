@@ -1,6 +1,8 @@
 <x-layouts.app :title="__('Certificates')">
     <x-ui.page-header :title="__('Certificates')">
-        <x-slot:actions><x-ui.button type="button" icon="ri-add-line" x-data @click="$dispatch('open-modal', 'issue')">{{ __('Issue certificate') }}</x-ui.button></x-slot:actions>
+        @if (auth()->user()->isModerator())
+            <x-slot:actions><x-ui.button type="button" icon="ri-add-line" x-data @click="$dispatch('open-modal', 'issue')">{{ __('Issue certificate') }}</x-ui.button></x-slot:actions>
+        @endif
     </x-ui.page-header>
     <x-ui.card :padding="false" class="mt-6">
         <form method="GET" class="flex flex-col gap-2 border-b border-separator-border p-3 sm:flex-row">

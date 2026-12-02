@@ -37,7 +37,8 @@ class Spreadsheet
                 $current->setColumnWidth($width, $i + 1);
             }
 
-            $writer->addRow(Row::fromValuesWithStyle($sheet['headers'], $header));
+            // Headers can contain course titles: always plain text, never a formula.
+            $writer->addRow(new Row(array_map(fn ($h) => new StringCell((string) $h, $header), array_values($sheet['headers']))));
             foreach ($sheet['rows'] as $row) {
                 $writer->addRow(new Row(array_map(self::cell(...), array_values($row))));
             }

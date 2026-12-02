@@ -7,6 +7,7 @@ use App\Models\EmailLog;
 use App\Models\EmailTemplate;
 use App\Models\LessonProgress;
 use App\Models\User;
+use App\Services\EnrollmentService;
 use App\Services\LifecycleMailer;
 use App\Services\ProgressService;
 use App\Support\EmailDefaults;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\URL;
 beforeEach(function () {
     Mail::fake();
     $this->withoutDefer();
+    app(Settings::class)->set(['mail_enabled' => true]);
 });
 
 function student(array $attrs = []): User
@@ -118,8 +120,32 @@ it('unsubscribes with a signed link only', function () {
     $user = student();
 
     $this->get(route('emails.unsubscribe', ['id' => $user->id]))->assertForbidden();
-    $this->get(URL::signedRoute('emails.unsubscribe', ['id' => $user->id]))->assertOk();
+    $this->post(route('emails.unsubscribe', ['id' => $user->id]))->assertForbidden();
+
+    // Opening the link (or a mail scanner prefetching it) only asks for confirmation.
+    $this->get(URL::signedRoute('emails.unsubscribe', ['id' => $user->id]))->assertOk()->assertSee(__('Unsubscribe from reminder emails'));
+    expect($user->fresh()->email_opt_out)->toBeFalse();
+
+    // One-click unsubscribe from the mail client: a POST without a session or CSRF token.
+    $this->post(URL::signedRoute('emails.unsubscribe', ['id' => $user->id]), ['List-Unsubscribe' => 'One-Click'])->assertOk();
     expect($user->fresh()->email_opt_out)->toBeTrue();
+});
+
+it('does not send scheduled emails while sending is off, and sends the completion email once', function () {
+    app(Settings::class)->set(['mail_enabled' => false]);
+    student(['created_at' => now()->subDays(4)]);
+    expect(app(LifecycleMailer::class)->runScheduled())->toBe(0);
+
+    $enrollment = app(EnrollmentService::class)->enroll(student(), Course::factory()->create());
+    $mailer = app(LifecycleMailer::class);
+    expect($mailer->courseCompleted($enrollment))->toBeTrue()
+        ->and($mailer->courseCompleted($enrollment))->toBeFalse();
+});
+
+it('keeps sending when a subject is longer than the log column', function () {
+    $user = student(['name' => str_repeat('Ç', 250)]);
+    expect(app(LifecycleMailer::class)->welcome($user))->toBeTrue()
+        ->and(EmailLog::where('user_id', $user->id)->value('subject'))->toHaveLength(250);
 });
 
 it('lets admins manage templates and SMTP settings from the panel', function () {

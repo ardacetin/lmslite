@@ -7,6 +7,7 @@ use App\Models\Assignment;
 use App\Models\Chapter;
 use App\Models\Lesson;
 use App\Models\Quiz;
+use App\Services\ProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -31,6 +32,7 @@ class LessonController extends Controller
         $this->handleAttachment($request, $lesson);
         $lesson->save();
         $course->refreshCounters();
+        app(ProgressService::class)->recalculateCourse($course);
 
         return redirect()->route('studio.courses.curriculum', $course)->with('success', __('Lesson created.'));
     }
@@ -65,6 +67,7 @@ class LessonController extends Controller
         }
         $lesson->delete();
         $course->refreshCounters();
+        app(ProgressService::class)->recalculateCourse($course);
 
         return redirect()->route('studio.courses.curriculum', $course)->with('success', __('Lesson deleted.'));
     }

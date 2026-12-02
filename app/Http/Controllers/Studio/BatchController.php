@@ -71,7 +71,10 @@ class BatchController extends Controller
 
         return view('studio.batches.show', [
             'batch' => $batch,
-            'availableCourses' => Course::whereNotIn('id', $courseIds)->orderBy('title')->pluck('title', 'id'),
+            // Only courses this user may manage can be added: adding a course enrolls the batch's learners in it.
+            'availableCourses' => Course::whereNotIn('id', $courseIds)
+                ->when(! request()->user()->isModerator(), fn ($q) => $q->whereHas('instructors', fn ($i) => $i->whereKey(request()->user()->id)))
+                ->orderBy('title')->pluck('title', 'id'),
             'progress' => $progress,
             'feedback' => [
                 'count' => $feedback->count(),
@@ -125,6 +128,8 @@ class BatchController extends Controller
         $data = $request->validate(['course_id' => ['required', 'exists:courses,id']]);
 
         $course = Course::findOrFail($data['course_id']);
+        // Adding a course enrolls every learner of the batch in it, so it must be one this user manages.
+        $this->authorize('update', $course);
         $batch->courses()->syncWithoutDetaching([$course->id => ['position' => $batch->courses()->count()]]);
         $enrollments->syncBatchCourse($batch, $course);
 

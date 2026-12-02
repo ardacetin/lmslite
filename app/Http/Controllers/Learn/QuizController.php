@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\QuizGrader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class QuizController extends Controller
 {
@@ -83,14 +84,22 @@ class QuizController extends Controller
         }
 
         $data = $request->validate(['answers' => ['nullable', 'array']]);
+        $startedAt = Carbon::parse($attempt['started_at']);
 
-        $submission = $this->grader->grade(
-            $quiz,
-            $user,
-            $data['answers'] ?? [],
-            $attempt['questions'],
-            Carbon::parse($attempt['started_at']),
-        );
+        // The timer runs in the browser; the server enforces it too (with a short grace for slow
+        // connections). A late attempt still counts, but without its answers.
+        $answers = $data['answers'] ?? [];
+        if ($quiz->duration_minutes && now()->gt($startedAt->copy()->addMinutes($quiz->duration_minutes)->addSeconds(90))) {
+            $answers = [];
+            session()->flash('error', __('Time was up, so the answers of this attempt were not accepted.'));
+        }
+
+        // One submission at a time per learner and quiz, so parallel requests cannot exceed the attempt limit.
+        $submission = Cache::lock("quiz-submit:{$quiz->id}:{$user->id}", 30)->block(10, function () use ($quiz, $user, $answers, $attempt, $startedAt) {
+            abort_unless($quiz->canAttempt($user), 409);
+
+            return $this->grader->grade($quiz, $user, $answers, $attempt['questions'], $startedAt);
+        });
 
         return redirect()->route('quizzes.result', ['submission' => $submission, 'return' => $this->safeReturn($request)]);
     }

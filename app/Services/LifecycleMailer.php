@@ -21,6 +21,9 @@ use Illuminate\Support\Facades\URL;
 
 class LifecycleMailer
 {
+    /** Cache key shared by the web trigger and the cron command so scheduled emails run once an hour. */
+    public const HOURLY_LOCK = 'lms:lifecycle-emails';
+
     /** New accounts older than this are never nudged (avoids mailing old accounts at once). */
     public const NUDGE_WINDOW_DAYS = 14;
 
@@ -32,6 +35,10 @@ class LifecycleMailer
     public function courseCompleted(Enrollment $enrollment): bool
     {
         $enrollment->loadMissing('user', 'course');
+        // Once per enrollment: completing, un-completing and completing again does not resend it.
+        if ($this->alreadySent(EmailTemplateKey::CourseCompleted, $enrollment)) {
+            return false;
+        }
         $certificate = Certificate::where('user_id', $enrollment->user_id)->where('course_id', $enrollment->course_id)->first();
 
         return $this->send(EmailTemplateKey::CourseCompleted, $enrollment->user, [
@@ -44,6 +51,14 @@ class LifecycleMailer
     /** Run the time-based emails. Returns the number of emails sent. */
     public function runScheduled(): int
     {
+        // While sending is off, scheduled emails wait (they are not "used up" in the log).
+        if (! setting('mail_enabled')) {
+            return 0;
+        }
+        // Links always point at the configured site address, whatever request triggered the run.
+        if ($url = setting('site_url')) {
+            URL::forceRootUrl($url);
+        }
         EmailDefaults::ensure();
 
         return $this->sendEnrollNudges() + $this->sendCourseReminders();
@@ -62,7 +77,7 @@ class LifecycleMailer
             ->where('is_active', true)->where('email_opt_out', false)
             ->whereBetween('created_at', [now()->subDays($days + self::NUDGE_WINDOW_DAYS), now()->subDays($days)])
             ->whereDoesntHave('enrollments')
-            ->whereNotIn('id', EmailLog::query()->where('template', EmailTemplateKey::EnrollNudge->value)->where('status', 'sent')->select('user_id'))
+            ->whereNotIn('id', EmailLog::query()->where('template', EmailTemplateKey::EnrollNudge->value)->where('status', 'sent')->whereNotNull('user_id')->select('user_id'))
             ->role('student')
             ->chunkById(100, function ($users) use (&$sent) {
                 $popular = $this->popularCourses();
@@ -134,20 +149,22 @@ class LifecycleMailer
         [$subject, $body] = $this->render($template, $user, $vars);
         $unsubscribe = $key->respectsOptOut() ? URL::signedRoute('emails.unsubscribe', ['id' => $user->id]) : null;
 
-        $log = ['user_id' => $user->id, 'template' => $key->value, 'recipient' => $user->email, 'subject' => $subject,
+        $subject = mb_substr($subject, 0, 250);
+        $log = ['user_id' => $user->id, 'template' => $key->value, 'recipient' => mb_substr($user->email, 0, 255), 'subject' => $subject,
             'reference_type' => $reference?->getMorphClass(), 'reference_id' => $reference?->getKey()];
 
         try {
             Mail::to($user->email, $user->name)->send(new TemplateMail($subject, $body, $unsubscribe));
-            EmailLog::query()->create($log + ['status' => 'sent']);
-
-            return true;
         } catch (\Throwable $e) {
             Log::warning('Lifecycle email failed', ['template' => $key->value, 'user' => $user->id, 'error' => $e->getMessage()]);
-            EmailLog::query()->create($log + ['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 1000)]);
+            $this->log($log + ['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 1000)]);
 
             return false;
         }
+
+        $this->log($log + ['status' => 'sent']);
+
+        return true;
     }
 
     /** @return array{0: string, 1: string} */
@@ -169,14 +186,29 @@ class LifecycleMailer
         }
 
         $fill = fn (string $text) => preg_replace_callback('/\{\{\s*([a-z_]+)\s*\}\}/', fn ($m) => $values[$m[1]] ?? $m[0], $text);
-        $subject = strip_tags(str_replace('\\', '', $fill($template->subject)));
+        $subject = strip_tags(str_replace('\\', '', $fill((string) $template->subject)));
 
-        return [$subject, $fill($template->body)];
+        return [$subject, $fill((string) $template->body)];
     }
+
+    /** @var array<string, EmailTemplate> */
+    protected array $templates = [];
 
     public function template(EmailTemplateKey $key): EmailTemplate
     {
-        return EmailDefaults::template($key);
+        return $this->templates[$key->value] ??= EmailDefaults::template($key);
+    }
+
+    protected function alreadySent(EmailTemplateKey $key, Model $reference): bool
+    {
+        return EmailLog::query()->where('template', $key->value)->where('status', 'sent')
+            ->where('reference_type', $reference->getMorphClass())->where('reference_id', $reference->getKey())->exists();
+    }
+
+    /** Writing the log must never undo or repeat a send, so failures here are only reported. */
+    protected function log(array $attributes): void
+    {
+        rescue(fn () => EmailLog::query()->create($attributes));
     }
 
     protected function popularCourses(): string

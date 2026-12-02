@@ -45,9 +45,12 @@ Alpine.store('toasts', {
  * ------------------------------------------------------------------------- */
 Alpine.data('markdownEditor', () => ({
     async init() {
-        const { default: EasyMDE } = await import('easymde');
+        const [{ default: EasyMDE }, { default: DOMPurify }] = await Promise.all([import('easymde'), import('dompurify')]);
         const editor = new EasyMDE({
             element: this.$el,
+            // The preview renders raw HTML from the Markdown; sanitize it so stored content
+            // cannot run scripts in the browser of whoever opens the editor.
+            renderingConfig: { sanitizerFunction: (html) => DOMPurify.sanitize(html) },
             spellChecker: false,
             status: false,
             autoDownloadFontAwesome: true,

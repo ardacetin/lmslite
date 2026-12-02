@@ -14,6 +14,7 @@ use App\Models\Quiz;
 use App\Models\User;
 use App\Support\MailSettings;
 use App\Support\Settings;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Pagination\Paginator;
@@ -59,8 +60,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Mail and URL settings come from the panel, not from .env.
         if (! $this->app->runningUnitTests()) {
+            // Mail settings are applied when the mailer is first used, not at boot, so
+            // `config:cache` never writes the decrypted SMTP password to bootstrap/cache.
+            $this->app->afterResolving('mail.manager', fn () => rescue(fn () => MailSettings::apply(), report: false));
             try {
-                MailSettings::apply();
                 if ($url = setting('site_url')) {
                     config(['app.url' => $url]);
                     if ($this->app->runningInConsole()) {
@@ -71,6 +74,10 @@ class AppServiceProvider extends ServiceProvider
                 // Database not ready yet (fresh install / migrations).
             }
         }
+
+        // Password reset links use the configured site address, never request headers.
+        ResetPassword::createUrlUsing(fn (User $user, string $token) => rtrim(setting('site_url') ?: url('/'), '/')
+            .route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
 
         Paginator::defaultView('components.ui.pagination');
         Paginator::defaultSimpleView('components.ui.pagination');

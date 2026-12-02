@@ -44,6 +44,7 @@ class AssignmentSubmissionController extends Controller
     public function update(Request $request, AssignmentSubmission $submission)
     {
         $this->authorize('grade', $submission->assignment);
+        abort_if($submission->user_id === $request->user()->id, 403, __('You cannot grade your own submission.'));
 
         $data = $request->validate([
             'status' => ['required', Rule::enum(AssignmentStatus::class)],

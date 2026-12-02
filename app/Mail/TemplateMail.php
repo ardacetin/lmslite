@@ -38,7 +38,7 @@ class TemplateMail extends Mailable
     public function headers(): Headers
     {
         return new Headers(
-            text: $this->unsubscribeUrl ? ['List-Unsubscribe' => '<'.$this->unsubscribeUrl.'>'] : [],
+            text: $this->unsubscribeUrl ? ['List-Unsubscribe' => '<'.$this->unsubscribeUrl.'>', 'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click'] : [],
         );
     }
 }
