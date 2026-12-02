@@ -27,6 +27,21 @@ class HomeController extends Controller
         $blocks = $blocks->reject(fn (HomeBlock $b) => ($b->type === HomeBlockType::Batches && ! setting('show_batches'))
             || ($b->type === HomeBlockType::Posts && ! setting('show_blog')))->values();
 
+        // ...and buttons that would lead to a switched-off page (404).
+        $slides->each(function (HomeSlide $slide) {
+            if ($this->leadsToDisabledPage($slide->button_url)) {
+                $slide->button_label = $slide->button_url = null;
+            }
+            if ($this->leadsToDisabledPage($slide->secondary_url)) {
+                $slide->secondary_label = $slide->secondary_url = null;
+            }
+        });
+        $blocks->each(function (HomeBlock $block) {
+            if ($this->leadsToDisabledPage($block->button_url)) {
+                $block->button_label = $block->button_url = null;
+            }
+        });
+
         return view('learn.home', [
             'slides' => $slides,
             'proof' => $slides->isNotEmpty() && setting('home_show_proof') ? $this->proof() : null,
@@ -55,6 +70,26 @@ class HomeController extends Controller
         ]));
 
         return count($items) >= 2 ? $items : null;
+    }
+
+    protected function leadsToDisabledPage(?string $url): bool
+    {
+        if (! $url) {
+            return false;
+        }
+        $path = '/'.ltrim((string) parse_url($url, PHP_URL_PATH), '/');
+        $host = parse_url($url, PHP_URL_HOST);
+        if ($host && strcasecmp($host, request()->getHost()) !== 0) {
+            return false;
+        }
+
+        foreach (['/batches' => 'show_batches', '/programs' => 'show_programs', '/blog' => 'show_blog', '/register' => 'allow_signup'] as $prefix => $key) {
+            if (($path === $prefix || str_starts_with($path, $prefix.'/')) && ! setting($key)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function dataFor(HomeBlock $block): mixed

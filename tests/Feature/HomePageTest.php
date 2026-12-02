@@ -189,3 +189,12 @@ it('adds the tagline and FAQ to a homepage that was already saved', function () 
         ->and(end($types))->toBe('cta')
         ->and($types[count($types) - 2])->toBe('faq');
 });
+
+it('hides homepage buttons that lead to a switched-off page', function () {
+    app(Settings::class)->set(['show_batches' => false]);
+
+    $this->get(route('home'))->assertOk()
+        ->assertDontSee('href="/batches"', false)
+        ->assertDontSee('Yaklaşan grupları gör')
+        ->assertSee('Eğitimleri keşfet');
+});
