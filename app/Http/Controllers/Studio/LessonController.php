@@ -61,7 +61,7 @@ class LessonController extends Controller
         $course = $lesson->course;
         $this->authorize('update', $course);
         if ($lesson->attachment_path) {
-            Storage::disk('public')->delete($lesson->attachment_path);
+            Storage::disk($lesson->attachmentDisk())->delete($lesson->attachment_path);
         }
         $lesson->delete();
         $course->refreshCounters();
@@ -97,13 +97,13 @@ class LessonController extends Controller
     protected function handleAttachment(Request $request, Lesson $lesson): void
     {
         if (($request->boolean('remove_attachment') || $request->hasFile('attachment')) && $lesson->attachment_path) {
-            Storage::disk('public')->delete($lesson->attachment_path);
+            Storage::disk($lesson->attachmentDisk())->delete($lesson->attachment_path);
             $lesson->attachment_path = null;
             $lesson->attachment_name = null;
         }
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $lesson->attachment_path = $file->store('lessons', 'public');
+            $lesson->attachment_path = $file->store('lessons', 'local');
             $lesson->attachment_name = $file->getClientOriginalName();
         }
     }

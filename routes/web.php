@@ -17,6 +17,7 @@ Route::get('/courses', [Learn\CourseController::class, 'index'])->name('courses.
 Route::get('/courses/{course}', [Learn\CourseController::class, 'show'])->name('courses.show');
 Route::get('/courses/{course}/learn', [Learn\LessonController::class, 'resume'])->name('courses.learn');
 Route::get('/courses/{course}/learn/{lesson:slug}', [Learn\LessonController::class, 'show'])->scopeBindings()->name('lessons.show');
+Route::get('/courses/{course}/learn/{lesson:slug}/attachment', [Learn\LessonController::class, 'attachment'])->scopeBindings()->name('lessons.attachment');
 
 Route::get('/batches', [Learn\BatchController::class, 'index'])->name('batches.index');
 Route::get('/batches/{batch}', [Learn\BatchController::class, 'show'])->name('batches.show');
@@ -96,6 +97,9 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
         Route::get('courses/{course}/students', [Studio\CourseStudentController::class, 'index'])->name('courses.students');
         Route::post('courses/{course}/students', [Studio\CourseStudentController::class, 'store'])->name('courses.students.store');
         Route::delete('courses/{course}/students/{user}', [Studio\CourseStudentController::class, 'destroy'])->name('courses.students.destroy');
+        Route::get('courses/{course}/students/export', [Studio\ExportController::class, 'courseStudents'])->name('courses.students.export');
+        Route::get('courses/{course}/report.xlsx', [Studio\ExportController::class, 'courseReportExcel'])->name('courses.report.excel');
+        Route::get('courses/{course}/report.pdf', [Studio\ExportController::class, 'courseReportPdf'])->name('courses.report.pdf');
 
         Route::post('courses/{course}/chapters', [Studio\ChapterController::class, 'store'])->name('chapters.store');
         Route::put('chapters/{chapter}', [Studio\ChapterController::class, 'update'])->name('chapters.update');
@@ -123,6 +127,7 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
         Route::get('batches/{batch}/students', [Studio\BatchStudentController::class, 'index'])->name('batches.students');
         Route::post('batches/{batch}/students', [Studio\BatchStudentController::class, 'store'])->name('batches.students.store');
         Route::delete('batches/{batch}/students/{user}', [Studio\BatchStudentController::class, 'destroy'])->name('batches.students.destroy');
+        Route::get('batches/{batch}/students/export', [Studio\ExportController::class, 'batchStudents'])->name('batches.students.export');
         Route::post('batches/{batch}/certificates', [Studio\BatchStudentController::class, 'issueCertificates'])->name('batches.certificates');
         Route::get('batches/{batch}/schedule', [Studio\BatchScheduleController::class, 'index'])->name('batches.schedule');
         Route::post('batches/{batch}/live-classes', [Studio\BatchScheduleController::class, 'storeLiveClass'])->name('batches.live-classes.store');
@@ -184,6 +189,7 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
     // Administration
     Route::middleware('can:manage-settings')->group(function () {
         Route::get('users', [Studio\UserController::class, 'index'])->name('users.index');
+        Route::get('users/export', [Studio\ExportController::class, 'users'])->name('users.export');
         Route::post('users', [Studio\UserController::class, 'store'])->name('users.store');
         Route::get('users/{user}/edit', [Studio\UserController::class, 'edit'])->name('users.edit');
         Route::put('users/{user}', [Studio\UserController::class, 'update'])->name('users.update');

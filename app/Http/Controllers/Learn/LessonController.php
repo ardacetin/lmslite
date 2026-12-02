@@ -9,6 +9,7 @@ use App\Models\Lesson;
 use App\Models\LessonNote;
 use App\Services\ProgressService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class LessonController extends Controller
 {
@@ -69,6 +70,19 @@ class LessonController extends Controller
             'quizSubmissions' => $user && $lesson->quiz ? $lesson->quiz->submissions()->where('user_id', $user->id)->latest()->get() : collect(),
             'locked' => fn (Lesson $l) => $this->progress->isLocked($user, $l, $ordered, $completed),
         ]);
+    }
+
+    /** Lesson attachments are private files; only users who may view the lesson can download them. */
+    public function attachment(Request $request, Course $course, Lesson $lesson)
+    {
+        $user = $request->user();
+        abort_unless($lesson->attachment_path && $this->progress->canView($user, $lesson), $user ? 403 : 404);
+        abort_if($this->progress->isLocked($user, $lesson), 403);
+
+        $disk = Storage::disk($lesson->attachmentDisk());
+        abort_unless($disk->exists($lesson->attachment_path), 404);
+
+        return $disk->download($lesson->attachment_path, $lesson->attachment_name ?: basename($lesson->attachment_path));
     }
 
     public function complete(Request $request, Course $course, Lesson $lesson)

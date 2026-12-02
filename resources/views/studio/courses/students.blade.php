@@ -8,11 +8,19 @@
     <x-ui.card :padding="false" class="mt-5">
         <div class="flex flex-col gap-2 border-b border-separator-border p-3 sm:flex-row sm:justify-between">
             <form method="GET"><x-ui.input name="q" size="small" icon="ri-search-line" :value="request('q')" :placeholder="__('Search students…')" class="sm:w-64" /></form>
+            <div class="flex flex-wrap gap-2">
+            <x-ui.dropdown width="w-60">
+                <x-slot:trigger><x-ui.button type="button" size="small" variant="secondary" icon="ri-download-2-line" iconRight="ri-arrow-down-s-line">{{ __('Export') }}</x-ui.button></x-slot:trigger>
+                <x-ui.dropdown-item :href="route('studio.courses.students.export', $course)" icon="ri-file-excel-2-line">{{ __('Students (Excel)') }}</x-ui.dropdown-item>
+                <x-ui.dropdown-item :href="route('studio.courses.report.excel', $course)" icon="ri-file-chart-line">{{ __('Course report (Excel)') }}</x-ui.dropdown-item>
+                <x-ui.dropdown-item :href="route('studio.courses.report.pdf', $course)" icon="ri-file-pdf-2-line">{{ __('Course report (PDF)') }}</x-ui.dropdown-item>
+            </x-ui.dropdown>
             <form method="POST" action="{{ route('studio.courses.students.store', $course) }}" class="flex gap-2">
                 @csrf
                 <x-ui.input name="email" type="email" size="small" :placeholder="__('Student email')" required class="sm:w-64" />
                 <x-ui.button size="small" icon="ri-user-add-line">{{ __('Enroll') }}</x-ui.button>
             </form>
+            </div>
         </div>
         @error('email')<x-ui.notification type="error" class="m-3">{{ $message }}</x-ui.notification>@enderror
         @if ($enrollments->isEmpty())
