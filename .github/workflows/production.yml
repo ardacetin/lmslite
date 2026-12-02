@@ -1,0 +1,50 @@
+name: Build production branch
+
+# Hosts without Node.js (e.g. Hostinger shared/cloud hosting) deploy the `production` branch:
+# the source of `main` plus the compiled Vite assets in public/build.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: production-branch
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit to production branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Keep `production` a linear history so `git pull` on the server always fast-forwards.
+          if git ls-remote --exit-code --heads origin production >/dev/null; then
+            git fetch origin production
+            git reset --soft origin/production
+          else
+            git checkout --orphan production
+          fi
+          git add -f public/build
+          git commit -m "Build ${GITHUB_SHA::7}: $(git log -1 --format=%s "$GITHUB_SHA")" || echo "Nothing to commit"
+          git push origin HEAD:refs/heads/production

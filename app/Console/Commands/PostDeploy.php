@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Dotenv\Dotenv;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Process;
+use RuntimeException;
+
+/**
+ * Runs after every `composer install` (see composer.json "post-install-cmd").
+ *
+ * Hosting platforms such as Hostinger run `composer install` after each Git deployment; this
+ * command then migrates the database and rebuilds caches. It only acts when the deployment's
+ * .env contains LMS_AUTO_DEPLOY=true, so local and CI installs are untouched.
+ *
+ * Each step runs in a child process so it reads the fresh .env, not a stale config cache.
+ */
+class PostDeploy extends Command
+{
+    protected $signature = 'lms:post-deploy {--force : Run even when LMS_AUTO_DEPLOY is not set}';
+
+    protected $description = 'Migrate, seed roles (and demo data once) and rebuild caches after a deployment';
+
+    public function handle(): int
+    {
+        $env = $this->readEnv();
+
+        if (! $this->option('force') && ! $this->flag($env, 'LMS_AUTO_DEPLOY')) {
+            $this->line('lms:post-deploy skipped (LMS_AUTO_DEPLOY is not enabled).');
+
+            return self::SUCCESS;
+        }
+
+        // File-based caches first; the database cache table may not exist before migrating.
+        $this->artisan('config:clear');
+        $this->artisan('route:clear');
+        $this->artisan('view:clear');
+        $this->artisan('migrate', '--force');
+        $this->artisan('db:seed', '--class=RoleSeeder', '--force');
+
+        $marker = storage_path('app/.demo-seeded');
+        if ($this->flag($env, 'LMS_SEED_DEMO') && ! file_exists($marker)) {
+            $this->artisan('db:seed', '--class=DemoSeeder', '--force');
+            file_put_contents($marker, now()->toIso8601String());
+        }
+
+        $this->artisan('cache:clear');
+        $this->artisan('storage:link');
+        $this->artisan('config:cache');
+        $this->artisan('route:cache');
+        $this->artisan('view:cache');
+
+        $this->info('lms:post-deploy finished.');
+
+        return self::SUCCESS;
+    }
+
+    /** @return array<string, string|null> */
+    protected function readEnv(): array
+    {
+        $path = base_path('.env');
+
+        return is_file($path) ? Dotenv::parse((string) file_get_contents($path)) : [];
+    }
+
+    protected function flag(array $env, string $key): bool
+    {
+        return filter_var($env[$key] ?? false, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    protected function artisan(string ...$arguments): void
+    {
+        $this->line('> php artisan '.implode(' ', $arguments));
+
+        $result = Process::path(base_path())->timeout(600)->run([PHP_BINARY, 'artisan', ...$arguments, '--no-interaction']);
+
+        $this->output->write($result->output());
+        if ($result->failed()) {
+            $this->error($result->errorOutput());
+
+            throw new RuntimeException('Step failed: php artisan '.implode(' ', $arguments));
+        }
+    }
+}
