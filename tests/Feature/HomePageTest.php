@@ -170,7 +170,8 @@ it('lets an admin create tagline, steps and FAQ sections', function () {
         ['title' => 'Soru bir?', 'text' => str_repeat('Uzun cevap. ', 40)],
     ]])->assertRedirect();
 
-    expect(HomeBlock::where('title', 'Adımlar')->first()->items)->toBe([['title' => 'Kaydol', 'text' => 'Bir dakika sürer']])
+    // MySQL stores JSON object keys in its own order, so compare without key order.
+    expect(HomeBlock::where('title', 'Adımlar')->first()->items)->toEqual([['title' => 'Kaydol', 'text' => 'Bir dakika sürer']])
         ->and(HomeBlock::where('title', 'SSS')->first()->items[0]['title'])->toBe('Soru bir?');
 
     $this->get(route('home'))->assertSeeText('İkinci satır')->assertSee('Soru bir?')->assertSee('Kaydol');
