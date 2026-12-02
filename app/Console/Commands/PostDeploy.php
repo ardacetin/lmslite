@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use Dotenv\Dotenv;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Artisan;
 use RuntimeException;
 
 /**
@@ -14,7 +14,8 @@ use RuntimeException;
  * command then migrates the database and rebuilds caches. It only acts when the deployment's
  * .env contains LMS_AUTO_DEPLOY=true, so local and CI installs are untouched.
  *
- * Each step runs in a child process so it reads the fresh .env, not a stale config cache.
+ * Steps run in-process (no proc_open needed). Cached config is cleared first, and the cache
+ * commands rebuild from fresh configuration.
  */
 class PostDeploy extends Command
 {
@@ -76,17 +77,20 @@ class PostDeploy extends Command
         return filter_var($env[$key] ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 
-    protected function artisan(string ...$arguments): void
+    protected function artisan(string $command, string ...$options): void
     {
-        $this->line('> php artisan '.implode(' ', $arguments));
+        $this->line('> php artisan '.$command.' '.implode(' ', $options));
 
-        $result = Process::path(base_path())->timeout(600)->run([PHP_BINARY, 'artisan', ...$arguments, '--no-interaction']);
+        $parameters = [];
+        foreach ($options as $option) {
+            [$key, $value] = array_pad(explode('=', $option, 2), 2, true);
+            $parameters[$key] = $value;
+        }
 
-        $this->output->write($result->output());
-        if ($result->failed()) {
-            $this->error($result->errorOutput());
-
-            throw new RuntimeException('Step failed: php artisan '.implode(' ', $arguments));
+        // In-process: works on hosts where proc_open/exec are disabled.
+        $exit = Artisan::call($command, $parameters, $this->output);
+        if ($exit !== 0) {
+            throw new RuntimeException('Step failed: php artisan '.$command);
         }
     }
 }

@@ -21,6 +21,7 @@ class SettingsController extends Controller
         $data = $request->validate([
             'site_name' => ['required', 'string', 'max:100'],
             'site_tagline' => ['nullable', 'string', 'max:255'],
+            'site_url' => ['nullable', 'url', 'max:255'],
             'contact_email' => ['nullable', 'email'],
             'default_locale' => ['required', Rule::in(SetLocale::SUPPORTED)],
             'allow_signup' => ['boolean'],

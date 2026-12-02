@@ -23,12 +23,21 @@ class Settings
         'show_certificates' => true,
         'show_blog' => true,
         'home_initialized' => false,
+        'site_url' => null,
+        'mail_enabled' => false,
+        'mail_host' => null,
+        'mail_port' => 587,
+        'mail_encryption' => 'tls',
+        'mail_username' => null,
+        'mail_password' => null,
+        'mail_from_address' => null,
+        'mail_from_name' => null,
         'contact_email' => null,
         'certificate_signatory' => null,
         'certificate_signatory_title' => null,
     ];
 
-    public const BOOLEANS = ['allow_signup', 'allow_guest_access', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'home_initialized'];
+    public const BOOLEANS = ['allow_signup', 'allow_guest_access', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'home_initialized', 'mail_enabled'];
 
     protected ?array $values = null;
 

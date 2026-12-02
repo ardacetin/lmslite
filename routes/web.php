@@ -33,6 +33,8 @@ Route::get('/blog/feed', [Learn\BlogController::class, 'feed'])->name('blog.feed
 Route::get('/blog/{post}', [Learn\BlogController::class, 'show'])->name('blog.show');
 
 Route::get('/u/{user}', [Learn\ProfileController::class, 'show'])->name('profile.show');
+Route::match(['get', 'post'], '/email/unsubscribe/{id}', [Learn\EmailPreferenceController::class, 'unsubscribe'])
+    ->whereNumber('id')->middleware(['signed', 'throttle:20,1'])->name('emails.unsubscribe');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [Learn\DashboardController::class, 'index'])->name('dashboard');
@@ -207,6 +209,16 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
         Route::get('home/blocks/{block}/edit', [Studio\HomePageController::class, 'editBlock'])->name('home.blocks.edit');
         Route::put('home/blocks/{block}', [Studio\HomePageController::class, 'updateBlock'])->name('home.blocks.update');
         Route::delete('home/blocks/{block}', [Studio\HomePageController::class, 'destroyBlock'])->name('home.blocks.destroy');
+
+        Route::get('emails', [Studio\EmailController::class, 'index'])->name('emails.index');
+        Route::get('emails/logs', [Studio\EmailController::class, 'logs'])->name('emails.logs');
+        Route::put('emails/settings', [Studio\EmailController::class, 'updateSettings'])->name('emails.settings');
+        Route::post('emails/settings/test', [Studio\EmailController::class, 'sendTest'])->name('emails.settings.test');
+        Route::get('emails/{template}/edit', [Studio\EmailController::class, 'edit'])->name('emails.edit');
+        Route::put('emails/{template}', [Studio\EmailController::class, 'update'])->name('emails.update');
+        Route::post('emails/{template}/toggle', [Studio\EmailController::class, 'toggle'])->name('emails.toggle');
+        Route::post('emails/{template}/preview', [Studio\EmailController::class, 'preview'])->name('emails.preview');
+        Route::post('emails/{template}/test', [Studio\EmailController::class, 'test'])->name('emails.test');
 
         Route::get('settings', [Studio\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [Studio\SettingsController::class, 'update'])->name('settings.update');
