@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Site-wide key/value settings (stored in `settings`, cached forever, busted on write).
+ */
+class Settings
+{
+    public const DEFAULTS = [
+        'site_name' => 'LMSLite',
+        'site_tagline' => 'Learn, practise and get certified.',
+        'logo' => null,
+        'allow_signup' => true,
+        'allow_guest_access' => true,
+        'default_locale' => 'tr',
+        'show_batches' => true,
+        'show_programs' => true,
+        'show_certificates' => true,
+        'contact_email' => null,
+        'certificate_signatory' => null,
+        'certificate_signatory_title' => null,
+    ];
+
+    public const BOOLEANS = ['allow_signup', 'allow_guest_access', 'show_batches', 'show_programs', 'show_certificates'];
+
+    protected ?array $values = null;
+
+    public function all(): array
+    {
+        if ($this->values === null) {
+            $stored = Cache::rememberForever('lms.settings', function () {
+                try {
+                    return Schema::hasTable('settings') ? Setting::query()->pluck('value', 'key')->all() : [];
+                } catch (\Throwable) {
+                    return [];
+                }
+            });
+
+            $values = array_merge(self::DEFAULTS, $stored);
+            foreach (self::BOOLEANS as $key) {
+                $values[$key] = filter_var($values[$key], FILTER_VALIDATE_BOOLEAN);
+            }
+            $this->values = $values;
+        }
+
+        return $this->values;
+    }
+
+    public function get(string $key, mixed $default = null): mixed
+    {
+        return $this->all()[$key] ?? $default;
+    }
+
+    public function set(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            if (is_bool($value)) {
+                $value = $value ? '1' : '0';
+            }
+            Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+        }
+        Cache::forget('lms.settings');
+        $this->values = null;
+    }
+}
