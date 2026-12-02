@@ -21,12 +21,13 @@ class Settings
         'show_batches' => true,
         'show_programs' => true,
         'show_certificates' => true,
+        'show_blog' => true,
         'contact_email' => null,
         'certificate_signatory' => null,
         'certificate_signatory_title' => null,
     ];
 
-    public const BOOLEANS = ['allow_signup', 'allow_guest_access', 'show_batches', 'show_programs', 'show_certificates'];
+    public const BOOLEANS = ['allow_signup', 'allow_guest_access', 'show_batches', 'show_programs', 'show_certificates', 'show_blog'];
 
     protected ?array $values = null;
 

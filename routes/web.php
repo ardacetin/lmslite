@@ -27,6 +27,10 @@ Route::get('/programs/{program}', [Learn\ProgramController::class, 'show'])->nam
 Route::get('/certificates/{certificate}', [Learn\CertificateController::class, 'show'])->name('certificates.show');
 Route::get('/certificates/{certificate}/pdf', [Learn\CertificateController::class, 'pdf'])->name('certificates.pdf');
 
+Route::get('/blog', [Learn\BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/feed', [Learn\BlogController::class, 'feed'])->name('blog.feed');
+Route::get('/blog/{post}', [Learn\BlogController::class, 'show'])->name('blog.show');
+
 Route::get('/u/{user}', [Learn\ProfileController::class, 'show'])->name('profile.show');
 
 Route::middleware('auth')->group(function () {
@@ -165,6 +169,8 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio
         Route::post('programs/{program}/courses/reorder', [Studio\ProgramController::class, 'reorder'])->name('programs.courses.reorder');
         Route::post('programs/{program}/members', [Studio\ProgramController::class, 'addMember'])->name('programs.members.store');
         Route::delete('programs/{program}/members/{user}', [Studio\ProgramController::class, 'removeMember'])->name('programs.members.destroy');
+
+        Route::resource('posts', Studio\PostController::class)->except('show');
 
         Route::resource('badges', Studio\BadgeController::class)->except('show');
         Route::post('badges/{badge}/assign', [Studio\BadgeController::class, 'assign'])->name('badges.assign');

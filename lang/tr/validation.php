@@ -104,7 +104,7 @@ return [
         'image' => 'görsel',
         'avatar' => 'profil fotoğrafı',
         'evaluator_id' => 'değerlendirici',
-        'course_id' => 'kurs',
+        'course_id' => 'eğitim',
         'slot' => 'zaman',
         'schedule_end' => 'kapanış zamanı',
         'seat_count' => 'kontenjan',
