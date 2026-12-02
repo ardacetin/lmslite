@@ -1,0 +1,182 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\CourseStatus;
+use App\Models\Concerns\HasSlug;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+
+class Course extends Model
+{
+    use HasFactory, HasSlug;
+
+    protected $fillable = [
+        'title', 'slug', 'short_introduction', 'description', 'image', 'video_link', 'category_id', 'tags',
+        'status', 'published', 'published_at', 'featured', 'upcoming', 'enforce_lesson_completion',
+        'disable_self_learning', 'enable_certification', 'evaluation_required', 'evaluator_id', 'created_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'tags' => 'array',
+            'status' => CourseStatus::class,
+            'published' => 'boolean',
+            'published_at' => 'datetime',
+            'featured' => 'boolean',
+            'upcoming' => 'boolean',
+            'enforce_lesson_completion' => 'boolean',
+            'disable_self_learning' => 'boolean',
+            'enable_certification' => 'boolean',
+            'evaluation_required' => 'boolean',
+            'rating' => 'float',
+        ];
+    }
+
+    /* --------------------------------------------------------------- scopes */
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('published', true);
+    }
+
+    /** Courses a user may see in listings: published, or ones they teach. */
+    public function scopeVisibleTo(Builder $query, ?User $user): Builder
+    {
+        if ($user?->isModerator()) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($user) {
+            $q->where('published', true);
+            if ($user) {
+                $q->orWhereHas('instructors', fn ($i) => $i->whereKey($user->id));
+            }
+        });
+    }
+
+    /* ------------------------------------------------------------ relations */
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function instructors(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'course_instructor');
+    }
+
+    public function evaluator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'evaluator_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function chapters(): HasMany
+    {
+        return $this->hasMany(Chapter::class)->orderBy('position');
+    }
+
+    public function lessons(): HasMany
+    {
+        return $this->hasMany(Lesson::class);
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function students(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'enrollments')->withPivot(['progress', 'completed_at'])->withTimestamps();
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(CourseReview::class)->latest();
+    }
+
+    public function relatedCourses(): BelongsToMany
+    {
+        return $this->belongsToMany(Course::class, 'related_courses', 'course_id', 'related_course_id');
+    }
+
+    public function quizzes(): HasMany
+    {
+        return $this->hasMany(Quiz::class);
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class);
+    }
+
+    public function batches(): BelongsToMany
+    {
+        return $this->belongsToMany(Batch::class, 'batch_course');
+    }
+
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
+    /* -------------------------------------------------------------- helpers */
+
+    public function getImageUrlAttribute(): ?string
+    {
+        if (! $this->image) {
+            return null;
+        }
+
+        return str_starts_with($this->image, 'http') ? $this->image : Storage::disk('public')->url($this->image);
+    }
+
+    public function isInstructor(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return $this->relationLoaded('instructors')
+            ? $this->instructors->contains('id', $user->id)
+            : $this->instructors()->whereKey($user->id)->exists();
+    }
+
+    /** Lessons in curriculum order (chapter position, then lesson position). */
+    public function orderedLessons()
+    {
+        return Lesson::query()
+            ->where('lessons.course_id', $this->id)
+            ->join('chapters', 'chapters.id', '=', 'lessons.chapter_id')
+            ->orderBy('chapters.position')->orderBy('lessons.position')->orderBy('lessons.id')
+            ->select('lessons.*')
+            ->get();
+    }
+
+    public function firstLesson(): ?Lesson
+    {
+        return $this->orderedLessons()->first();
+    }
+
+    public function refreshCounters(): void
+    {
+        $this->forceFill([
+            'lessons_count' => $this->lessons()->count(),
+            'enrollments_count' => $this->enrollments()->count(),
+            'rating' => round((float) $this->reviews()->avg('rating'), 2),
+        ])->saveQuietly();
+    }
+}

@@ -1,0 +1,87 @@
+@php $u = auth()->user(); @endphp
+<div class="flex h-full flex-col justify-between gap-4">
+    <div class="flex min-h-0 flex-col gap-4">
+        <div class="flex items-center justify-between px-1">
+            @include('partials.logo')
+        </div>
+
+        <nav class="flex flex-col gap-1 overflow-y-auto [scrollbar-width:none]">
+            @auth
+                @include('partials.nav-item', ['route' => 'dashboard', 'icon' => 'ri-home-5-line', 'label' => __('Dashboard')])
+            @endauth
+            @include('partials.nav-item', ['route' => 'courses.index', 'pattern' => 'courses.*', 'icon' => 'ri-book-open-line', 'label' => __('Courses')])
+            @if ($lmsSettings['show_batches'])
+                @include('partials.nav-item', ['route' => 'batches.index', 'pattern' => 'batches.*', 'icon' => 'ri-group-line', 'label' => __('Batches')])
+            @endif
+            @if ($lmsSettings['show_programs'])
+                @include('partials.nav-item', ['route' => 'programs.index', 'pattern' => 'programs.*', 'icon' => 'ri-route-line', 'label' => __('Programs')])
+            @endif
+            @auth
+                @if ($lmsSettings['show_certificates'])
+                    @include('partials.nav-item', ['route' => 'certificates.index', 'pattern' => 'certificates.*', 'icon' => 'ri-award-line', 'label' => __('My Certificates')])
+                @endif
+                @include('partials.nav-item', ['route' => 'notifications.index', 'pattern' => 'notifications.*', 'icon' => 'ri-notification-3-line', 'label' => __('Notifications'), 'badge' => $u->unreadNotifications()->count() ?: null])
+            @endauth
+
+            @can('access-studio')
+                <p class="mt-4 mb-1 px-2 text-caption-1-semibold uppercase tracking-wide text-text-tertiary">{{ __('Studio') }}</p>
+                @can('moderate')
+                    @include('partials.nav-item', ['route' => 'studio.dashboard', 'icon' => 'ri-dashboard-3-line', 'label' => __('Statistics')])
+                @endcan
+                @can('teach')
+                    @include('partials.nav-item', ['route' => 'studio.courses.index', 'pattern' => ['studio.courses.*', 'studio.chapters.*', 'studio.lessons.*'], 'icon' => 'ri-book-shelf-line', 'label' => __('Manage Courses')])
+                    @include('partials.nav-item', ['route' => 'studio.questions.index', 'pattern' => 'studio.questions.*', 'icon' => 'ri-question-line', 'label' => __('Question Bank')])
+                    @include('partials.nav-item', ['route' => 'studio.quizzes.index', 'pattern' => 'studio.quizzes.*', 'icon' => 'ri-file-list-3-line', 'label' => __('Quizzes')])
+                    @include('partials.nav-item', ['route' => 'studio.assignments.index', 'pattern' => 'studio.assignments.*', 'icon' => 'ri-draft-line', 'label' => __('Assignments')])
+                    @include('partials.nav-item', ['route' => 'studio.batches.index', 'pattern' => 'studio.batches.*', 'icon' => 'ri-calendar-schedule-line', 'label' => __('Manage Batches')])
+                @endcan
+                @can('evaluate')
+                    @include('partials.nav-item', ['route' => 'studio.evaluations.index', 'pattern' => ['studio.evaluations.*', 'studio.availability.*'], 'icon' => 'ri-calendar-check-line', 'label' => __('Evaluations')])
+                    @cannot('teach')
+                        @include('partials.nav-item', ['route' => 'studio.assignment-submissions.index', 'pattern' => 'studio.assignment-submissions.*', 'icon' => 'ri-inbox-line', 'label' => __('Submissions to grade')])
+                    @endcannot
+                @endcan
+                @if ($u->isModerator() || $u->isEvaluator())
+                    @include('partials.nav-item', ['route' => 'studio.certificates.index', 'pattern' => 'studio.certificates.*', 'icon' => 'ri-award-fill', 'label' => __('Certificates')])
+                @endif
+                @can('moderate')
+                    @include('partials.nav-item', ['route' => 'studio.programs.index', 'pattern' => 'studio.programs.*', 'icon' => 'ri-route-fill', 'label' => __('Manage Programs')])
+                    @include('partials.nav-item', ['route' => 'studio.badges.index', 'pattern' => 'studio.badges.*', 'icon' => 'ri-medal-line', 'label' => __('Badges')])
+                    @include('partials.nav-item', ['route' => 'studio.categories.index', 'pattern' => 'studio.categories.*', 'icon' => 'ri-price-tag-3-line', 'label' => __('Categories')])
+                @endcan
+                @can('manage-settings')
+                    @include('partials.nav-item', ['route' => 'studio.users.index', 'pattern' => 'studio.users.*', 'icon' => 'ri-user-settings-line', 'label' => __('Users')])
+                    @include('partials.nav-item', ['route' => 'studio.settings.edit', 'pattern' => 'studio.settings.*', 'icon' => 'ri-settings-3-line', 'label' => __('Settings')])
+                @endcan
+            @endcan
+        </nav>
+    </div>
+
+    <div class="flex flex-col gap-2">
+        @auth
+            <x-ui.dropdown align="start" width="w-60">
+                <x-slot:trigger>
+                    <button type="button" class="flex w-full items-center gap-2 rounded-2lg p-1.5 text-start hover:bg-background-secondary-hover">
+                        <x-ui.avatar :user="$u" size="md" />
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-body-medium text-text-primary">{{ $u->name }}</span>
+                            <span class="block truncate text-caption-1-regular text-text-tertiary">{{ $u->email }}</span>
+                        </span>
+                        <i class="ri-expand-up-down-line text-foreground-icon-tertiary"></i>
+                    </button>
+                </x-slot:trigger>
+                <x-ui.dropdown-item :href="route('profile.show', $u)" icon="ri-user-line">{{ __('My Profile') }}</x-ui.dropdown-item>
+                <x-ui.dropdown-item :href="route('settings.profile')" icon="ri-settings-4-line">{{ __('Account Settings') }}</x-ui.dropdown-item>
+                <div class="my-1 h-px bg-border-button-default"></div>
+                <form method="POST" action="{{ route('logout') }}">@csrf
+                    <x-ui.dropdown-item icon="ri-logout-box-r-line" danger>{{ __('Log out') }}</x-ui.dropdown-item>
+                </form>
+            </x-ui.dropdown>
+        @else
+            <x-ui.button :href="route('login')" variant="primary" class="w-full" icon="ri-login-box-line">{{ __('Log in') }}</x-ui.button>
+            @if ($lmsSettings['allow_signup'])
+                <x-ui.button :href="route('register')" variant="secondary" class="w-full">{{ __('Sign up') }}</x-ui.button>
+            @endif
+        @endauth
+    </div>
+</div>
