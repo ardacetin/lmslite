@@ -7,7 +7,8 @@
     $selected = $selected instanceof \BackedEnum ? $selected->value : $selected;
 @endphp
 @if ($label)
-<x-ui.field :label="$label" :name="$name" :for="$id" :hint="$hint" :required="$required">
+<div class="flex flex-col gap-1.5">
+    <x-ui.label :for="$id" :required="$required">{{ $label }}</x-ui.label>
 @endif
 <div @class(['relative flex w-full items-center rounded-2lg ring-2 ring-inset ring-transparent transition-[background-color,box-shadow] duration-150',
     $size === 'small' ? 'h-8' : 'h-9',
@@ -23,6 +24,11 @@
     </select>
     <i class="ri-arrow-down-s-line pointer-events-none absolute end-2 text-[18px] text-foreground-icon-tertiary" aria-hidden="true"></i>
 </div>
+@if ($invalid)
+    <x-ui.hint error>{{ $errors->first($errorKey) }}</x-ui.hint>
+@elseif ($hint)
+    <x-ui.hint>{{ $hint }}</x-ui.hint>
+@endif
 @if ($label)
-</x-ui.field>
+</div>
 @endif

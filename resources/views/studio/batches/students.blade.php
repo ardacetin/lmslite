@@ -6,7 +6,7 @@
             <x-ui.card :padding="false">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-separator-border p-3">
                     <x-ui.input name="q" size="small" icon="ri-search-line" :value="request('q')" :placeholder="__('Search…')" form="search-students" class="sm:w-56" />
-                    <x-ui.button size="small" variant="secondary" icon="ri-award-line" onclick="return confirm(@js(__('Issue batch certificates to the selected learners?')))">{{ __('Issue certificates') }}</x-ui.button>
+                    <x-ui.button size="small" variant="secondary" icon="ri-award-line" :onclick="'return confirm('.\Illuminate\Support\Js::from(__('Issue batch certificates to the selected learners?')).')'">{{ __('Issue certificates') }}</x-ui.button>
                 </div>
                 @if ($students->isEmpty())
                     <x-ui.empty icon="ri-user-line" :title="__('No students yet')" />

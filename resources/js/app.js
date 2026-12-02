@@ -71,14 +71,15 @@ Alpine.data('chart', (options) => ({
         const css = getComputedStyle(document.documentElement);
         const token = (name) => css.getPropertyValue(name).trim();
         const isDark = document.documentElement.classList.contains('dark');
+        const { chart: chartOptions = {}, ...rest } = options;
         this.chart = new ApexCharts(this.$el, {
-            chart: { toolbar: { show: false }, fontFamily: 'Inter Variable, sans-serif', background: 'transparent', foreColor: token('--color-text-tertiary') },
+            chart: { toolbar: { show: false }, zoom: { enabled: false }, fontFamily: 'Inter Variable, sans-serif', background: 'transparent', foreColor: token('--color-text-tertiary'), ...chartOptions },
             theme: { mode: isDark ? 'dark' : 'light' },
             colors: [token('--color-chart-1'), token('--color-chart-2'), token('--color-chart-3'), token('--color-chart-4'), token('--color-chart-5')].filter(Boolean),
             grid: { borderColor: token('--color-separator-border'), strokeDashArray: 4 },
             dataLabels: { enabled: false },
             stroke: { curve: 'smooth', width: 2 },
-            ...options,
+            ...rest,
         });
         this.chart.render();
     },

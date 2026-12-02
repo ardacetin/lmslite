@@ -6,7 +6,8 @@
     $val = $errorKey ? old($errorKey, $value) : $value;
 @endphp
 @if ($label)
-<x-ui.field :label="$label" :name="$name" :for="$id" :hint="$hint" :required="$required">
+<div class="flex flex-col gap-1.5">
+    <x-ui.label :for="$id" :required="$required">{{ $label }}</x-ui.label>
 @endif
 @if ($markdown)
     <div class="w-full">
@@ -20,6 +21,11 @@
             {{ $attributes->except('id')->class('block w-full min-w-0 resize-y bg-transparent border-0 outline-none m-0 p-0 px-1 font-sans text-body-regular text-text-primary placeholder:text-text-tertiary') }}>{{ $val }}</textarea>
     </div>
 @endif
+@if ($invalid)
+    <x-ui.hint error>{{ $errors->first($errorKey) }}</x-ui.hint>
+@elseif ($hint)
+    <x-ui.hint>{{ $hint }}</x-ui.hint>
+@endif
 @if ($label)
-</x-ui.field>
+</div>
 @endif

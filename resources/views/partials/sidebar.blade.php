@@ -36,7 +36,10 @@
                     @include('partials.nav-item', ['route' => 'studio.batches.index', 'pattern' => 'studio.batches.*', 'icon' => 'ri-calendar-schedule-line', 'label' => __('Manage Batches')])
                 @endcan
                 @can('evaluate')
-                    @include('partials.nav-item', ['route' => 'studio.evaluations.index', 'pattern' => 'studio.evaluations.*', 'icon' => 'ri-calendar-check-line', 'label' => __('Evaluations')])
+                    @include('partials.nav-item', ['route' => 'studio.evaluations.index', 'pattern' => ['studio.evaluations.*', 'studio.availability.*'], 'icon' => 'ri-calendar-check-line', 'label' => __('Evaluations')])
+                    @cannot('teach')
+                        @include('partials.nav-item', ['route' => 'studio.assignment-submissions.index', 'pattern' => 'studio.assignment-submissions.*', 'icon' => 'ri-inbox-line', 'label' => __('Submissions to grade')])
+                    @endcannot
                 @endcan
                 @if ($u->isModerator() || $u->isEvaluator())
                     @include('partials.nav-item', ['route' => 'studio.certificates.index', 'pattern' => 'studio.certificates.*', 'icon' => 'ri-award-fill', 'label' => __('Certificates')])
