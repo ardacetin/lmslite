@@ -28,6 +28,7 @@ class SettingsController extends Controller
             'show_batches' => ['boolean'],
             'show_programs' => ['boolean'],
             'show_certificates' => ['boolean'],
+            'show_blog' => ['boolean'],
             'certificate_signatory' => ['nullable', 'string', 'max:100'],
             'certificate_signatory_title' => ['nullable', 'string', 'max:100'],
             'logo' => ['nullable', 'image', 'max:1024'],

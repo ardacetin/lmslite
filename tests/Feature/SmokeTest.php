@@ -6,6 +6,7 @@ use App\Models\Batch;
 use App\Models\Certificate;
 use App\Models\CertificateRequest;
 use App\Models\Course;
+use App\Models\Post;
 use App\Models\Program;
 use App\Models\Question;
 use App\Models\Quiz;
@@ -32,6 +33,9 @@ it('renders public pages for guests', function () {
         route('batches.show', $this->batch),
         route('programs.index'),
         route('programs.show', Program::first()),
+        route('blog.index'),
+        route('blog.show', Post::first()),
+        route('blog.feed'),
         route('certificates.show', Certificate::first()),
         route('profile.show', User::where('email', 'ogrenci@lmslite.test')->first()),
         route('login'),
@@ -119,6 +123,9 @@ it('renders studio pages for an admin', function () {
         route('studio.programs.index'),
         route('studio.programs.create'),
         route('studio.programs.edit', Program::first()),
+        route('studio.posts.index'),
+        route('studio.posts.create'),
+        route('studio.posts.edit', Post::first()),
         route('studio.badges.index'),
         route('studio.badges.create'),
         route('studio.badges.edit', Badge::first()),

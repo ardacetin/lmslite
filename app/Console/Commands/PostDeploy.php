@@ -45,6 +45,13 @@ class PostDeploy extends Command
             file_put_contents($marker, now()->toIso8601String());
         }
 
+        // Demo installations created before the blog existed get its demo posts once.
+        $blogMarker = storage_path('app/.demo-seeded-blog');
+        if ($this->flag($env, 'LMS_SEED_DEMO') && ! file_exists($blogMarker)) {
+            $this->artisan('db:seed', '--class=BlogDemoSeeder', '--force');
+            file_put_contents($blogMarker, now()->toIso8601String());
+        }
+
         $this->artisan('cache:clear');
         $this->artisan('storage:link');
         $this->artisan('config:cache');
