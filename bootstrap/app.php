@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Hosting providers terminate TLS at a proxy; trust it so URLs and assets use https.
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [
             SetLocale::class,
             EnsureUserIsActive::class,
