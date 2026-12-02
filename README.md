@@ -1,58 +1,130 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LMSLite
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+[Frappe LMS](https://github.com/frappe/lms)'ten esinlenen, **Laravel + PHP + MySQL** ile yazılmış bir öğrenme yönetim sistemi.
+Arayüz, [BoardUI](https://github.com/BoardUI/boardui) tasarım sisteminin token'ları (renk, tipografi, gölge, köşe yuvarlaklığı, koyu tema) üzerine **Blade + Alpine.js + Tailwind CSS v4** ile kurulmuştur.
 
-## About Laravel
+> A learning management system inspired by Frappe LMS, built with Laravel 13, Blade, Alpine.js and Tailwind v4 using BoardUI design tokens. Turkish (default) and English UI.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Özellikler
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Modül | İçerik |
+|---|---|
+| **Kurslar** | Kurs → Bölüm → Ders hiyerarşisi, Markdown içerik, YouTube/Vimeo/MP4 video, ek dosya, ücretsiz önizleme dersleri, kategoriler, etiketler, ilgili kurslar, yorum ve puanlama |
+| **Öğrenme** | Kendi kendine kayıt, ilerleme takibi, sıralı ders kilidi (*enforce lesson completion*), kaldığın yerden devam, kişisel ders notları |
+| **Kurs editörü** | Detaylar / Müfredat (sürükle-bırak bölüm ve ders, dersler bölümler arası taşınabilir) / Ayarlar / Öğrenciler, öğrenci görünümü, incelemeye gönder → moderatör yayınlar |
+| **Quiz** | Soru bankası (tek seçimli, çoklu seçimli, kısa cevap, açık uçlu), süre sınırı, deneme hakkı, soru karıştırma ve limitleme, negatif puanlama, zamanlama, açık uçlu cevaplar için elle puanlama, cevapları gösterme |
+| **Ödev** | PDF / doküman / görsel / URL / metin teslimi, geçti/kaldı notlandırma ve geri bildirim, örnek cevap, dosyalar yalnızca sahibi ve değerlendirene açık |
+| **Gruplar (batch)** | Tarih/saat/saat dilimi, kontenjan, son kayıt tarihi, gruba katılınca tüm kurslara otomatik kayıt, toplu öğrenci ekleme, ders programı, canlı dersler (Zoom/Meet bağlantısı), değerlendirmeler, geri bildirim, grup panosu |
+| **Sertifika** | Kurs tamamlanınca otomatik sertifika, toplu grup sertifikası, elle sertifika, herkese açık doğrulama sayfası, PDF çıktısı |
+| **Değerlendirme** | Değerlendiricinin haftalık müsaitlik saatleri ve izinleri, öğrencinin randevu alması, toplantı bağlantısı, geçti → sertifika |
+| **Programlar** | Birden fazla kurstan oluşan öğrenme yolları, kurs sırası zorunluluğu |
+| **Rozetler** | Ders/kurs/quiz/ödev/sertifika olaylarıyla eşik değerli otomatik rozetler, elle rozet verme |
+| **Yönetim** | Rol tabanlı yetkilendirme, kullanıcı yönetimi, site ayarları (marka, kayıt, misafir erişimi, menü), istatistik panosu |
+| **Diğer** | Uygulama içi bildirimler, herkese açık profil, TR/EN dil desteği, açık/koyu tema, mobil uyumlu |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Roller
 
-## Learning Laravel
+| Rol | Yetkiler |
+|---|---|
+| `student` | Kurslara, gruplara ve programlara katılır |
+| `instructor` | Kurs, quiz, ödev ve grup oluşturur; kendi içeriğini yönetir |
+| `evaluator` | Sertifika değerlendirmelerini yürütür, teslimleri notlandırır |
+| `moderator` | Kurs yayınlar; grup, program, rozet, kategori ve sertifikaları yönetir |
+| `admin` | Her şey, kullanıcılar ve site ayarları dahil |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Teknoloji
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3+, Laravel 13, Laravel Fortify (kimlik doğrulama), spatie/laravel-permission (roller)
+- Blade bileşenleri + Alpine.js (`@alpinejs/sort`, `focus`, `collapse`)
+- Tailwind CSS v4 + BoardUI tema token'ları (`resources/css/boardui`, MIT)
+- Remix Icon, Inter, EasyMDE (Markdown editör), ApexCharts (istatistik)
+- barryvdh/laravel-dompdf (sertifika PDF)
+- Pest (testler)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Kurulum
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Gereksinimler: PHP 8.3+ (`pdo_mysql`, `mbstring`, `gd`, `intl`), Composer, Node.js 20+, MySQL 8 / MariaDB 10.6+ (geliştirme için SQLite da olur).
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/ardacetin/lmslite.git
+cd lmslite
+composer install
+npm install
+npm run build
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+`.env` içinde veritabanını ayarlayın (MySQL örneği):
 
-## Contributing
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=lmslite
+DB_USERNAME=root
+DB_PASSWORD=secret
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Ardından:
 
-## Code of Conduct
+```bash
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`local` ortamında `--seed` demo veri de yükler (diğer ortamlarda sorar). Yalnızca rolleri yükleyip kendi yöneticinizi oluşturmak için:
 
-## Security Vulnerabilities
+```bash
+php artisan db:seed --class=RoleSeeder
+php artisan lms:admin admin@example.com --name="Ad Soyad"
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Demo hesapları
 
-## License
+Tüm şifreler `password`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Rol | E-posta |
+|---|---|
+| Yönetici | `admin@lmslite.test` |
+| Moderatör | `moderator@lmslite.test` |
+| Eğitmen | `egitmen@lmslite.test` |
+| Değerlendirici | `degerlendirici@lmslite.test` |
+| Öğrenci | `ogrenci@lmslite.test` |
+
+## Geliştirme
+
+```bash
+npm run dev          # Vite (HMR)
+php artisan test     # Pest test paketi
+vendor/bin/pint      # kod stili
+```
+
+### Proje yapısı
+
+```
+app/
+  Enums/                 durum ve tür enum'ları (TR/EN etiketli)
+  Events/, Listeners/    LessonCompleted, CourseCompleted, QuizSubmitted, ... → rozet/sertifika
+  Http/Controllers/Learn öğrenci ve herkese açık sayfalar
+  Http/Controllers/Studio eğitmen / değerlendirici / yönetici paneli
+  Models/                Course, Chapter, Lesson, Enrollment, Quiz, Batch, Certificate, ...
+  Policies/              Course, Batch, Quiz, Assignment, Certificate, Program, Question
+  Services/              EnrollmentService, ProgressService, QuizGrader, CertificateService,
+                         EvaluationService, BadgeService
+resources/
+  css/boardui/           BoardUI tema ve tipografi token'ları
+  views/components/ui/   BoardUI tarzı Blade bileşenleri (button, input, card, table, tabs, modal, ...)
+  views/learn/           öğrenci arayüzü
+  views/studio/          yönetim arayüzü
+lang/                    tr.json, en.json ve Türkçe doğrulama mesajları
+```
+
+## Kapsam dışı (şimdilik)
+
+Ödeme ve ücretli kurslar, SCORM, programlama alıştırmaları, iş ilanları ve Zoom/Google Meet API entegrasyonu (canlı ders bağlantıları elle girilir).
+
+## Lisans
+
+MIT. Arayüz token'ları [BoardUI](https://github.com/BoardUI/boardui) (MIT) projesinden uyarlanmıştır; bkz. `resources/css/boardui/LICENSE`.
