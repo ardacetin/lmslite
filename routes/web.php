@@ -1,0 +1,187 @@
+<?php
+
+use App\Http\Controllers\Learn;
+use App\Http\Controllers\Studio;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Learner / public area
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', [Learn\HomeController::class, 'index'])->name('home');
+Route::post('/locale', [Learn\SettingsController::class, 'locale'])->name('locale.update');
+
+Route::get('/courses', [Learn\CourseController::class, 'index'])->name('courses.index');
+Route::get('/courses/{course}', [Learn\CourseController::class, 'show'])->name('courses.show');
+Route::get('/courses/{course}/learn', [Learn\LessonController::class, 'resume'])->name('courses.learn');
+Route::get('/courses/{course}/learn/{lesson:slug}', [Learn\LessonController::class, 'show'])->scopeBindings()->name('lessons.show');
+
+Route::get('/batches', [Learn\BatchController::class, 'index'])->name('batches.index');
+Route::get('/batches/{batch}', [Learn\BatchController::class, 'show'])->name('batches.show');
+
+Route::get('/programs', [Learn\ProgramController::class, 'index'])->name('programs.index');
+Route::get('/programs/{program}', [Learn\ProgramController::class, 'show'])->name('programs.show');
+
+Route::get('/certificates/{certificate}', [Learn\CertificateController::class, 'show'])->name('certificates.show');
+Route::get('/certificates/{certificate}/pdf', [Learn\CertificateController::class, 'pdf'])->name('certificates.pdf');
+
+Route::get('/u/{user}', [Learn\ProfileController::class, 'show'])->name('profile.show');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [Learn\DashboardController::class, 'index'])->name('dashboard');
+
+    Route::post('/courses/{course}/enroll', [Learn\CourseController::class, 'enroll'])->name('courses.enroll');
+    Route::delete('/courses/{course}/enroll', [Learn\CourseController::class, 'unenroll'])->name('courses.unenroll');
+    Route::post('/courses/{course}/reviews', [Learn\CourseController::class, 'review'])->name('courses.reviews.store');
+
+    Route::scopeBindings()->group(function () {
+        Route::post('/courses/{course}/learn/{lesson:slug}/complete', [Learn\LessonController::class, 'complete'])->name('lessons.complete');
+        Route::delete('/courses/{course}/learn/{lesson:slug}/complete', [Learn\LessonController::class, 'incomplete'])->name('lessons.incomplete');
+        Route::put('/courses/{course}/learn/{lesson:slug}/note', [Learn\LessonController::class, 'note'])->name('lessons.note');
+    });
+
+    Route::get('/quizzes/{quiz}', [Learn\QuizController::class, 'show'])->name('quizzes.show');
+    Route::get('/quizzes/{quiz}/attempt', [Learn\QuizController::class, 'attempt'])->name('quizzes.attempt');
+    Route::post('/quizzes/{quiz}/submit', [Learn\QuizController::class, 'submit'])->name('quizzes.submit');
+    Route::get('/quiz-results/{submission}', [Learn\QuizController::class, 'result'])->name('quizzes.result');
+
+    Route::get('/assignments/{assignment}', [Learn\AssignmentController::class, 'show'])->name('assignments.show');
+    Route::post('/assignments/{assignment}/submit', [Learn\AssignmentController::class, 'submit'])->name('assignments.submit');
+    Route::get('/assignment-submissions/{submission}/file', [Learn\AssignmentController::class, 'file'])->name('assignments.file');
+
+    Route::post('/batches/{batch}/enroll', [Learn\BatchController::class, 'enroll'])->name('batches.enroll');
+    Route::post('/batches/{batch}/feedback', [Learn\BatchController::class, 'feedback'])->name('batches.feedback');
+
+    Route::post('/programs/{program}/join', [Learn\ProgramController::class, 'join'])->name('programs.join');
+
+    Route::get('/my/certificates', [Learn\CertificateController::class, 'index'])->name('certificates.index');
+
+    Route::get('/courses/{course}/evaluation', [Learn\EvaluationController::class, 'create'])->name('evaluations.create');
+    Route::post('/courses/{course}/evaluation', [Learn\EvaluationController::class, 'store'])->name('evaluations.store');
+    Route::post('/evaluation-requests/{certificateRequest}/cancel', [Learn\EvaluationController::class, 'cancel'])->name('evaluations.cancel');
+
+    Route::get('/notifications', [Learn\NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/{id}', [Learn\NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/read-all', [Learn\NotificationController::class, 'readAll'])->name('notifications.read-all');
+
+    Route::get('/settings/profile', [Learn\SettingsController::class, 'profile'])->name('settings.profile');
+    Route::put('/settings/profile', [Learn\SettingsController::class, 'updateProfile'])->name('settings.profile.update');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Studio (instructors, moderators, evaluators, admins)
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio'])->group(function () {
+    Route::get('/', [Studio\DashboardController::class, 'index'])->middleware('can:moderate')->name('dashboard');
+
+    Route::middleware('can:teach')->group(function () {
+        // Courses
+        Route::resource('courses', Studio\CourseController::class)->except('show');
+        Route::get('courses/{course}/curriculum', [Studio\CurriculumController::class, 'show'])->name('courses.curriculum');
+        Route::post('courses/{course}/curriculum/reorder', [Studio\CurriculumController::class, 'reorder'])->name('courses.curriculum.reorder');
+        Route::get('courses/{course}/settings', [Studio\CourseController::class, 'settings'])->name('courses.settings');
+        Route::put('courses/{course}/settings', [Studio\CourseController::class, 'updateSettings'])->name('courses.settings.update');
+        Route::post('courses/{course}/submit-review', [Studio\CourseController::class, 'submitForReview'])->name('courses.submit-review');
+        Route::post('courses/{course}/publish', [Studio\CourseController::class, 'publish'])->name('courses.publish');
+        Route::post('courses/{course}/unpublish', [Studio\CourseController::class, 'unpublish'])->name('courses.unpublish');
+        Route::get('courses/{course}/students', [Studio\CourseStudentController::class, 'index'])->name('courses.students');
+        Route::post('courses/{course}/students', [Studio\CourseStudentController::class, 'store'])->name('courses.students.store');
+        Route::delete('courses/{course}/students/{user}', [Studio\CourseStudentController::class, 'destroy'])->name('courses.students.destroy');
+
+        Route::post('courses/{course}/chapters', [Studio\ChapterController::class, 'store'])->name('chapters.store');
+        Route::put('chapters/{chapter}', [Studio\ChapterController::class, 'update'])->name('chapters.update');
+        Route::delete('chapters/{chapter}', [Studio\ChapterController::class, 'destroy'])->name('chapters.destroy');
+
+        Route::get('chapters/{chapter}/lessons/create', [Studio\LessonController::class, 'create'])->name('lessons.create');
+        Route::post('chapters/{chapter}/lessons', [Studio\LessonController::class, 'store'])->name('lessons.store');
+        Route::get('lessons/{lesson}/edit', [Studio\LessonController::class, 'edit'])->name('lessons.edit');
+        Route::put('lessons/{lesson}', [Studio\LessonController::class, 'update'])->name('lessons.update');
+        Route::delete('lessons/{lesson}', [Studio\LessonController::class, 'destroy'])->name('lessons.destroy');
+
+        // Assessments
+        Route::resource('questions', Studio\QuestionController::class)->except('show');
+        Route::resource('quizzes', Studio\QuizController::class)->except('show');
+        Route::post('quizzes/{quiz}/questions', [Studio\QuizController::class, 'attachQuestion'])->name('quizzes.questions.attach');
+        Route::put('quizzes/{quiz}/questions', [Studio\QuizController::class, 'updateQuestions'])->name('quizzes.questions.update');
+        Route::delete('quizzes/{quiz}/questions/{question}', [Studio\QuizController::class, 'detachQuestion'])->name('quizzes.questions.detach');
+        Route::resource('assignments', Studio\AssignmentController::class)->except('show');
+
+        // Batches
+        Route::resource('batches', Studio\BatchController::class)->except('show');
+        Route::get('batches/{batch}', [Studio\BatchController::class, 'show'])->name('batches.show');
+        Route::post('batches/{batch}/courses', [Studio\BatchController::class, 'attachCourse'])->name('batches.courses.attach');
+        Route::delete('batches/{batch}/courses/{course}', [Studio\BatchController::class, 'detachCourse'])->name('batches.courses.detach');
+        Route::get('batches/{batch}/students', [Studio\BatchStudentController::class, 'index'])->name('batches.students');
+        Route::post('batches/{batch}/students', [Studio\BatchStudentController::class, 'store'])->name('batches.students.store');
+        Route::delete('batches/{batch}/students/{user}', [Studio\BatchStudentController::class, 'destroy'])->name('batches.students.destroy');
+        Route::post('batches/{batch}/certificates', [Studio\BatchStudentController::class, 'issueCertificates'])->name('batches.certificates');
+        Route::get('batches/{batch}/schedule', [Studio\BatchScheduleController::class, 'index'])->name('batches.schedule');
+        Route::post('batches/{batch}/live-classes', [Studio\BatchScheduleController::class, 'storeLiveClass'])->name('batches.live-classes.store');
+        Route::put('live-classes/{liveClass}', [Studio\BatchScheduleController::class, 'updateLiveClass'])->name('live-classes.update');
+        Route::delete('live-classes/{liveClass}', [Studio\BatchScheduleController::class, 'destroyLiveClass'])->name('live-classes.destroy');
+        Route::post('batches/{batch}/timetable', [Studio\BatchScheduleController::class, 'storeTimetable'])->name('batches.timetable.store');
+        Route::delete('timetable/{entry}', [Studio\BatchScheduleController::class, 'destroyTimetable'])->name('timetable.destroy');
+        Route::post('batches/{batch}/assessments', [Studio\BatchScheduleController::class, 'storeAssessment'])->name('batches.assessments.store');
+        Route::delete('batch-assessments/{assessment}', [Studio\BatchScheduleController::class, 'destroyAssessment'])->name('batch-assessments.destroy');
+    });
+
+    // Grading: instructors and evaluators
+    Route::get('quizzes/{quiz}/submissions', [Studio\QuizSubmissionController::class, 'index'])->name('quizzes.submissions');
+    Route::get('quiz-submissions/{submission}', [Studio\QuizSubmissionController::class, 'show'])->name('quiz-submissions.show');
+    Route::put('quiz-submissions/{submission}', [Studio\QuizSubmissionController::class, 'update'])->name('quiz-submissions.update');
+    Route::get('submissions/assignments', [Studio\AssignmentSubmissionController::class, 'index'])->name('assignment-submissions.index');
+    Route::get('assignment-submissions/{submission}', [Studio\AssignmentSubmissionController::class, 'show'])->name('assignment-submissions.show');
+    Route::put('assignment-submissions/{submission}', [Studio\AssignmentSubmissionController::class, 'update'])->name('assignment-submissions.update');
+
+    // Evaluations (evaluators)
+    Route::middleware('can:evaluate')->group(function () {
+        Route::get('evaluations', [Studio\EvaluationController::class, 'index'])->name('evaluations.index');
+        Route::get('evaluations/{certificateRequest}', [Studio\EvaluationController::class, 'show'])->name('evaluations.show');
+        Route::put('evaluations/{certificateRequest}', [Studio\EvaluationController::class, 'update'])->name('evaluations.update');
+        Route::post('evaluations/{certificateRequest}/cancel', [Studio\EvaluationController::class, 'cancel'])->name('evaluations.cancel');
+        Route::get('availability', [Studio\AvailabilityController::class, 'index'])->name('availability.index');
+        Route::post('availability/slots', [Studio\AvailabilityController::class, 'storeSlot'])->name('availability.slots.store');
+        Route::delete('availability/slots/{schedule}', [Studio\AvailabilityController::class, 'destroySlot'])->name('availability.slots.destroy');
+        Route::post('availability/leave', [Studio\AvailabilityController::class, 'storeLeave'])->name('availability.leave.store');
+        Route::delete('availability/leave/{unavailability}', [Studio\AvailabilityController::class, 'destroyLeave'])->name('availability.leave.destroy');
+    });
+
+    // Certificates (moderators & evaluators)
+    Route::get('certificates', [Studio\CertificateController::class, 'index'])->name('certificates.index');
+    Route::post('certificates', [Studio\CertificateController::class, 'store'])->name('certificates.store');
+    Route::put('certificates/{certificate}', [Studio\CertificateController::class, 'update'])->name('certificates.update');
+    Route::delete('certificates/{certificate}', [Studio\CertificateController::class, 'destroy'])->name('certificates.destroy');
+
+    // Moderation
+    Route::middleware('can:moderate')->group(function () {
+        Route::resource('programs', Studio\ProgramController::class)->except('show');
+        Route::post('programs/{program}/courses', [Studio\ProgramController::class, 'attachCourse'])->name('programs.courses.attach');
+        Route::delete('programs/{program}/courses/{course}', [Studio\ProgramController::class, 'detachCourse'])->name('programs.courses.detach');
+        Route::post('programs/{program}/courses/reorder', [Studio\ProgramController::class, 'reorder'])->name('programs.courses.reorder');
+        Route::post('programs/{program}/members', [Studio\ProgramController::class, 'addMember'])->name('programs.members.store');
+        Route::delete('programs/{program}/members/{user}', [Studio\ProgramController::class, 'removeMember'])->name('programs.members.destroy');
+
+        Route::resource('badges', Studio\BadgeController::class)->except('show');
+        Route::post('badges/{badge}/assign', [Studio\BadgeController::class, 'assign'])->name('badges.assign');
+
+        Route::get('categories', [Studio\CategoryController::class, 'index'])->name('categories.index');
+        Route::post('categories', [Studio\CategoryController::class, 'store'])->name('categories.store');
+        Route::put('categories/{category}', [Studio\CategoryController::class, 'update'])->name('categories.update');
+        Route::delete('categories/{category}', [Studio\CategoryController::class, 'destroy'])->name('categories.destroy');
+    });
+
+    // Administration
+    Route::middleware('can:manage-settings')->group(function () {
+        Route::get('users', [Studio\UserController::class, 'index'])->name('users.index');
+        Route::post('users', [Studio\UserController::class, 'store'])->name('users.store');
+        Route::get('users/{user}/edit', [Studio\UserController::class, 'edit'])->name('users.edit');
+        Route::put('users/{user}', [Studio\UserController::class, 'update'])->name('users.update');
+        Route::get('settings', [Studio\SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [Studio\SettingsController::class, 'update'])->name('settings.update');
+    });
+});
