@@ -17,6 +17,7 @@ use App\Support\Settings;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Mail\MailManager;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -57,6 +58,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
 
         Event::subscribe(LmsEventSubscriber::class);
+
+        // Resend is reached through its HTTP API with our own transport (no SDK needed).
+        $this->callAfterResolving('mail.manager', fn (MailManager $mail) => $mail->extend('resend', fn () => MailSettings::resendTransport()));
 
         // Mail and URL settings come from the panel, not from .env.
         if (! $this->app->runningUnitTests()) {
