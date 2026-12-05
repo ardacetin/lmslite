@@ -160,7 +160,7 @@ it('lets admins manage templates and SMTP settings from the panel', function () 
         ->assertOk()->assertSee('Önizleme '.$admin->name, false)->assertSee('<strong>Kalın</strong>', false);
 
     $this->put(route('studio.emails.settings'), [
-        'mail_enabled' => 1, 'mail_host' => 'smtp.example.com', 'mail_port' => 587, 'mail_encryption' => 'tls',
+        'mail_enabled' => 1, 'mail_driver' => 'smtp', 'mail_host' => 'smtp.example.com', 'mail_port' => 587, 'mail_encryption' => 'tls',
         'mail_username' => 'noreply@example.com', 'mail_password' => 'gizli-sifre', 'mail_from_address' => 'noreply@example.com',
     ])->assertRedirect();
 
@@ -168,7 +168,7 @@ it('lets admins manage templates and SMTP settings from the panel', function () 
     expect($stored)->not->toBe('gizli-sifre')->and(Crypt::decryptString($stored))->toBe('gizli-sifre');
 
     // An empty password field keeps the stored one.
-    $this->put(route('studio.emails.settings'), ['mail_enabled' => 1, 'mail_host' => 'smtp.example.com', 'mail_encryption' => 'tls', 'mail_from_address' => 'noreply@example.com']);
+    $this->put(route('studio.emails.settings'), ['mail_enabled' => 1, 'mail_driver' => 'smtp', 'mail_host' => 'smtp.example.com', 'mail_encryption' => 'tls', 'mail_from_address' => 'noreply@example.com']);
     expect(Crypt::decryptString(app(Settings::class)->get('mail_password')))->toBe('gizli-sifre');
 
     MailSettings::apply();
