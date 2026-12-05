@@ -26,6 +26,8 @@ class Settings
         'home_show_proof' => true,
         'site_url' => null,
         'mail_enabled' => false,
+        'mail_driver' => 'smtp',
+        'resend_api_key' => null,
         'mail_host' => null,
         'mail_port' => 587,
         'mail_encryption' => 'tls',

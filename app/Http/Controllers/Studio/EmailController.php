@@ -33,6 +33,8 @@ class EmailController extends Controller
             'stats' => $stats,
             'settings' => app(Settings::class)->all(),
             'hasPassword' => filled(setting('mail_password')),
+            'hasResendKey' => filled(setting('resend_api_key')),
+            'presets' => MailSettings::SMTP_PRESETS,
             'logs' => EmailLog::query()->with('user')->latest()->take(15)->get(),
         ]);
     }
@@ -80,7 +82,7 @@ class EmailController extends Controller
 
     public function test(Request $request, EmailTemplate $template, LifecycleMailer $mailer)
     {
-        MailSettings::apply();
+        MailSettings::refresh();
         [$subject, $body] = $mailer->render($template, $request->user(), $this->sampleVars($template->key));
 
         try {
@@ -96,36 +98,52 @@ class EmailController extends Controller
 
     public function updateSettings(Request $request, Settings $settings)
     {
+        $on = $request->boolean('mail_enabled');
+        $driver = $request->input('mail_driver');
+
         $data = $request->validate([
             'mail_enabled' => ['boolean'],
-            'mail_host' => ['nullable', 'required_if:mail_enabled,1', 'string', 'max:190'],
+            'mail_driver' => ['required', Rule::in(MailSettings::DRIVERS)],
+            'mail_host' => ['nullable', Rule::requiredIf($on && $driver === 'smtp'), 'string', 'max:190'],
             'mail_port' => ['nullable', 'integer', 'between:1,65535'],
             'mail_encryption' => ['required', Rule::in(['tls', 'ssl', 'none'])],
             'mail_username' => ['nullable', 'string', 'max:190'],
             'mail_password' => ['nullable', 'string', 'max:500'],
+            'resend_api_key' => ['nullable', Rule::requiredIf($on && $driver === 'resend' && blank(setting('resend_api_key'))), 'string', 'starts_with:re_', 'max:200'],
             'mail_from_address' => ['nullable', 'required_if:mail_enabled,1', 'email'],
             'mail_from_name' => ['nullable', 'string', 'max:100'],
             'remove_password' => ['nullable', 'boolean'],
+            'remove_resend_key' => ['nullable', 'boolean'],
+        ], [
+            'resend_api_key.starts_with' => __('Resend API keys start with re_.'),
         ]);
 
-        // The password is write-only: keep the stored one unless a new one is typed.
-        if ($request->boolean('remove_password')) {
-            $data['mail_password'] = null;
-        } elseif (filled($data['mail_password'] ?? null)) {
-            $data['mail_password'] = Crypt::encryptString($data['mail_password']);
-        } else {
-            unset($data['mail_password']);
+        // Secrets are write-only: keep the stored value unless a new one is typed.
+        foreach (['mail_password' => 'remove_password', 'resend_api_key' => 'remove_resend_key'] as $field => $remove) {
+            if ($request->boolean($remove)) {
+                $data[$field] = null;
+            } elseif (filled($data[$field] ?? null)) {
+                $data[$field] = Crypt::encryptString(trim($data[$field]));
+            } else {
+                unset($data[$field]);
+            }
+            unset($data[$remove]);
         }
-        unset($data['remove_password']);
 
         $settings->set($data);
+
+        if ($request->boolean('verify')) {
+            [$ok, $message] = MailSettings::verify();
+
+            return back()->with($ok ? 'success' : 'error', __('Mail settings saved.').' '.$message);
+        }
 
         return back()->with('success', __('Mail settings saved.'));
     }
 
     public function sendTest(Request $request)
     {
-        MailSettings::apply();
+        MailSettings::refresh();
         try {
             Mail::to($request->user()->email)->send(new TemplateMail(
                 __('Test email from :site', ['site' => setting('site_name')]),
