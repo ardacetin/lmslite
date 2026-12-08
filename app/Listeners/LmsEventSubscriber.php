@@ -18,6 +18,7 @@ use App\Services\CertificateService;
 use App\Services\LifecycleMailer;
 use App\Services\ProgressService;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Events\Dispatcher;
 
 class LmsEventSubscriber
@@ -35,6 +36,17 @@ class LmsEventSubscriber
     }
 
     public function onRegistered(Registered $event): void
+    {
+        // With verification on, the welcome email waits until the address is confirmed
+        // (Laravel sends the verification email for Registered on its own).
+        if (! $event->user->hasVerifiedEmail()) {
+            return;
+        }
+        $user = $event->user;
+        defer(fn () => app(LifecycleMailer::class)->welcome($user));
+    }
+
+    public function onVerified(Verified $event): void
     {
         $user = $event->user;
         defer(fn () => app(LifecycleMailer::class)->welcome($user));
@@ -84,6 +96,7 @@ class LmsEventSubscriber
     {
         return [
             Registered::class => 'onRegistered',
+            Verified::class => 'onVerified',
             LessonCompleted::class => 'onLessonCompleted',
             CourseCompleted::class => 'onCourseCompleted',
             QuizSubmitted::class => 'onQuizSubmitted',

@@ -15,7 +15,8 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <a href="{{ route('studio.emails.edit', $t) }}" class="text-body-semibold text-text-primary hover:underline">{{ $t->key->label() }}</a>
-                            @if ($t->enabled)<x-ui.chip color="green">{{ __('Active') }}</x-ui.chip>@else<x-ui.chip>{{ __('Disabled') }}</x-ui.chip>@endif
+                            @if ($t->key->isRequired())<x-ui.chip :color="$verificationOn ? 'green' : 'neutral'" icon="ri-shield-check-line">{{ $verificationOn ? __('Active') : __('Used when verification is on') }}</x-ui.chip>
+                            @elseif ($t->enabled)<x-ui.chip color="green">{{ __('Active') }}</x-ui.chip>@else<x-ui.chip>{{ __('Disabled') }}</x-ui.chip>@endif
                             @if ($t->key->isScheduled())<x-ui.chip color="blue" icon="ri-time-line">{{ trans_choice(':count day|:count days', $t->delay_days ?? 0) }}</x-ui.chip>@endif
                         </div>
                         <p class="mt-0.5 text-body-2-regular text-text-secondary">{{ $t->key->description() }}</p>
@@ -23,7 +24,7 @@
                     </div>
                     <div class="flex shrink-0 items-center gap-3">
                         <span class="text-caption-1-medium text-text-tertiary" title="{{ __('Last 30 days') }}">{{ trans_choice(':count sent|:count sent', $s['sent'] ?? 0) }}@if (($s['failed'] ?? 0) > 0) · <span class="text-text-error-primary">{{ trans_choice(':count failed|:count failed', $s['failed']) }}</span>@endif</span>
-                        <x-ui.confirm-form :action="route('studio.emails.toggle', $t)"><x-ui.button variant="ghost" size="small" :icon="$t->enabled ? 'ri-toggle-fill' : 'ri-toggle-line'">{{ $t->enabled ? __('Turn off') : __('Turn on') }}</x-ui.button></x-ui.confirm-form>
+                        @unless ($t->key->isRequired())<x-ui.confirm-form :action="route('studio.emails.toggle', $t)"><x-ui.button variant="ghost" size="small" :icon="$t->enabled ? 'ri-toggle-fill' : 'ri-toggle-line'">{{ $t->enabled ? __('Turn off') : __('Turn on') }}</x-ui.button></x-ui.confirm-form>@endunless
                         <x-ui.button :href="route('studio.emails.edit', $t)" variant="secondary" size="small" icon="ri-edit-line">{{ __('Edit') }}</x-ui.button>
                     </div>
                 </div>

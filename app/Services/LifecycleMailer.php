@@ -32,6 +32,29 @@ class LifecycleMailer
         return $this->send(EmailTemplateKey::Welcome, $user);
     }
 
+    /** Hours a verification link stays valid. */
+    public const VERIFICATION_HOURS = 24;
+
+    public function verifyEmail(User $user): bool
+    {
+        return $this->send(EmailTemplateKey::VerifyEmail, $user, ['verification_url' => $this->verificationUrl($user)], force: true);
+    }
+
+    /** Signed link built on the configured site address, never on the request's host headers. */
+    public function verificationUrl(User $user): string
+    {
+        $url = clone app('url');
+        if ($root = setting('site_url')) {
+            $url->forceRootUrl(rtrim($root, '/'));
+            $url->forceScheme(parse_url($root, PHP_URL_SCHEME) ?: 'https');
+        }
+
+        return $url->temporarySignedRoute('verification.verify', now()->addHours(self::VERIFICATION_HOURS), [
+            'id' => $user->getKey(),
+            'hash' => sha1($user->getEmailForVerification()),
+        ]);
+    }
+
     public function courseCompleted(Enrollment $enrollment): bool
     {
         $enrollment->loadMissing('user', 'course');
@@ -77,6 +100,7 @@ class LifecycleMailer
             ->where('is_active', true)->where('email_opt_out', false)
             ->whereBetween('created_at', [now()->subDays($days + self::NUDGE_WINDOW_DAYS), now()->subDays($days)])
             ->whereDoesntHave('enrollments')
+            ->when(User::verificationRequired(), fn ($q) => $q->whereNotNull('email_verified_at'))
             ->whereNotIn('id', EmailLog::query()->where('template', EmailTemplateKey::EnrollNudge->value)->where('status', 'sent')->whereNotNull('user_id')->select('user_id'))
             ->role('student')
             ->chunkById(100, function ($users) use (&$sent) {

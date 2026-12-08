@@ -164,7 +164,8 @@ return [
     'features' => [
         Features::registration(),
         Features::resetPasswords(),
-        // Features::emailVerification(),
+        // Always registered; whether it is enforced is the "require_email_verification" panel setting.
+        Features::emailVerification(),
         Features::updatePasswords(),
 
     ],
