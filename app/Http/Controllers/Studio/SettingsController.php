@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Studio;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
+use App\Support\Brand;
 use App\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -33,23 +34,35 @@ class SettingsController extends Controller
             'show_blog' => ['boolean'],
             'certificate_signatory' => ['nullable', 'string', 'max:100'],
             'certificate_signatory_title' => ['nullable', 'string', 'max:100'],
-            'logo' => ['nullable', 'image', 'max:1024'],
+            'logo' => ['nullable', 'image', 'max:2048'],
             'remove_logo' => ['nullable', 'boolean'],
+            'logo_show_name' => ['boolean'],
+            'favicon' => ['nullable', 'file', 'mimes:png,ico,jpg,jpeg,webp', 'max:512'],
+            'remove_favicon' => ['nullable', 'boolean'],
+            'brand_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
         ]);
 
-        $current = $settings->get('logo');
-        if ($request->boolean('remove_logo') && $current) {
-            Storage::disk('public')->delete($current);
-            $data['logo'] = null;
-        } elseif ($request->hasFile('logo')) {
-            if ($current) {
+        // Uploaded images replace the old file; "remove" deletes it.
+        foreach (['logo' => 'remove_logo', 'favicon' => 'remove_favicon'] as $field => $remove) {
+            $current = $settings->get($field);
+            if ($request->boolean($remove) && $current) {
                 Storage::disk('public')->delete($current);
+                $data[$field] = null;
+            } elseif ($request->hasFile($field)) {
+                if ($current) {
+                    Storage::disk('public')->delete($current);
+                }
+                $data[$field] = $request->file($field)->store('branding', 'public');
+            } else {
+                unset($data[$field]);
             }
-            $data['logo'] = $request->file('logo')->store('branding', 'public');
-        } else {
-            unset($data['logo']);
+            unset($data[$remove]);
         }
-        unset($data['remove_logo']);
+
+        if (array_key_exists('brand_color', $data)) {
+            $color = strtolower((string) $data['brand_color']);
+            $data['brand_color'] = Brand::isHex($color) && $color !== Brand::DEFAULT ? $color : null;
+        }
 
         $settings->set($data);
 

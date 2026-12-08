@@ -1009,5 +1009,20 @@
     "Verify your email": "Verify your email",
     "We sent a verification link to :email. Click it to start using your account.": "We sent a verification link to :email. Click it to start using your account.",
     "Your email address is verified.": "Your email address is verified.",
-    "verification-link-sent": "A new verification link has been sent."
+    "verification-link-sent": "A new verification link has been sent.",
+    "Appearance": "Appearance",
+    "Badge": "Badge",
+    "Browser icon (favicon)": "Browser icon (favicon)",
+    "Custom colour": "Custom colour",
+    "Logo and main colour used across the site, in emails and on certificates.": "Logo and main colour used across the site, in emails and on certificates.",
+    "Main colour": "Main colour",
+    "PNG, JPG or WebP, up to 2 MB. A wide logo about 28 px high looks best.": "PNG, JPG or WebP, up to 2 MB. A wide logo about 28 px high looks best.",
+    "Primary button": "Primary button",
+    "Remove icon": "Remove icon",
+    "Reset to default": "Reset to default",
+    "Selected": "Selected",
+    "Show the site name next to the logo": "Show the site name next to the logo",
+    "Square PNG or ICO, up to 512 KB. Without one, the logo is used.": "Square PNG or ICO, up to 512 KB. Without one, the logo is used.",
+    "The page previews the colour right away; save to apply it for everyone. Very light colours are darkened a little so white text on buttons stays readable.": "The page previews the colour right away; save to apply it for everyone. Very light colours are darkened a little so white text on buttons stays readable.",
+    "Turn off if your logo already contains the name.": "Turn off if your logo already contains the name."
 }

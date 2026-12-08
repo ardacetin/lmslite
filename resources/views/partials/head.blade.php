@@ -9,4 +9,7 @@
     } catch (e) {}
 </script>
 @vite(['resources/css/app.css', 'resources/js/app.js'])
+@if ($favicon = \App\Support\Brand::faviconUrl())<link rel="icon" href="{{ $favicon }}">@endif
+@if ($brandCss = \App\Support\Brand::css())<style>{!! $brandCss !!}</style>@endif
+<meta name="theme-color" content="{{ \App\Support\Brand::primary() }}">
 @stack('head')

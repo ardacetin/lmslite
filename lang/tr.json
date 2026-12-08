@@ -1009,5 +1009,20 @@
     "Verify your email": "E-postanı doğrula",
     "We sent a verification link to :email. Click it to start using your account.": ":email adresine bir doğrulama bağlantısı gönderdik. Hesabını kullanmaya başlamak için bağlantıya tıkla.",
     "Your email address is verified.": "E-posta adresin doğrulandı.",
-    "verification-link-sent": "Yeni bir doğrulama bağlantısı gönderildi."
+    "verification-link-sent": "Yeni bir doğrulama bağlantısı gönderildi.",
+    "Appearance": "Görünüm",
+    "Badge": "Etiket",
+    "Browser icon (favicon)": "Tarayıcı simgesi (favicon)",
+    "Custom colour": "Özel renk",
+    "Logo and main colour used across the site, in emails and on certificates.": "Sitede, e-postalarda ve sertifikalarda kullanılan logo ve ana renk.",
+    "Main colour": "Ana renk",
+    "PNG, JPG or WebP, up to 2 MB. A wide logo about 28 px high looks best.": "PNG, JPG veya WebP, en fazla 2 MB. Yaklaşık 28 px yüksekliğinde yatay bir logo en iyi görünür.",
+    "Primary button": "Ana buton",
+    "Remove icon": "Simgeyi kaldır",
+    "Reset to default": "Varsayılana dön",
+    "Selected": "Seçili",
+    "Show the site name next to the logo": "Logonun yanında site adını göster",
+    "Square PNG or ICO, up to 512 KB. Without one, the logo is used.": "Kare PNG veya ICO, en fazla 512 KB. Yüklenmezse logo kullanılır.",
+    "The page previews the colour right away; save to apply it for everyone. Very light colours are darkened a little so white text on buttons stays readable.": "Renk bu sayfada hemen önizlenir; herkese uygulamak için kaydedin. Çok açık renkler, butonlardaki beyaz yazı okunabilsin diye biraz koyulaştırılır.",
+    "Turn off if your logo already contains the name.": "Logonuzda site adı zaten yazıyorsa kapatın."
 }

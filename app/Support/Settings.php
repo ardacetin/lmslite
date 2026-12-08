@@ -15,6 +15,9 @@ class Settings
         'site_name' => 'LMSLite',
         'site_tagline' => 'Learn, practise and get certified.',
         'logo' => null,
+        'logo_show_name' => true,
+        'favicon' => null,
+        'brand_color' => null,
         'allow_signup' => true,
         'allow_guest_access' => true,
         'require_email_verification' => true,
@@ -41,7 +44,7 @@ class Settings
         'certificate_signatory_title' => null,
     ];
 
-    public const BOOLEANS = ['allow_signup', 'allow_guest_access', 'require_email_verification', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'home_initialized', 'home_show_proof', 'mail_enabled'];
+    public const BOOLEANS = ['logo_show_name', 'allow_signup', 'allow_guest_access', 'require_email_verification', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'home_initialized', 'home_show_proof', 'mail_enabled'];
 
     protected ?array $values = null;
 

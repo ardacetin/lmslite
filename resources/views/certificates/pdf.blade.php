@@ -1,3 +1,5 @@
+@php($brand = \App\Support\Brand::palette())
+@php($brandLogo = \App\Support\Brand::logoPath())
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
@@ -5,14 +7,14 @@
     <style>
         @page { margin: 0; size: a4 landscape; }
         html, body { margin: 0; padding: 0; font-family: 'DejaVu Sans', sans-serif; color: #171717; }
-        .frame { position: fixed; top: 10mm; left: 10mm; right: 10mm; bottom: 10mm; border: 2px solid #2563eb; border-radius: 6mm; }
-        .inner { position: fixed; top: 13mm; left: 13mm; right: 13mm; bottom: 13mm; border: 1px solid #bfdbfe; border-radius: 4mm; }
+        .frame { position: fixed; top: 10mm; left: 10mm; right: 10mm; bottom: 10mm; border: 2px solid {{ $brand[600] }}; border-radius: 6mm; }
+        .inner { position: fixed; top: 13mm; left: 13mm; right: 13mm; bottom: 13mm; border: 1px solid {{ $brand[200] }}; border-radius: 4mm; }
         .content { position: fixed; top: 32mm; left: 25mm; right: 25mm; text-align: center; }
-        .brand { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #2563eb; font-weight: bold; }
+        .brand { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: {{ $brand[600] }}; font-weight: bold; }
         .kicker { margin-top: 9mm; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: #737373; }
         .lead { margin-top: 8mm; font-size: 14px; color: #525252; }
         .name { margin-top: 4mm; font-size: 38px; font-weight: bold; }
-        .title { margin-top: 4mm; font-size: 24px; color: #1d4ed8; font-weight: bold; }
+        .title { margin-top: 4mm; font-size: 24px; color: {{ $brand[700] }}; font-weight: bold; }
         .meta { position: fixed; left: 30mm; right: 30mm; bottom: 40mm; width: 237mm; }
         .meta td { width: 33%; vertical-align: bottom; font-size: 12px; color: #525252; }
         .meta .label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #a3a3a3; }
@@ -25,7 +27,8 @@
     <div class="frame"></div>
     <div class="inner"></div>
     <div class="content">
-        <div class="brand">{{ setting('site_name') }}</div>
+        @if ($brandLogo)<div><img src="{{ $brandLogo }}" alt="" style="height: 14mm; max-width: 70mm;"></div>@endif
+        @if (! $brandLogo || setting('logo_show_name'))<div class="brand" @if ($brandLogo) style="margin-top: 3mm;" @endif>{{ setting('site_name') }}</div>@endif
         <div class="kicker">{{ __('Certificate of Completion') }}</div>
         <div class="lead">{{ __('This is to certify that') }}</div>
         <div class="name">{{ $certificate->user->name }}</div>
