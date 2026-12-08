@@ -22,7 +22,9 @@
             @csrf @method('PUT')
             <x-ui.card>
                 <div class="flex flex-col gap-4">
-                    <x-ui.switch name="enabled" :checked="$template->enabled" :label="__('Active')" :description="__('When off, this email is never sent.')" />
+                    @unless ($template->key->isRequired())
+                        <x-ui.switch name="enabled" :checked="$template->enabled" :label="__('Active')" :description="__('When off, this email is never sent.')" />
+                    @endunless
                     @if ($template->key->isScheduled())
                         <div class="grid gap-4 sm:grid-cols-2">
                             <x-ui.input name="delay_days" type="number" min="1" max="90" :label="$template->key === \App\Enums\EmailTemplateKey::EnrollNudge ? __('Days after sign up') : __('Days without progress')" :value="$template->delay_days" required />

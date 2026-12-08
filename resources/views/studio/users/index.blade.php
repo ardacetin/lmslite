@@ -11,7 +11,7 @@
             <x-slot:head><th>{{ __('User') }}</th><th>{{ __('Roles') }}</th><th>{{ __('Courses') }}</th><th>{{ __('Joined') }}</th><th></th></x-slot:head>
             @foreach ($users as $user)
                 <tr @class(['opacity-50' => ! $user->is_active])>
-                    <td><div class="flex items-center gap-2"><x-ui.avatar :user="$user" size="sm" /><div><div class="text-body-medium text-text-primary">{{ $user->name }}</div><div class="text-caption-1-regular text-text-tertiary">{{ $user->email }}</div></div></div></td>
+                    <td><div class="flex items-center gap-2"><x-ui.avatar :user="$user" size="sm" /><div><div class="text-body-medium text-text-primary">{{ $user->name }}</div><div class="text-caption-1-regular text-text-tertiary">{{ $user->email }}@if (! $user->email_verified_at) <span class="text-orange-500" title="{{ __('Email not verified') }}"><i class="ri-mail-close-line" aria-hidden="true"></i><span class="sr-only">{{ __('Email not verified') }}</span></span>@endif</div></div></div></td>
                     <td><div class="flex flex-wrap gap-1">@foreach ($user->roles as $role)@php $r = \App\Enums\Role::tryFrom($role->name); @endphp<x-ui.chip :color="$r?->color() ?? 'neutral'">{{ $r?->label() ?? $role->name }}</x-ui.chip>@endforeach</div></td>
                     <td class="tabular-nums">{{ $user->enrollments_count }}</td>
                     <td class="whitespace-nowrap text-text-secondary">{{ $user->created_at->translatedFormat('d M Y') }}</td>

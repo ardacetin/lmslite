@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\TemplateMail;
 use App\Models\EmailLog;
 use App\Models\EmailTemplate;
+use App\Models\User;
 use App\Services\LifecycleMailer;
 use App\Support\EmailDefaults;
 use App\Support\MailSettings;
@@ -36,6 +37,7 @@ class EmailController extends Controller
             'hasResendKey' => filled(setting('resend_api_key')),
             'presets' => MailSettings::SMTP_PRESETS,
             'logs' => EmailLog::query()->with('user')->latest()->take(15)->get(),
+            'verificationOn' => User::verificationRequired(),
         ]);
     }
 
@@ -53,6 +55,9 @@ class EmailController extends Controller
             'delay_days' => [$template->key->isScheduled() ? 'required' : 'nullable', 'integer', 'min:1', 'max:90'],
             'max_sends' => ['nullable', 'integer', 'min:1', 'max:10'],
         ]);
+        if ($template->key->isRequired()) {
+            unset($data['enabled']);
+        }
         if (! $template->key->isScheduled()) {
             unset($data['delay_days'], $data['max_sends']);
         }
@@ -63,6 +68,7 @@ class EmailController extends Controller
 
     public function toggle(EmailTemplate $template)
     {
+        abort_if($template->key->isRequired(), 422);
         $template->update(['enabled' => ! $template->enabled]);
 
         return back()->with('success', $template->enabled ? __('Email enabled.') : __('Email disabled.'));
@@ -172,6 +178,7 @@ class EmailController extends Controller
     {
         return match ($key) {
             EmailTemplateKey::EnrollNudge => ['popular_courses' => "- [Laravel ile Modern Web Geliştirme](#)\n- [Python'a Giriş](#)"],
+            EmailTemplateKey::VerifyEmail => ['verification_url' => route('verification.notice')],
             EmailTemplateKey::CourseReminder => ['course' => 'Laravel ile Modern Web Geliştirme', 'course_url' => route('courses.index'), 'progress' => '42'],
             EmailTemplateKey::CourseCompleted => ['course' => 'Laravel ile Modern Web Geliştirme', 'course_url' => route('courses.index'), 'certificate_url' => '['.__('View your certificate').'](#)'],
             default => [],

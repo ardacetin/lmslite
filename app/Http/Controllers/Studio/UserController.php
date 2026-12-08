@@ -33,6 +33,8 @@ class UserController extends Controller
         ]);
 
         $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => Hash::make($data['password'])]);
+        // Accounts made by an admin do not need to verify their address.
+        $user->forceFill(['email_verified_at' => now()])->save();
         $user->syncRoles(array_unique(array_merge([Role::Student->value], $data['roles'] ?? [])));
 
         return back()->with('success', __('User created.'));
@@ -49,6 +51,7 @@ class UserController extends Controller
             'roles' => ['nullable', 'array'],
             'roles.*' => [Rule::enum(Role::class)],
             'is_active' => ['boolean'],
+            'email_verified' => ['boolean'],
         ]);
 
         $roles = $data['roles'] ?? [];
@@ -60,6 +63,9 @@ class UserController extends Controller
 
         $user->syncRoles(array_unique($roles));
         $user->update(['is_active' => $data['is_active'] ?? $user->is_active]);
+        if (array_key_exists('email_verified', $data) && $data['email_verified'] !== ($user->email_verified_at !== null)) {
+            $user->forceFill(['email_verified_at' => $data['email_verified'] ? now() : null])->save();
+        }
 
         return back()->with('success', __('User updated.'));
     }

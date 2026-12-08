@@ -36,7 +36,8 @@ Route::get('/u/{user}', [Learn\ProfileController::class, 'show'])->name('profile
 Route::match(['get', 'post'], '/email/unsubscribe/{id}', [Learn\EmailPreferenceController::class, 'unsubscribe'])
     ->whereNumber('id')->middleware(['signed', 'throttle:20,1'])->name('emails.unsubscribe');
 
-Route::middleware('auth')->group(function () {
+// Learner area. Unverified accounts (when verification is on) are sent to the "check your inbox" page.
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [Learn\DashboardController::class, 'index'])->name('dashboard');
 
     Route::post('/courses/{course}/enroll', [Learn\CourseController::class, 'enroll'])->name('courses.enroll');
@@ -68,7 +69,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/courses/{course}/evaluation', [Learn\EvaluationController::class, 'create'])->name('evaluations.create');
     Route::post('/courses/{course}/evaluation', [Learn\EvaluationController::class, 'store'])->name('evaluations.store');
     Route::post('/evaluation-requests/{certificateRequest}/cancel', [Learn\EvaluationController::class, 'cancel'])->name('evaluations.cancel');
+});
 
+// Reachable before verification, so a mistyped address can be corrected.
+Route::middleware('auth')->group(function () {
     Route::get('/notifications', [Learn\NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/{id}', [Learn\NotificationController::class, 'open'])->name('notifications.open');
     Route::post('/notifications/read-all', [Learn\NotificationController::class, 'readAll'])->name('notifications.read-all');
@@ -83,7 +87,7 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('studio')->name('studio.')->middleware(['auth', 'can:access-studio'])->group(function () {
+Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:access-studio'])->group(function () {
     Route::get('/', [Studio\DashboardController::class, 'index'])->middleware('can:moderate')->name('dashboard');
 
     Route::middleware('can:teach')->group(function () {

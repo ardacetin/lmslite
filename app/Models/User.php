@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Services\LifecycleMailer;
+use App\Support\MailSettings;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
@@ -41,6 +44,31 @@ class User extends Authenticatable
                 $user->username = static::uniqueUsername($user->name ?: Str::before($user->email, '@'));
             }
         });
+    }
+
+    /**
+     * Verification is enforced only while it is switched on in the panel and emails can
+     * actually be sent, so a broken mail setup never locks learners out.
+     */
+    public static function verificationRequired(): bool
+    {
+        return (bool) setting('require_email_verification') && MailSettings::configured();
+    }
+
+    /** Admins always count as verified, so a mail problem can never lock the panel. */
+    public function hasVerifiedEmail(): bool
+    {
+        return $this->email_verified_at !== null || ! static::verificationRequired() || $this->isAdmin();
+    }
+
+    /** Uses the editable "Email verification" template instead of Laravel's built-in notification. */
+    public function sendEmailVerificationNotification(): void
+    {
+        if ($this->hasVerifiedEmail()) {
+            return;
+        }
+        $user = $this;
+        defer(fn () => app(LifecycleMailer::class)->verifyEmail($user));
     }
 
     public static function uniqueUsername(string $base): string

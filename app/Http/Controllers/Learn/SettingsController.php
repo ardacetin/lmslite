@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Learn;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -51,8 +52,17 @@ class SettingsController extends Controller
         }
         unset($data['remove_avatar']);
 
+        $emailChanged = $data['email'] !== $user->email;
         $user->update($data);
         $request->session()->put('locale', $user->locale);
+
+        // A new address has to be confirmed again while verification is enforced.
+        if ($emailChanged && User::verificationRequired() && ! $user->isAdmin()) {
+            $user->forceFill(['email_verified_at' => null])->save();
+            $user->sendEmailVerificationNotification();
+
+            return redirect()->route('verification.notice')->with('success', __('Profile updated. We sent a verification link to your new address.'));
+        }
 
         return back()->with('success', __('Profile updated.'));
     }

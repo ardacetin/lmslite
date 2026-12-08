@@ -55,6 +55,11 @@ class CreateNewUser implements CreatesNewUsers
             'locale' => app()->getLocale(),
         ]);
 
+        // Sign ups while verification is not enforced are not asked to verify later.
+        if (! User::verificationRequired()) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+
         $user->assignRole(Role::Student->value);
 
         return $user;

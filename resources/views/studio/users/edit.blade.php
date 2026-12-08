@@ -22,6 +22,8 @@
                 @endforeach
                 <x-ui.divider />
                 <x-ui.switch name="is_active" :checked="$user->is_active" :label="__('Active')" :description="__('Inactive users cannot log in.')" />
+                <x-ui.switch name="email_verified" :checked="$user->email_verified_at !== null" :label="__('Email verified')"
+                    :description="$user->email_verified_at ? __('Verified on :date.', ['date' => $user->email_verified_at->translatedFormat('j F Y H:i')]) : __('Turn on to confirm the address by hand, e.g. when the learner cannot receive the email.')" />
             </div>
             <x-slot:footer><x-ui.button icon="ri-save-line">{{ __('Save') }}</x-ui.button></x-slot:footer>
         </x-ui.card>
