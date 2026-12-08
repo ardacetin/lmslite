@@ -17,6 +17,7 @@ class Settings
         'logo' => null,
         'allow_signup' => true,
         'allow_guest_access' => true,
+        'require_email_verification' => true,
         'default_locale' => 'tr',
         'show_batches' => true,
         'show_programs' => true,
@@ -40,7 +41,7 @@ class Settings
         'certificate_signatory_title' => null,
     ];
 
-    public const BOOLEANS = ['allow_signup', 'allow_guest_access', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'home_initialized', 'home_show_proof', 'mail_enabled'];
+    public const BOOLEANS = ['allow_signup', 'allow_guest_access', 'require_email_verification', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'home_initialized', 'home_show_proof', 'mail_enabled'];
 
     protected ?array $values = null;
 

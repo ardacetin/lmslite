@@ -26,6 +26,7 @@ class SettingsController extends Controller
             'default_locale' => ['required', Rule::in(SetLocale::SUPPORTED)],
             'allow_signup' => ['boolean'],
             'allow_guest_access' => ['boolean'],
+            'require_email_verification' => ['boolean'],
             'show_batches' => ['boolean'],
             'show_programs' => ['boolean'],
             'show_certificates' => ['boolean'],

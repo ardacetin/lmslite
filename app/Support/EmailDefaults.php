@@ -17,6 +17,12 @@ class EmailDefaults
                 'delay_days' => null,
                 'max_sends' => null,
             ],
+            EmailTemplateKey::VerifyEmail->value => [
+                'subject' => '{{site_name}} için e-posta adresini doğrula',
+                'body' => "Merhaba **{{name}}**,\n\n{{site_name}} hesabını kullanmaya başlamak için e-posta adresini doğrulaman gerekiyor. Aşağıdaki bağlantıya tıklaman yeterli:\n\n[E-posta adresimi doğrula]({{verification_url}})\n\nBağlantı 24 saat geçerlidir. Bu hesabı sen oluşturmadıysan bu e-postayı dikkate alma.",
+                'delay_days' => null,
+                'max_sends' => null,
+            ],
             EmailTemplateKey::EnrollNudge->value => [
                 'subject' => 'İlk eğitimine başlamaya hazır mısın, {{name}}?',
                 'body' => "Merhaba **{{name}}**,\n\nHesabını oluşturalı birkaç gün oldu ama henüz bir eğitime kaydolmadın. Senin için en çok tercih edilen eğitimleri seçtik:\n\n{{popular_courses}}\n\n[Tüm eğitimlere göz at]({{courses_url}})",
