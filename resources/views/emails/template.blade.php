@@ -5,14 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ setting('site_name') }}</title>
 </head>
+@php($brand = \App\Support\Brand::palette())
+@php($brandLogo = \App\Support\Brand::logoUrl())
 <body style="margin:0;padding:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif;color:#171717;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f7;padding:32px 12px;">
     <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
             <tr><td style="padding:0 4px 16px;">
                 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-                    <td style="width:32px;height:32px;border-radius:9px;background:linear-gradient(180deg,#3b82f6,#2563eb);background-color:#2563eb;color:#fff;font-size:16px;text-align:center;font-weight:700;">{{ mb_substr(setting('site_name'), 0, 1) }}</td>
-                    <td style="padding-left:10px;font-size:16px;font-weight:600;color:#171717;">{{ setting('site_name') }}</td>
+                    @if ($brandLogo)
+                        <td><img src="{{ $brandLogo }}" alt="{{ setting('site_name') }}" height="32" style="display:block;height:32px;width:auto;max-width:200px;border:0;"></td>
+                    @else
+                        <td style="width:32px;height:32px;border-radius:9px;background:linear-gradient(180deg,{{ $brand[500] }},{{ $brand[600] }});background-color:{{ $brand[600] }};color:#fff;font-size:16px;text-align:center;font-weight:700;">{{ mb_substr(setting('site_name'), 0, 1) }}</td>
+                    @endif
+                    @if (! $brandLogo || setting('logo_show_name'))
+                        <td style="padding-left:10px;font-size:16px;font-weight:600;color:#171717;">{{ setting('site_name') }}</td>
+                    @endif
                 </tr></table>
             </td></tr>
             <tr><td style="background:#ffffff;border:1px solid #e5e5e5;border-radius:20px;padding:32px 28px;font-size:15px;line-height:1.65;">
@@ -28,7 +36,7 @@
     </td></tr>
 </table>
 <style>
-    .content a { color:#2563eb; }
+    .content a { color:{{ $brand[600] }}; }
     .content p { margin:0 0 14px; }
     .content ul, .content ol { margin:0 0 14px; padding-left:22px; }
     .content h1, .content h2, .content h3 { margin:0 0 12px; line-height:1.3; }
