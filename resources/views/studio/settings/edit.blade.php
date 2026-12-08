@@ -74,6 +74,15 @@
                         @endif
                         <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/gif" class="mt-1 {{ $fileInput }}">
                     </x-ui.field>
+                    <x-ui.field :label="__('Logo for dark mode')" name="logo_dark" :hint="__('Optional. A light-coloured version shown when the dark theme is on; without one, the logo above is used.')">
+                        @if ($values['logo_dark'])
+                            <div class="mb-2 flex items-center gap-3 rounded-lg bg-[#181818] p-2"><img src="{{ Storage::disk('public')->url($values['logo_dark']) }}" alt="" class="h-8 w-auto max-w-40 object-contain"></div>
+                            <x-ui.checkbox name="remove_logo_dark" :label="__('Remove dark mode logo')" />
+                        @endif
+                        <input type="file" name="logo_dark" accept="image/png,image/jpeg,image/webp,image/gif" class="mt-1 {{ $fileInput }}">
+                    </x-ui.field>
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2">
                     <x-ui.field :label="__('Browser icon (favicon)')" name="favicon" :hint="__('Square PNG or ICO, up to 512 KB. Without one, the logo is used.')">
                         @if ($values['favicon'])
                             <div class="mb-2 flex items-center gap-3 rounded-lg bg-background-secondary-default p-2"><img src="{{ Storage::disk('public')->url($values['favicon']) }}" alt="" class="size-8 object-contain"></div>

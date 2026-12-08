@@ -15,6 +15,7 @@ class Settings
         'site_name' => 'LMSLite',
         'site_tagline' => 'Learn, practise and get certified.',
         'logo' => null,
+        'logo_dark' => null,
         'logo_show_name' => true,
         'favicon' => null,
         'brand_color' => null,
