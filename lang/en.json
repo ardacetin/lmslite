@@ -1024,5 +1024,8 @@
     "Show the site name next to the logo": "Show the site name next to the logo",
     "Square PNG or ICO, up to 512 KB. Without one, the logo is used.": "Square PNG or ICO, up to 512 KB. Without one, the logo is used.",
     "The page previews the colour right away; save to apply it for everyone. Very light colours are darkened a little so white text on buttons stays readable.": "The page previews the colour right away; save to apply it for everyone. Very light colours are darkened a little so white text on buttons stays readable.",
-    "Turn off if your logo already contains the name.": "Turn off if your logo already contains the name."
+    "Turn off if your logo already contains the name.": "Turn off if your logo already contains the name.",
+    "Logo for dark mode": "Logo for dark mode",
+    "Optional. A light-coloured version shown when the dark theme is on; without one, the logo above is used.": "Optional. A light-coloured version shown when the dark theme is on; without one, the logo above is used.",
+    "Remove dark mode logo": "Remove dark mode logo"
 }

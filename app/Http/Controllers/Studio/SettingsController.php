@@ -36,6 +36,8 @@ class SettingsController extends Controller
             'certificate_signatory_title' => ['nullable', 'string', 'max:100'],
             'logo' => ['nullable', 'image', 'max:2048'],
             'remove_logo' => ['nullable', 'boolean'],
+            'logo_dark' => ['nullable', 'image', 'max:2048'],
+            'remove_logo_dark' => ['nullable', 'boolean'],
             'logo_show_name' => ['boolean'],
             'favicon' => ['nullable', 'file', 'mimes:png,ico,jpg,jpeg,webp', 'max:512'],
             'remove_favicon' => ['nullable', 'boolean'],
@@ -43,7 +45,7 @@ class SettingsController extends Controller
         ]);
 
         // Uploaded images replace the old file; "remove" deletes it.
-        foreach (['logo' => 'remove_logo', 'favicon' => 'remove_favicon'] as $field => $remove) {
+        foreach (['logo' => 'remove_logo', 'logo_dark' => 'remove_logo_dark', 'favicon' => 'remove_favicon'] as $field => $remove) {
             $current = $settings->get($field);
             if ($request->boolean($remove) && $current) {
                 Storage::disk('public')->delete($current);

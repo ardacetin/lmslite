@@ -108,3 +108,36 @@ it('uses the brand colour and logo on certificates', function () {
 
     expect(app(CertificateService::class)->pdf($certificate)->output())->toStartWith('%PDF');
 });
+
+it('shows a separate logo in dark mode', function () {
+    saveSettings($this, [
+        'logo' => UploadedFile::fake()->image('logo.png', 240, 56),
+        'logo_dark' => UploadedFile::fake()->image('logo-dark.png', 240, 56),
+    ])->assertSessionHasNoErrors();
+
+    $light = Storage::disk('public')->url(setting('logo'));
+    $dark = Storage::disk('public')->url(setting('logo_dark'));
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    expect($html)->toContain('src="'.$light.'" alt="Akademi" class="h-7 w-auto max-w-40 object-contain dark:hidden"')
+        ->toContain('src="'.$dark.'" alt="Akademi" class="h-7 w-auto max-w-40 object-contain hidden dark:block"');
+    $this->get(route('studio.settings.edit'))->assertSee($dark, false);
+
+    $path = setting('logo_dark');
+    saveSettings($this, ['remove_logo_dark' => 1]);
+    Storage::disk('public')->assertMissing($path);
+    expect(setting('logo_dark'))->toBeNull()
+        ->and($this->get(route('home'))->getContent())->not->toContain($dark)->toContain('src="'.$light.'" alt="Akademi" class="h-7 w-auto max-w-40 object-contain"');
+});
+
+it('shows the default mark in light mode when only a dark logo is uploaded', function () {
+    saveSettings($this, ['logo_dark' => UploadedFile::fake()->image('logo-dark.png')]);
+
+    $this->get(route('home'))->assertOk()
+        ->assertSee('shadow-nav-selected dark:hidden', false)
+        ->assertSee('hidden dark:block', false);
+});
+
+it('accepts only images as the dark mode logo', function () {
+    saveSettings($this, ['logo_dark' => UploadedFile::fake()->create('logo.svg', 4, 'image/svg+xml')])->assertSessionHasErrors('logo_dark');
+});
