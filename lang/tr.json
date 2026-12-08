@@ -1024,5 +1024,8 @@
     "Show the site name next to the logo": "Logonun yanında site adını göster",
     "Square PNG or ICO, up to 512 KB. Without one, the logo is used.": "Kare PNG veya ICO, en fazla 512 KB. Yüklenmezse logo kullanılır.",
     "The page previews the colour right away; save to apply it for everyone. Very light colours are darkened a little so white text on buttons stays readable.": "Renk bu sayfada hemen önizlenir; herkese uygulamak için kaydedin. Çok açık renkler, butonlardaki beyaz yazı okunabilsin diye biraz koyulaştırılır.",
-    "Turn off if your logo already contains the name.": "Logonuzda site adı zaten yazıyorsa kapatın."
+    "Turn off if your logo already contains the name.": "Logonuzda site adı zaten yazıyorsa kapatın.",
+    "Logo for dark mode": "Koyu mod logosu",
+    "Optional. A light-coloured version shown when the dark theme is on; without one, the logo above is used.": "İsteğe bağlı. Koyu tema açıkken gösterilen açık renkli sürüm; yüklenmezse yukarıdaki logo kullanılır.",
+    "Remove dark mode logo": "Koyu mod logosunu kaldır"
 }

@@ -86,10 +86,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('components.ui.pagination');
         Paginator::defaultSimpleView('components.ui.pagination');
 
-        View::composer('*', function ($view) {
-            static $shared = null;
-            $shared ??= ['settings' => app(Settings::class)->all()];
-            $view->with('lmsSettings', $shared['settings']);
-        });
+        // Settings is a singleton that keeps its values in memory and refreshes them on save.
+        View::composer('*', fn ($view) => $view->with('lmsSettings', app(Settings::class)->all()));
     }
 }
