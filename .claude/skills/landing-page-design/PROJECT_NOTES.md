@@ -17,3 +17,9 @@ how it works, mandatory tagline reveal (word by word, `wordReveal` in `resources
 structured data, closing CTA with risk reversal, `x-reveal` scroll reveals on the `ease-smooth` curve
 (`cubic-bezier(0.22, 1, 0.36, 1)`), `prefers-reduced-motion` support, 680px hero text width, `text-balance` headings,
 meta description, Open Graph tags and canonical link.
+
+**Visitor shell.** Signed-out visitors get a landing-style shell on every public page (`layouts/app.blade.php`
+`@guest` branch): a compact floating top bar (`partials/public-nav.blade.php`, translucent with backdrop blur), a
+full-height mobile menu with an animated toggle and staggered link entrance, a skip-to-content link and a footer
+(`partials/public-footer.blade.php`). Signed-in users keep the portal layout with the sidebar. The footer has no
+privacy/terms links yet because the site has no such pages (no dead links).

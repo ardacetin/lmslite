@@ -5,6 +5,21 @@
     @include('partials.head')
 </head>
 <body class="min-h-screen font-sans">
+<a href="#main" class="sr-only z-[60] rounded-lg bg-background-full px-3 py-2 text-body-medium text-text-primary shadow-card focus:not-sr-only focus:fixed focus:start-3 focus:top-3">{{ __('Skip to content') }}</a>
+@guest
+{{-- Visitors: a landing-style shell with a floating top bar and a footer, no portal sidebar. --}}
+<div class="flex min-h-screen flex-col">
+    @include('partials.public-nav')
+    <main id="main" class="mx-auto w-full {{ $width === 'max-w-6xl' ? 'max-w-7xl' : $width }} flex-1 px-4 pt-24 pb-4 lg:px-8">
+        @if ($errors->any() && ! $hideErrors)
+            <x-ui.notification type="error" class="mb-4">{{ __('Please check the form for errors.') }}</x-ui.notification>
+        @endif
+        {{ $slot }}
+    </main>
+    @include('partials.public-footer')
+</div>
+@else
+{{-- Signed-in users: the portal with its sidebar. --}}
 <div x-data="{ sidebar: false }" class="flex min-h-screen">
     {{-- Desktop sidebar --}}
     <aside class="sticky top-0 hidden h-screen shrink-0 p-3 lg:block">
@@ -41,7 +56,7 @@
             </div>
         </header>
 
-        <main class="mx-auto w-full {{ $width }} flex-1 px-4 pt-2 pb-12 lg:px-8">
+        <main id="main" class="mx-auto w-full {{ $width }} flex-1 px-4 pt-2 pb-12 lg:px-8">
             @if ($errors->any() && ! $hideErrors)
                 <x-ui.notification type="error" class="mb-4">{{ __('Please check the form for errors.') }}</x-ui.notification>
             @endif
@@ -49,6 +64,7 @@
         </main>
     </div>
 </div>
+@endguest
 <x-ui.toasts />
 @stack('scripts')
 </body>
