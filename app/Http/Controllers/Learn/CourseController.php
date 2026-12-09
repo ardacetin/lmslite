@@ -13,6 +13,7 @@ use App\Services\EnrollmentService;
 use App\Services\EvaluationService;
 use App\Services\ProgressService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class CourseController extends Controller
 {
@@ -95,17 +96,38 @@ class CourseController extends Controller
         return redirect()->route('courses.show', $course)->with('success', __('You have left the course.'));
     }
 
+    /** Star rating and written review are separate: each is accepted only while the course is open to it. */
     public function review(Request $request, Course $course)
     {
         abort_unless($request->user()->isEnrolledIn($course), 403);
-        abort_unless($course->reviews_open, 403, __('This course is closed to reviews.'));
+        abort_unless($course->ratings_open || $course->reviews_open, 403, __('This course is closed to ratings and reviews.'));
 
         $data = $request->validate([
-            'rating' => ['required', 'integer', 'between:1,5'],
-            'review' => ['nullable', 'string', 'max:2000'],
+            'rating' => $course->ratings_open ? ['nullable', 'integer', 'between:1,5'] : ['prohibited'],
+            'review' => $course->reviews_open ? ['nullable', 'string', 'max:2000'] : ['prohibited'],
         ]);
 
-        CourseReview::updateOrCreate(['course_id' => $course->id, 'user_id' => $request->user()->id], $data);
+        $key = ['course_id' => $course->id, 'user_id' => $request->user()->id];
+        $existing = CourseReview::where($key)->first();
+        $values = [];
+        if ($course->ratings_open && filled($data['rating'] ?? null)) {
+            $values['rating'] = (int) $data['rating'];
+        }
+        if ($course->reviews_open) {
+            $values['review'] = filled($data['review'] ?? null) ? trim($data['review']) : null;
+        }
+
+        $rating = $values['rating'] ?? $existing?->rating;
+        $review = array_key_exists('review', $values) ? $values['review'] : $existing?->review;
+        if ($rating === null && blank($review)) {
+            throw ValidationException::withMessages([
+                $course->ratings_open ? 'rating' : 'review' => $course->ratings_open && $course->reviews_open
+                    ? __('Choose a star rating or write a review.')
+                    : ($course->ratings_open ? __('Choose a star rating.') : __('Write your review.')),
+            ]);
+        }
+
+        CourseReview::updateOrCreate($key, $values);
         $course->refreshCounters();
 
         return back()->with('success', __('Thanks for your review!'));
