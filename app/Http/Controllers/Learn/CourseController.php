@@ -98,6 +98,7 @@ class CourseController extends Controller
     public function review(Request $request, Course $course)
     {
         abort_unless($request->user()->isEnrolledIn($course), 403);
+        abort_unless($course->reviews_open, 403, __('This course is closed to reviews.'));
 
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],

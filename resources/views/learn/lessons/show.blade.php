@@ -53,13 +53,7 @@
                 @endif
             </div>
 
-            @if ($lesson->video_embed_url)
-                <div class="aspect-video overflow-hidden rounded-2xl border border-border-button-default bg-black">
-                    <iframe src="{{ $lesson->video_embed_url }}" class="size-full" allowfullscreen allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"></iframe>
-                </div>
-            @elseif (Markdown::isVideoFile($lesson->video_url))
-                <video src="{{ $lesson->video_url }}" controls class="aspect-video w-full rounded-2xl border border-border-button-default bg-black"></video>
-            @endif
+            <x-video-player :url="$lesson->video_url" :title="$lesson->title" />
 
             @if ($lesson->body)
                 <x-ui.card><div class="prose-lms">{!! $lesson->body_html !!}</div></x-ui.card>

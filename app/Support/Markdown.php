@@ -44,6 +44,31 @@ class Markdown
         return null;
     }
 
+    /**
+     * What the video player should play for a URL: ['provider' => 'youtube'|'vimeo', 'id' => ...]
+     * or ['provider' => 'html5', 'src' => ...] for a direct file. Null for anything else.
+     */
+    public static function videoSource(?string $url): ?array
+    {
+        if (blank($url)) {
+            return null;
+        }
+
+        if (preg_match('~(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{6,})~', $url, $m)) {
+            return ['provider' => 'youtube', 'id' => $m[1]];
+        }
+
+        if (preg_match('~vimeo\.com/(?:video/)?(\d+)~', $url, $m)) {
+            return ['provider' => 'vimeo', 'id' => $m[1]];
+        }
+
+        if (static::isVideoFile($url)) {
+            return ['provider' => 'html5', 'src' => $url];
+        }
+
+        return null;
+    }
+
     /** Direct video file (mp4/webm) that can be played with <video>. */
     public static function isVideoFile(?string $url): bool
     {

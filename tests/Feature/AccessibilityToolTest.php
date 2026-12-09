@@ -18,7 +18,7 @@ it('shows the tool on every layout once an admin switches it on', function () {
     // Signed-in portal, visitor landing shell and the auth pages.
     $this->get(route('home'))->assertOk()->assertSee('id="a11y-panel"', false)->assertSee("localStorage.getItem('a11y')", false);
     auth()->logout();
-    $this->get(route('home'))->assertOk()->assertSee('id="a11y-panel"', false)->assertSee(__('High contrast'));
+    $this->get(route('home'))->assertOk()->assertSee('id="a11y-panel"', false)->assertSee(__('Bright high contrast'))->assertSee(__('Text magnifier'))->assertSee('data-a11y-flag="magnifier"', false);
     $this->get(route('login'))->assertOk()->assertSee('id="a11y-panel"', false);
 });
 

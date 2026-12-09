@@ -10,8 +10,9 @@
     @if ($lmsSettings['accessibility_widget'])
     try {
         const a = JSON.parse(localStorage.getItem('a11y') || '{}'), h = document.documentElement;
-        ['contrast', 'links', 'spacing', 'motion', 'focus', 'cursor'].forEach(f => a[f] === true && h.classList.add('a11y-' + f));
+        Object.keys(a).forEach(f => a[f] === true && /^[a-z]+$/.test(f) && h.classList.add('a11y-' + f));
         const n = parseInt(a.text, 10); if (n >= 1 && n <= 3) h.dataset.a11yText = n;
+        const z = [1, 1.1, 1.25, 1.5, 1.75, 2][parseInt(a.zoomLevel, 10)]; if (z) h.style.setProperty('--a11y-zoom', z);
     } catch (e) {}
     @endif
 </script>

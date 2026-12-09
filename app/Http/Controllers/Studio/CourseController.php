@@ -114,6 +114,7 @@ class CourseController extends Controller
             'evaluator_id' => ['nullable', 'required_if:evaluation_required,1', Rule::in(User::role(['evaluator', 'moderator', 'admin'])->pluck('id')->all())],
             'upcoming' => ['boolean'],
             'featured' => ['boolean'],
+            ...array_fill_keys(Course::DISPLAY_OPTIONS, ['boolean']),
             'related' => ['nullable', 'array'],
             'related.*' => ['integer', 'exists:courses,id'],
         ]);
