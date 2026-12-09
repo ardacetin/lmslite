@@ -1,4 +1,4 @@
-<x-layouts.app :title="$program->title" width="max-w-4xl">
+<x-layouts.app :title="$program->title" width="max-w-4xl" :description="$program->description">
     <x-ui.page-header :title="$program->title" :description="$program->description">
         <x-slot:breadcrumb><x-ui.breadcrumb :items="[__('Programs') => route('programs.index'), $program->title => null]" /></x-slot:breadcrumb>
         <x-slot:actions>

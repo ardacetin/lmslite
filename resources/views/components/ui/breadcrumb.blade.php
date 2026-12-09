@@ -10,3 +10,12 @@
         @endif
     @endforeach
 </nav>
+@unless (request()->is('studio', 'studio/*'))
+    @php
+        $crumbs = [['@type' => 'ListItem', 'position' => 1, 'name' => __('Home'), 'item' => route('home')]];
+        foreach ($items as $label => $url) {
+            $crumbs[] = ['@type' => 'ListItem', 'position' => count($crumbs) + 1, 'name' => (string) $label, 'item' => $url ?: url()->current()];
+        }
+    @endphp
+    <script type="application/ld+json">{!! \App\Support\Seo::jsonLd(['@type' => 'BreadcrumbList', 'itemListElement' => $crumbs]) !!}</script>
+@endunless

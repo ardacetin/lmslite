@@ -1,12 +1,11 @@
-<x-layouts.app>
+<x-layouts.app :og-image="$ogImage">
     @push('head')
-        <meta name="description" content="{{ \Illuminate\Support\Str::limit(__($lmsSettings['site_tagline']), 160) }}">
-        <meta property="og:type" content="website">
-        <meta property="og:title" content="{{ $lmsSettings['site_name'] }}">
-        <meta property="og:description" content="{{ \Illuminate\Support\Str::limit(__($lmsSettings['site_tagline']), 200) }}">
-        <meta property="og:url" content="{{ route('home') }}">
-        @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
-        <link rel="canonical" href="{{ route('home') }}">
+        <script type="application/ld+json">{!! \App\Support\Seo::jsonLd(['@graph' => [
+            \App\Support\Seo::organization() + ['@id' => route('home').'#organization'],
+            ['@type' => 'WebSite', '@id' => route('home').'#website', 'name' => $lmsSettings['site_name'], 'url' => route('home'),
+                'inLanguage' => str_replace('_', '-', app()->getLocale()), 'publisher' => ['@id' => route('home').'#organization'],
+                'potentialAction' => ['@type' => 'SearchAction', 'target' => route('courses.index').'?q={search_term_string}', 'query-input' => 'required name=search_term_string']],
+        ]]) !!}</script>
     @endpush
 
     @if ($slides->isNotEmpty())

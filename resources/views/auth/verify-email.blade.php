@@ -1,4 +1,4 @@
-<x-layouts.auth :title="__('Verify your email')">
+<x-layouts.auth :title="__('Verify your email')" noindex>
     <x-slot:heading>{{ __('Check your inbox') }}</x-slot:heading>
     <x-slot:subheading>{{ __('We sent a verification link to :email. Click it to start using your account.', ['email' => auth()->user()->email]) }}</x-slot:subheading>
 

@@ -1,5 +1,5 @@
 @php use App\Support\Markdown; @endphp
-<x-layouts.app :title="$batch->title">
+<x-layouts.app :title="$batch->title" :description="$batch->description">
     <x-ui.page-header :title="$batch->title" :description="$batch->description">
         <x-slot:breadcrumb><x-ui.breadcrumb :items="[__('Batches') => route('batches.index'), $batch->title => null]" /></x-slot:breadcrumb>
         <x-slot:actions>

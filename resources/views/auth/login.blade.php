@@ -1,4 +1,4 @@
-<x-layouts.auth :title="__('Log in')">
+<x-layouts.auth :title="__('Log in')" :description="__('Log in to :site to continue your courses, batches and certificates.', ['site' => $lmsSettings['site_name']])">
     <x-slot:heading>{{ __('Welcome back') }}</x-slot:heading>
     <x-slot:subheading>{{ __('Log in to continue learning.') }}</x-slot:subheading>
 

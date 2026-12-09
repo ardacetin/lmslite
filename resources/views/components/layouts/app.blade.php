@@ -1,4 +1,4 @@
-@props(['title' => null, 'width' => 'max-w-6xl', 'hideErrors' => false])
+@props(['title' => null, 'width' => 'max-w-6xl', 'hideErrors' => false, 'description' => null, 'ogImage' => null, 'ogType' => 'website', 'noindex' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>

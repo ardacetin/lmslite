@@ -39,7 +39,7 @@
 
             {{-- Menu toggle: two lines that turn into a cross. --}}
             <button type="button" class="relative flex size-8 items-center justify-center rounded-lg text-foreground-icon-primary outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring lg:hidden"
-                    @click="menu = ! menu" :aria-expanded="menu" aria-controls="public-menu" :aria-label="menu ? @js(__('Close menu')) : @js(__('Menu'))">
+                    @click="menu = ! menu" :aria-expanded="menu" aria-controls="public-menu" aria-expanded="false" aria-label="{{ __('Menu') }}" :aria-label="menu ? @js(__('Close menu')) : @js(__('Menu'))">
                 <span class="absolute h-0.5 w-4 rounded-full bg-current transition-transform duration-500 ease-smooth" :class="menu ? 'rotate-45' : '-translate-y-1'"></span>
                 <span class="absolute h-0.5 w-4 rounded-full bg-current transition-transform duration-500 ease-smooth" :class="menu ? '-rotate-45' : 'translate-y-1'"></span>
             </button>

@@ -1,8 +1,4 @@
-<x-layouts.app :title="$title" width="max-w-3xl">
-    @push('head')
-        <meta name="description" content="{{ $title }} · {{ $lmsSettings['site_name'] }}">
-        <link rel="canonical" href="{{ route('legal.show', $page) }}">
-    @endpush
+<x-layouts.app :title="$title" width="max-w-3xl" :description="$title.' · '.$lmsSettings['site_name']">
 
     <article class="flex flex-col gap-6 pt-4">
         <header class="flex flex-col gap-2 border-b border-separator-border pb-6">

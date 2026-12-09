@@ -1,4 +1,4 @@
-<x-layouts.auth :title="__('Forgot password')">
+<x-layouts.auth :title="__('Forgot password')" :description="__('Get a link to reset your :site password.', ['site' => $lmsSettings['site_name']])">
     <x-slot:heading>{{ __('Forgot your password?') }}</x-slot:heading>
     <x-slot:subheading>{{ __('We will email you a link to reset it.') }}</x-slot:subheading>
 
