@@ -82,13 +82,27 @@ function onPointerOver(e) {
 
 /* --- Magnifier: a lens following the mouse with an enlarged copy of the page --- */
 const LENS_SIZE = 260, LENS_SCALE = 2;
+// Rebuilding the copy clones the whole page, so it happens at most this often (sliders and
+// video progress bars change the page many times a second).
+const LENS_REBUILD_MS = 500;
+// Only these can be position: fixed (Tailwind's `fixed` class or an inline style), so the
+// rest of the page needs no getComputedStyle call.
+const FIXED_CANDIDATES = '[class*="fixed"], [style*="fixed"]';
 let lens = null, lensContent = null, fixedClones = [], lensDirty = true, observer = null, lastX = 0, lastY = 0, frame = 0;
+let lastBuild = 0, rebuildTimer = 0;
+
+/** The factor the Zoom buttons apply to the page (and to the lens copy, see app.css). */
+function pageZoom() {
+    const html = document.documentElement;
+    return html.classList.contains('a11y-zoom') ? parseFloat(getComputedStyle(html).getPropertyValue('--a11y-zoom')) || 1 : 1;
+}
 
 function buildLensCopy() {
     lensDirty = false;
+    lastBuild = performance.now();
     const copy = document.createElement('div');
     copy.className = 'a11y-lens__page';
-    copy.style.width = document.documentElement.clientWidth + 'px';
+    copy.style.width = document.documentElement.clientWidth / pageZoom() + 'px';
     fixedClones = [];
     for (const child of document.body.children) {
         if (child === lens || child === tip || child.matches('script, .a11y-root, template')) continue;
@@ -97,7 +111,7 @@ function buildLensCopy() {
         const originals = [child, ...child.querySelectorAll('*')];
         const clones = [clone, ...clone.querySelectorAll('*')];
         originals.forEach((o, i) => {
-            if (getComputedStyle(o).position === 'fixed') fixedClones.push(clones[i]);
+            if (o.matches(FIXED_CANDIDATES) && getComputedStyle(o).position === 'fixed') fixedClones.push(clones[i]);
         });
         copy.appendChild(clone);
     }
@@ -109,12 +123,23 @@ function buildLensCopy() {
 function moveLens() {
     frame = 0;
     if (!lens) return;
-    if (lensDirty) buildLensCopy();
+    if (lensDirty) {
+        const wait = LENS_REBUILD_MS - (performance.now() - lastBuild);
+        if (wait <= 0) buildLensCopy();
+        else if (!rebuildTimer) {
+            rebuildTimer = setTimeout(() => {
+                rebuildTimer = 0;
+                if (lens && lensDirty) moveLens();
+            }, wait);
+        }
+    }
     const r = LENS_SIZE / 2;
     lens.style.transform = `translate(${lastX - r}px, ${lastY - r}px)`;
     const px = lastX + scrollX, py = lastY + scrollY;
     lensContent.style.transform = `translate(${r - px * LENS_SCALE}px, ${r - py * LENS_SCALE}px) scale(${LENS_SCALE})`;
-    fixedClones.forEach((c) => (c.style.translate = `${scrollX}px ${scrollY}px`));
+    // The copy is zoomed like the page (Zoom buttons), so offsets inside it shrink by that factor.
+    const zoom = pageZoom();
+    fixedClones.forEach((c) => (c.style.translate = `${scrollX / zoom}px ${scrollY / zoom}px`));
 }
 
 function onPointerMove(e) {
@@ -156,6 +181,8 @@ function onScroll() {
 }
 function stopMagnifier() {
     if (!lens) return;
+    clearTimeout(rebuildTimer);
+    rebuildTimer = 0;
     observer.disconnect();
     removeEventListener('resize', markLensDirty);
     removeEventListener('scroll', onScroll);
@@ -230,6 +257,7 @@ export function registerA11y(Alpine) {
             if (this.text > 0) html.dataset.a11yText = String(this.text);
             else delete html.dataset.a11yText;
             html.style.setProperty('--a11y-zoom', String(this.zoomFactor));
+            markLensDirty(); // the copy's width depends on the zoom factor
             syncHelpers(this.flags);
             try {
                 localStorage.setItem('a11y', JSON.stringify({ text: this.text, zoomLevel: this.zoom, ...this.flags }));

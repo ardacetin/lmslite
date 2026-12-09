@@ -115,3 +115,9 @@ it('hides the reviews card when everything is closed and hidden', function () {
 
     $this->get(route('courses.show', $course))->assertOk()->assertDontSee(__('Reviews'))->assertDontSee('Harika bir eğitim');
 });
+
+it('does not show visitors an empty reviews card when reviews are hidden', function () {
+    $course = Course::factory()->create(['show_reviews' => false, 'ratings_open' => true, 'reviews_open' => true]);
+
+    $this->get(route('courses.show', $course))->assertOk()->assertDontSee(__('Reviews'));
+});

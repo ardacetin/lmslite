@@ -177,7 +177,8 @@ html.a11y-elements body :is(a, button, input, select, textarea, summary, label, 
 }
 
 /* Zoom buttons: scale the page (not the tool) like the browser zoom. */
-html.a11y-zoom body > *:not(.a11y-root, .a11y-lens, .a11y-tip) { zoom: var(--a11y-zoom, 1); }
+html.a11y-zoom body > *:not(.a11y-root, .a11y-lens, .a11y-tip),
+html.a11y-zoom .a11y-lens__page { zoom: var(--a11y-zoom, 1); }
 
 /* Readable mode: only the main content, in one calm column. */
 html.a11y-reader body :is(nav, aside, footer, [data-a11y-reader-hide]):not(.a11y-root, .a11y-root *),

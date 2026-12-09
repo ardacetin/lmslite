@@ -72,7 +72,7 @@
     "isDynamicEntry": true
   },
   "node_modules/easymde/src/js/easymde.js": {
-    "file": "assets/easymde-Ctzxj2aR.js",
+    "file": "assets/easymde-BK0rEKMc.js",
     "name": "easymde",
     "src": "node_modules/easymde/src/js/easymde.js",
     "isDynamicEntry": true,
@@ -124,7 +124,7 @@
     "src": "node_modules/remixicon/fonts/remixicon.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-B_goKjSW.css",
+    "file": "assets/app-CAsVd4oe.css",
     "name": "app",
     "names": [
       "app.css"
@@ -155,7 +155,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-iP6HChcP.js",
+    "file": "assets/app-BrlB6lHe.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -167,7 +167,7 @@
     ]
   },
   "resources/js/video-player.js": {
-    "file": "assets/video-player-BeYsZDh5.js",
+    "file": "assets/video-player-Ccv7jDAh.js",
     "name": "video-player",
     "src": "resources/js/video-player.js",
     "isDynamicEntry": true,
