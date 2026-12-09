@@ -3,7 +3,7 @@
     <div class="grid gap-6 lg:grid-cols-[300px_1fr]" x-data="{ outline: false }">
         {{-- Outline --}}
         <aside class="order-2 lg:order-1">
-            <div class="lg:sticky lg:top-16">
+            <div class="lg:sticky lg:top-20">
                 <x-ui.card :padding="false">
                     <div class="border-b border-separator-border px-4 py-3">
                         <a href="{{ route('courses.show', $course) }}" class="flex items-center gap-1 text-caption-1-medium text-text-tertiary hover:text-text-primary"><i class="ri-arrow-left-line rtl:-scale-x-100"></i>{{ __('Back to course') }}</a>

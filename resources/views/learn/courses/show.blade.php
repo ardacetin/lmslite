@@ -107,7 +107,7 @@
             @endif
         </div>
 
-        <aside class="flex flex-col gap-4 lg:sticky lg:top-16 lg:self-start">
+        <aside class="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
             <x-ui.card>
                 <div class="flex flex-col gap-3">
                     @if ($enrollment)
