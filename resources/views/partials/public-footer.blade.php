@@ -33,6 +33,15 @@
         </div>
     </div>
     <div class="border-t border-separator-border">
-        <p class="mx-auto max-w-7xl px-4 py-5 text-caption-1-regular text-text-tertiary lg:px-8">© {{ now()->year }} {{ $lmsSettings['site_name'] }}. {{ __('All rights reserved.') }}</p>
+        <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+            <p class="text-caption-1-regular text-text-tertiary">© {{ now()->year }} {{ $lmsSettings['site_name'] }}. {{ __('All rights reserved.') }}</p>
+            @if ($legal = \App\Support\LegalPages::links())
+                <ul class="flex flex-wrap gap-x-5 gap-y-2 text-caption-1-medium">
+                    @foreach ($legal as $legalKey => $link)
+                        <li><a href="{{ $link['url'] }}" @if(request()->routeIs('legal.show') && request()->route('page') === $legalKey) aria-current="page" @endif class="text-text-secondary hover:text-text-primary aria-[current=page]:text-text-primary">{{ $link['title'] }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
     </div>
 </footer>

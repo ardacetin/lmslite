@@ -76,6 +76,7 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 /* Rendered markdown (lesson bodies, descriptions) */
 .prose-lms { @apply text-body-regular text-text-primary; line-height: 1.65; }
 .prose-lms > * + * { margin-top: 0.85em; }
+.prose-lms > :first-child { margin-top: 0; }
 .prose-lms h1 { @apply text-title-2-semibold mt-6; }
 .prose-lms h2 { @apply text-title-3-semibold mt-6; }
 .prose-lms h3 { @apply text-headline-semibold mt-5; }
@@ -104,3 +105,53 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .EasyMDEContainer .editor-toolbar button:hover { @apply bg-background-tertiary-default border-transparent; }
 .dark .EasyMDEContainer .CodeMirror-cursor { border-color: var(--color-text-primary); }
 .EasyMDEContainer .editor-preview { @apply bg-background-primary-default; }
+
+/* ---------------------------------------------------------------------------
+ * Accessibility tool (partials/accessibility.blade.php). Classes on <html>.
+ * ------------------------------------------------------------------------- */
+html[data-a11y-text="1"] { font-size: 112.5%; }
+html[data-a11y-text="2"] { font-size: 125%; }
+html[data-a11y-text="3"] { font-size: 137.5%; }
+
+html.a11y-contrast {
+    --color-text-secondary: var(--color-text-primary);
+    --color-text-tertiary: var(--color-text-primary);
+    --color-foreground-icon-secondary: var(--color-text-primary);
+    --color-foreground-icon-tertiary: var(--color-text-primary);
+    --color-border-button-default: color-mix(in oklab, var(--color-text-primary) 60%, transparent);
+    --color-separator-border: color-mix(in oklab, var(--color-text-primary) 45%, transparent);
+}
+html.a11y-contrast img, html.a11y-contrast video { filter: contrast(1.1); }
+
+html.a11y-links :where(main, footer, aside) a:not(.button-press-motion) {
+    text-decoration-line: underline !important;
+    text-decoration-thickness: 2px !important;
+    text-underline-offset: 3px !important;
+}
+
+/* WCAG 1.4.12 text spacing. */
+html.a11y-spacing :where(p, li, a, span, label, td, th, dt, dd, blockquote, h1, h2, h3, h4, h5, h6, input, textarea) {
+    line-height: 1.6 !important;
+    letter-spacing: 0.12em !important;
+    word-spacing: 0.16em !important;
+}
+html.a11y-spacing p { margin-bottom: 0.5em; }
+
+html.a11y-motion *, html.a11y-motion *::before, html.a11y-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+}
+html.a11y-motion .reveal-pending { opacity: 1 !important; transform: none !important; }
+
+html.a11y-focus :focus-visible {
+    outline: 3px solid var(--color-accent-500) !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-accent-500) 25%, transparent) !important;
+}
+
+html.a11y-cursor, html.a11y-cursor * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 11.5-6.6.9 3.9 7.4-2.8 1.4-3.9-7.5L4 20z' fill='%23000' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto !important;
+}

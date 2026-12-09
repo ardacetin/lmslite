@@ -22,6 +22,9 @@
     </div>
     @isset($footer)<div class="mt-6 text-center text-body-regular text-text-secondary">{{ $footer }}</div>@endisset
 </div>
+@if ($lmsSettings['accessibility_widget'])
+    @include('partials.accessibility')
+@endif
 <x-ui.toasts />
 </body>
 </html>

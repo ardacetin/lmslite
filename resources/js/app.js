@@ -25,6 +25,59 @@ Alpine.store('theme', {
 });
 
 /* ---------------------------------------------------------------------------
+ * Accessibility tool — visitor preferences as classes on <html>, stored in
+ * localStorage. An inline script in the layout applies them before first paint
+ * (only while the tool is switched on in the settings).
+ * ------------------------------------------------------------------------- */
+const A11Y_FLAGS = ['contrast', 'links', 'spacing', 'motion', 'focus', 'cursor'];
+const A11Y_MAX_TEXT = 3;
+
+function reducedMotion() {
+    return document.documentElement.classList.contains('a11y-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+Alpine.store('a11y', {
+    text: 0,
+    flags: Object.fromEntries(A11Y_FLAGS.map((f) => [f, false])),
+    init() {
+        try {
+            const saved = JSON.parse(localStorage.getItem('a11y') || '{}');
+            this.text = Math.min(A11Y_MAX_TEXT, Math.max(0, parseInt(saved.text, 10) || 0));
+            A11Y_FLAGS.forEach((f) => (this.flags[f] = saved[f] === true));
+        } catch (e) {
+            /* storage unavailable or corrupt */
+        }
+    },
+    get active() {
+        return (this.text > 0 ? 1 : 0) + A11Y_FLAGS.filter((f) => this.flags[f]).length;
+    },
+    setText(level) {
+        this.text = Math.min(A11Y_MAX_TEXT, Math.max(0, level));
+        this.apply();
+    },
+    toggle(flag) {
+        this.flags[flag] = !this.flags[flag];
+        this.apply();
+    },
+    reset() {
+        this.text = 0;
+        A11Y_FLAGS.forEach((f) => (this.flags[f] = false));
+        this.apply();
+    },
+    apply() {
+        const html = document.documentElement;
+        A11Y_FLAGS.forEach((f) => html.classList.toggle('a11y-' + f, this.flags[f]));
+        if (this.text > 0) html.dataset.a11yText = String(this.text);
+        else delete html.dataset.a11yText;
+        try {
+            localStorage.setItem('a11y', JSON.stringify({ text: this.text, ...this.flags }));
+        } catch (e) {
+            /* storage unavailable */
+        }
+    },
+});
+
+/* ---------------------------------------------------------------------------
  * Toasts
  * ------------------------------------------------------------------------- */
 Alpine.store('toasts', {
@@ -135,10 +188,10 @@ Alpine.data('slider', ({ count, interval = 6500 }) => ({
     timer: null,
     startX: null,
     init() {
-        if (count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (count < 2 || reducedMotion()) return;
         const step = 100;
         this.timer = setInterval(() => {
-            if (this.paused || document.hidden) return;
+            if (this.paused || document.hidden || reducedMotion()) return;
             this.progress += (step / interval) * 100;
             if (this.progress >= 100) this.next();
         }, step);
@@ -177,7 +230,7 @@ Alpine.data('slider', ({ count, interval = 6500 }) => ({
 Alpine.data('counter', (target) => ({
     display: new Intl.NumberFormat(document.documentElement.lang || 'tr').format(target),
     init() {
-        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!('IntersectionObserver' in window) || reducedMotion()) return;
         const fmt = new Intl.NumberFormat(document.documentElement.lang || 'tr');
         this.display = fmt.format(0);
         const io = new IntersectionObserver((entries) => {
@@ -220,7 +273,7 @@ Alpine.directive('reveal', (el, _, { cleanup }) => {
 Alpine.data('wordReveal', () => ({
     io: null,
     init() {
-        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!('IntersectionObserver' in window) || reducedMotion()) return;
         const words = [...this.$el.querySelectorAll('[data-word]')];
         words.forEach((w) => w.classList.replace('opacity-100', 'opacity-30'));
         this.io = new IntersectionObserver(

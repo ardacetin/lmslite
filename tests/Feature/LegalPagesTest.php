@@ -1,0 +1,74 @@
+<?php
+
+use App\Support\LegalPages;
+use App\Support\Settings;
+
+it('hides legal pages and their links until they have content', function () {
+    $this->get('/privacy')->assertNotFound();
+    $this->get('/terms')->assertNotFound();
+
+    $this->get(route('home'))->assertOk()->assertDontSee(route('legal.show', 'privacy'));
+    $this->get(route('register'))->assertOk()->assertDontSee(route('legal.show', 'terms'));
+});
+
+it('lets an admin write the privacy policy and shows it with links in the footer and sign-up form', function () {
+    $admin = userWithRole('admin');
+
+    $this->actingAs($admin)->get(route('studio.legal.index'))->assertOk()->assertSee(__('Privacy Policy'))->assertSee(__('Terms of Use'));
+    $this->actingAs($admin)->put(route('studio.legal.update', 'privacy'), ['content' => "## Verileriniz\n\nE-posta adresinizi yalnızca bildirimler için kullanırız."])
+        ->assertRedirect(route('studio.legal.edit', 'privacy'));
+
+    expect(LegalPages::published('privacy'))->toBeTrue()->and(LegalPages::updatedAt('privacy'))->not->toBeNull();
+
+    auth()->logout();
+    $this->get(route('legal.show', 'privacy'))->assertOk()
+        ->assertSee('<h2>Verileriniz</h2>', false)
+        ->assertSee(__('Privacy Policy'));
+    $this->get(route('home'))->assertSee(route('legal.show', 'privacy'))->assertDontSee(route('legal.show', 'terms'));
+    $this->get(route('register'))->assertSee(route('legal.show', 'privacy'));
+    $this->get(route('legal.show', 'terms'))->assertNotFound();
+});
+
+it('strips raw HTML from legal pages', function () {
+    LegalPages::save('terms', "Koşullar <script>alert(1)</script>\n\n[link](javascript:alert(1))");
+
+    $this->get(route('legal.show', 'terms'))->assertOk()
+        ->assertDontSee('<script>alert(1)</script>', false)
+        ->assertDontSee('javascript:alert', false);
+});
+
+it('only moves the last updated date when the text changes, and hides a page that is emptied', function () {
+    $this->travelTo(now()->subDays(10));
+    LegalPages::save('terms', 'Birinci sürüm');
+    $first = LegalPages::updatedAt('terms');
+    $this->travelBack();
+
+    LegalPages::save('terms', "Birinci sürüm\r\n");
+    expect(LegalPages::updatedAt('terms')->equalTo($first))->toBeTrue();
+
+    LegalPages::save('terms', 'İkinci sürüm');
+    expect(LegalPages::updatedAt('terms')->gt($first))->toBeTrue();
+
+    LegalPages::save('terms', '');
+    expect(LegalPages::published('terms'))->toBeFalse();
+    $this->get(route('legal.show', 'terms'))->assertNotFound();
+});
+
+it('offers a starter template filled with the site details without saving it', function () {
+    app(Settings::class)->set(['site_name' => 'Akademi', 'contact_email' => 'kvkk@akademi.test']);
+
+    $this->actingAs(userWithRole('admin'))->get(route('studio.legal.edit', ['privacy', 'template' => 1]))->assertOk()
+        ->assertSee('Akademi')
+        ->assertSee('kvkk@akademi.test')
+        ->assertDontSee('{site_name}');
+
+    expect(LegalPages::published('privacy'))->toBeFalse();
+});
+
+it('restricts legal page editing to admins', function () {
+    foreach ([userWithRole(), userWithRole('instructor'), userWithRole('moderator')] as $user) {
+        $this->actingAs($user)->get(route('studio.legal.index'))->assertForbidden();
+        $this->actingAs($user)->put(route('studio.legal.update', 'privacy'), ['content' => 'x'])->assertForbidden();
+    }
+    expect(LegalPages::published('privacy'))->toBeFalse();
+});
