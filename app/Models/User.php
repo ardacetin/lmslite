@@ -123,6 +123,11 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /* ------------------------------------------------------------ relations */
 
+    public function signupAnswers(): HasMany
+    {
+        return $this->hasMany(SignupAnswer::class);
+    }
+
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);

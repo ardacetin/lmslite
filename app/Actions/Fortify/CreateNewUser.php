@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Support\SignupFields;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -34,6 +35,8 @@ class CreateNewUser implements CreatesNewUsers
             throw ValidationException::withMessages(['email' => __('Too many sign ups from this network. Please try again in :minutes minutes.', ['minutes' => (int) ceil(RateLimiter::availableIn($key) / 60)])]);
         }
 
+        $fields = SignupFields::active();
+
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -44,7 +47,8 @@ class CreateNewUser implements CreatesNewUsers
                 Rule::unique(User::class),
             ],
             'password' => $this->passwordRules(),
-        ])->validate();
+            ...SignupFields::rules($fields),
+        ], [], SignupFields::attributes($fields))->validate();
 
         RateLimiter::hit($key, 3600);
 
@@ -59,6 +63,8 @@ class CreateNewUser implements CreatesNewUsers
         if (! User::verificationRequired()) {
             $user->forceFill(['email_verified_at' => now()])->save();
         }
+
+        SignupFields::save($user, (array) ($input['extra'] ?? []), $fields);
 
         $user->assignRole(Role::Student->value);
 
