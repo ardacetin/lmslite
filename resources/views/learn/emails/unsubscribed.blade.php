@@ -1,5 +1,5 @@
 @php $optedOut = $user->email_opt_out; @endphp
-<x-layouts.auth :title="__('Email preferences')">
+<x-layouts.auth :title="__('Email preferences')" noindex>
     @if (! $changed && ! $optedOut)
         {{-- Opened from an email: confirm before changing anything. --}}
         <x-slot:heading>{{ __('Unsubscribe from reminder emails') }}</x-slot:heading>

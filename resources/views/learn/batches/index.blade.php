@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('Batches')">
+<x-layouts.app :title="__('Batches')" :description="__('Learn together with a cohort, with live classes and a schedule.').' '.__($lmsSettings['site_tagline'])">
     <x-ui.page-header :title="__('Batches')" :description="__('Learn together with a cohort, with live classes and a schedule.')">
         <x-slot:actions>
             @can('teach')<x-ui.button :href="route('studio.batches.create')" icon="ri-add-line">{{ __('New batch') }}</x-ui.button>@endcan

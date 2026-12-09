@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('Programs')">
+<x-layouts.app :title="__('Programs')" :description="__('Curated learning paths made of several courses.').' '.__($lmsSettings['site_tagline'])">
     <x-ui.page-header :title="__('Programs')" :description="__('Curated learning paths made of several courses.')" />
     <div class="mt-6">
         @if ($programs->isEmpty())

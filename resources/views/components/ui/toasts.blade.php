@@ -8,7 +8,7 @@
         <div x-transition class="pointer-events-auto flex items-start gap-2 rounded-2xl border border-border-button-default bg-background-primary-default p-3 shadow-dropdown">
             <i class="text-[18px] leading-none" :class="t.type === 'error' ? 'ri-error-warning-fill text-foreground-icon-error' : 'ri-checkbox-circle-fill text-state-success-base'"></i>
             <p class="flex-1 text-body-medium text-text-primary" x-text="t.message"></p>
-            <button type="button" class="text-foreground-icon-tertiary hover:text-foreground-icon-primary" @click="$store.toasts.remove(t.id)"><i class="ri-close-line"></i></button>
+            <button type="button" class="text-foreground-icon-tertiary hover:text-foreground-icon-primary" @click="$store.toasts.remove(t.id)" aria-label="{{ __('Close') }}"><i class="ri-close-line" aria-hidden="true"></i></button>
         </div>
     </template>
 </div>

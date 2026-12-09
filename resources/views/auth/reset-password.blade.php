@@ -1,4 +1,4 @@
-<x-layouts.auth :title="__('Reset password')">
+<x-layouts.auth :title="__('Reset password')" noindex>
     <x-slot:heading>{{ __('Set a new password') }}</x-slot:heading>
 
     <form method="POST" action="{{ route('password.update') }}" class="flex flex-col gap-4">

@@ -1184,5 +1184,10 @@
     "Update your rating": "Update your rating",
     "Write a review": "Write a review",
     "Submit rating": "Submit rating",
-    ":count star|:count stars": ":count star|:count stars"
+    ":count star|:count stars": ":count star|:count stars",
+    "Home": "Home",
+    "Log in to :site to continue your courses, batches and certificates.": "Log in to :site to continue your courses, batches and certificates.",
+    "Create a free :site account and start learning today.": "Create a free :site account and start learning today.",
+    "Get a link to reset your :site password.": "Get a link to reset your :site password.",
+    "Optional": "Optional"
 }

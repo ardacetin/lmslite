@@ -1,5 +1,20 @@
 @php use App\Support\Markdown; @endphp
-<x-layouts.app :title="$course->title">
+<x-layouts.app :title="$course->title" :description="$course->short_introduction ?: $course->description" :og-image="$course->image_url" :noindex="! $course->published">
+    @push('head')
+        @php $ratingCount = $course->show_rating && $course->rating > 0 ? $course->reviews()->whereNotNull('rating')->count() : 0; @endphp
+        <script type="application/ld+json">{!! \App\Support\Seo::jsonLd(array_filter([
+            '@type' => 'Course',
+            'name' => $course->title,
+            'description' => \App\Support\Seo::description($course->short_introduction ?: $course->description, $course->title),
+            'url' => route('courses.show', $course),
+            'image' => \App\Support\Seo::image($course->image_url),
+            'inLanguage' => str_replace('_', '-', app()->getLocale()),
+            'provider' => \App\Support\Seo::organization(),
+            'instructor' => $course->show_instructors ? $course->instructors->map(fn ($i) => ['@type' => 'Person', 'name' => $i->name])->all() ?: null : null,
+            'aggregateRating' => $ratingCount > 0
+                ? ['@type' => 'AggregateRating', 'ratingValue' => round($course->rating, 1), 'bestRating' => 5, 'ratingCount' => $ratingCount] : null,
+        ])) !!}</script>
+    @endpush
     <x-ui.breadcrumb :items="[__('Courses') => route('courses.index'), $course->title => null]" class="mb-4" />
 
     <div class="grid gap-6 lg:grid-cols-[1fr_340px]">

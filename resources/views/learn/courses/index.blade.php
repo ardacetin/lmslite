@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('Courses')">
+<x-layouts.app :title="__('Courses')" :description="__('Browse the catalogue and start learning.').' '.__($lmsSettings['site_tagline'])">
     <x-ui.page-header :title="__('Courses')" :description="__('Browse the catalogue and start learning.')">
         <x-slot:actions>
             @can('teach')
