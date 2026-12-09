@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Learn;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
+use App\Support\SignupFields;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -22,7 +23,11 @@ class SettingsController extends Controller
 
     public function profile(Request $request)
     {
-        return view('learn.settings.profile', ['user' => $request->user()]);
+        return view('learn.settings.profile', [
+            'user' => $request->user(),
+            'signupFields' => SignupFields::active(),
+            'signupAnswers' => SignupFields::answersFor($request->user()),
+        ]);
     }
 
     public function updateProfile(Request $request)
@@ -65,5 +70,15 @@ class SettingsController extends Controller
         }
 
         return back()->with('success', __('Profile updated.'));
+    }
+
+    public function updateAnswers(Request $request)
+    {
+        $fields = SignupFields::active();
+        $request->validate(SignupFields::rules($fields), [], SignupFields::attributes($fields));
+
+        SignupFields::save($request->user(), (array) $request->input('extra', []), $fields);
+
+        return back()->with('success', __('Your information has been saved.'));
     }
 }

@@ -24,6 +24,18 @@
             </form>
         </x-ui.card>
 
+        @if ($signupFields->isNotEmpty())
+            <x-ui.card :title="__('Additional information')" :description="__('Answers you gave when signing up. Only administrators can see them.')">
+                <form method="POST" action="{{ route('settings.answers.update') }}" class="flex flex-col gap-4">
+                    @csrf @method('PUT')
+                    @foreach ($signupFields as $field)
+                        @include('partials.signup-field', ['field' => $field, 'value' => $signupAnswers[$field->id] ?? null])
+                    @endforeach
+                    <div><x-ui.button icon="ri-save-line">{{ __('Save') }}</x-ui.button></div>
+                </form>
+            </x-ui.card>
+        @endif
+
         <x-ui.card :title="__('Password')">
             <form method="POST" action="{{ route('user-password.update') }}" class="flex flex-col gap-4">
                 @csrf @method('PUT')

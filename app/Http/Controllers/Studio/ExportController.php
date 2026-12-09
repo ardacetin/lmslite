@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Batch;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\SignupField;
 use App\Models\User;
 use App\Services\CourseReport;
 use App\Support\Spreadsheet;
@@ -92,22 +93,30 @@ class ExportController extends Controller
     /** All users (optionally filtered like the users screen), with learning totals. */
     public function users(Request $request)
     {
-        $users = User::query()->with('roles')
+        $users = User::query()->with(['roles', 'signupAnswers'])
             ->withCount(['enrollments', 'enrollments as completed_count' => fn ($q) => $q->whereNotNull('completed_at'), 'certificates', 'batchEnrollments'])
             ->when($request->query('q'), fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('email', 'like', "%{$s}%")))
             ->when($request->query('role'), fn ($q, $r) => $q->role($r))
             ->orderBy('name')->orderBy('id')->lazy();
 
+        // Sign-up questions become extra columns (all of them, so hidden questions' answers are not lost).
+        $fields = SignupField::query()->orderBy('position')->orderBy('id')->get();
+
         return Spreadsheet::download('kullanicilar-'.now()->format('Y-m-d').'.xlsx', [
             __('Users') => [
-                'headers' => [__('Full name'), __('Email'), __('Username'), __('Roles'), __('Joined'), __('Active'), __('Enrolled courses'), __('Completed courses'), __('Certificates'), __('Batches')],
-                'widths' => [28, 32, 18, 26, 18, 10, 16, 18, 14, 10],
-                'rows' => $users->map(fn (User $u) => [
-                    $u->name, $u->email, $u->username,
-                    $u->roles->map(fn ($r) => Role::tryFrom($r->name)?->label() ?? $r->name)->join(', '),
-                    $u->created_at, (bool) $u->is_active,
-                    $u->enrollments_count, $u->completed_count, $u->certificates_count, $u->batch_enrollments_count,
-                ]),
+                'headers' => [__('Full name'), __('Email'), __('Username'), __('Roles'), __('Joined'), __('Active'), __('Enrolled courses'), __('Completed courses'), __('Certificates'), __('Batches'), ...$fields->pluck('label')],
+                'widths' => [28, 32, 18, 26, 18, 10, 16, 18, 14, 10, ...$fields->map(fn () => 24)],
+                'rows' => $users->map(function (User $u) use ($fields) {
+                    $answers = $u->signupAnswers->pluck('value', 'signup_field_id');
+
+                    return [
+                        $u->name, $u->email, $u->username,
+                        $u->roles->map(fn ($r) => Role::tryFrom($r->name)?->label() ?? $r->name)->join(', '),
+                        $u->created_at, (bool) $u->is_active,
+                        $u->enrollments_count, $u->completed_count, $u->certificates_count, $u->batch_enrollments_count,
+                        ...$fields->map(fn (SignupField $f) => $f->display($answers[$f->id] ?? null)),
+                    ];
+                }),
             ],
         ]);
     }

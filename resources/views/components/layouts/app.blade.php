@@ -66,7 +66,8 @@
 </div>
 @endguest
 @if ($lmsSettings['accessibility_widget'])
-    @include('partials.accessibility')
+    {{-- Signed-in users: keep clear of the sidebar on large screens. --}}
+    @include('partials.accessibility', ['offset' => auth()->check() ? 'lg:start-[300px]' : null])
 @endif
 <x-ui.toasts />
 @stack('scripts')
