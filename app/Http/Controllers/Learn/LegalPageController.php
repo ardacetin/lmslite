@@ -15,7 +15,7 @@ class LegalPageController extends Controller
         return view('learn.legal.show', [
             'page' => $page,
             'title' => LegalPages::title($page),
-            'html' => Markdown::html(LegalPages::content($page)),
+            'html' => Markdown::html(LegalPages::rendered($page)),
             'updatedAt' => LegalPages::updatedAt($page),
             'others' => array_diff_key(LegalPages::links(), [$page => true]),
         ]);

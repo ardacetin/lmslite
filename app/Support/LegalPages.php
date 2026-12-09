@@ -71,17 +71,29 @@ class LegalPages
         return $links;
     }
 
-    /** A starter text in the current language, filled in with the site's own details. */
+    /** A starter text in the current language. Site details stay as {placeholders} and are filled in on display. */
     public static function template(string $page): string
     {
         $locale = app()->getLocale() === 'tr' ? 'tr' : 'en';
-        $text = file_get_contents(resource_path("legal/{$page}.{$locale}.md"));
 
-        return strtr($text, [
+        return file_get_contents(resource_path("legal/{$page}.{$locale}.md"));
+    }
+
+    /** Placeholders that can be used in the text; they always show the current settings. */
+    public static function placeholders(): array
+    {
+        return [
             '{site_name}' => setting('site_name'),
             '{site_url}' => setting('site_url') ?: url('/'),
-            '{contact_email}' => setting('contact_email') ?: ($locale === 'tr' ? '[iletişim e-posta adresi]' : '[contact email address]'),
-            '{date}' => now()->translatedFormat('d F Y'),
-        ]);
+            '{contact_email}' => setting('contact_email') ?: __('[contact email address]'),
+        ];
+    }
+
+    /** The page text with placeholders replaced by the current site details. */
+    public static function rendered(string $page): ?string
+    {
+        $content = self::content($page);
+
+        return $content === null ? null : strtr($content, self::placeholders());
     }
 }

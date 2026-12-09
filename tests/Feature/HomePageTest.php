@@ -226,3 +226,7 @@ it('follows the settings in the visitor navigation', function () {
         ->assertDontSee(__('Sign up free'))
         ->assertSee('href="'.route('courses.index').'"', false);
 });
+
+it('opens the sidebar account menu upwards so it stays on screen', function () {
+    $this->actingAs(userWithRole())->get(route('dashboard'))->assertOk()->assertSee('bottom-full mb-1.5', false);
+});
