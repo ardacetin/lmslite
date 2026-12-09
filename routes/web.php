@@ -32,6 +32,8 @@ Route::get('/blog', [Learn\BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/feed', [Learn\BlogController::class, 'feed'])->name('blog.feed');
 Route::get('/blog/{post}', [Learn\BlogController::class, 'show'])->name('blog.show');
 
+Route::get('/{page}', [Learn\LegalPageController::class, 'show'])->whereIn('page', ['privacy', 'terms'])->name('legal.show');
+
 Route::get('/u/{user}', [Learn\ProfileController::class, 'show'])->name('profile.show');
 Route::match(['get', 'post'], '/email/unsubscribe/{id}', [Learn\EmailPreferenceController::class, 'unsubscribe'])
     ->whereNumber('id')->middleware(['signed', 'throttle:20,1'])->name('emails.unsubscribe');
@@ -224,6 +226,10 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::post('emails/{template}/toggle', [Studio\EmailController::class, 'toggle'])->name('emails.toggle');
         Route::post('emails/{template}/preview', [Studio\EmailController::class, 'preview'])->name('emails.preview');
         Route::post('emails/{template}/test', [Studio\EmailController::class, 'test'])->name('emails.test');
+
+        Route::get('legal', [Studio\LegalPageController::class, 'index'])->name('legal.index');
+        Route::get('legal/{page}/edit', [Studio\LegalPageController::class, 'edit'])->whereIn('page', ['privacy', 'terms'])->name('legal.edit');
+        Route::put('legal/{page}', [Studio\LegalPageController::class, 'update'])->whereIn('page', ['privacy', 'terms'])->name('legal.update');
 
         Route::get('settings', [Studio\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [Studio\SettingsController::class, 'update'])->name('settings.update');
