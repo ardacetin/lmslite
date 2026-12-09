@@ -33,7 +33,7 @@ it('lets the instructor hide the course details and the reviews', function () {
 
     $this->actingAs($instructor)->put(route('studio.courses.settings.update', $course), [
         'show_instructors' => '0', 'show_lesson_count' => '0', 'show_learner_count' => '0', 'show_rating' => '0',
-        'reviews_open' => '1', 'show_reviews' => '0',
+        'ratings_open' => '1', 'reviews_open' => '1', 'show_reviews' => '0',
     ])->assertSessionHasNoErrors();
 
     $course->refresh();
@@ -49,14 +49,59 @@ it('lets the instructor hide the course details and the reviews', function () {
     $this->get(route('courses.index'))->assertOk()->assertDontSee('ri-star-fill text-yellow-500', false);
 });
 
-it('closes a course to new reviews', function () {
+it('closes a course to written reviews but keeps star ratings open', function () {
     $course = courseWithReview();
     $course->update(['reviews_open' => false]);
     $student = userWithRole();
     $this->actingAs($student)->post(route('courses.enroll', $course));
 
     $this->get(route('courses.show', $course))->assertOk()
-        ->assertSee(__('This course is closed to new reviews.'))
+        ->assertSee(route('courses.reviews.store', $course), false)
+        ->assertSee(__('Submit rating'))
+        ->assertDontSee('name="review"', false)
+        ->assertSee('Harika bir eğitim');
+
+    $this->post(route('courses.reviews.store', $course), ['rating' => 3, 'review' => 'Yorum'])->assertSessionHasErrors('review');
+    $this->post(route('courses.reviews.store', $course), ['rating' => 3])->assertSessionHasNoErrors();
+
+    $mine = CourseReview::where(['course_id' => $course->id, 'user_id' => $student->id])->first();
+    expect($mine->rating)->toBe(3)->and($mine->review)->toBeNull()->and($course->fresh()->rating)->toEqual(4.0);
+});
+
+it('closes a course to star ratings but keeps written reviews open', function () {
+    $course = courseWithReview();
+    $course->update(['ratings_open' => false]);
+    $student = userWithRole();
+    $this->actingAs($student)->post(route('courses.enroll', $course));
+
+    $this->get(route('courses.show', $course))->assertOk()
+        ->assertSee('name="review"', false)
+        ->assertDontSee('name="rating"', false);
+
+    $this->post(route('courses.reviews.store', $course), ['rating' => 1])->assertSessionHasErrors('rating');
+    $this->post(route('courses.reviews.store', $course), ['review' => 'Yıldızsız bir yorum'])->assertSessionHasNoErrors();
+
+    $mine = CourseReview::where(['course_id' => $course->id, 'user_id' => $student->id])->first();
+    expect($mine->rating)->toBeNull()->and($mine->review)->toBe('Yıldızsız bir yorum')->and($course->fresh()->rating)->toEqual(5.0);
+    $this->get(route('courses.show', $course))->assertSee('Yıldızsız bir yorum');
+});
+
+it('needs a star or a review', function () {
+    $course = courseWithReview();
+    $this->actingAs($student = userWithRole())->post(route('courses.enroll', $course));
+
+    $this->post(route('courses.reviews.store', $course), ['rating' => '', 'review' => ''])->assertSessionHasErrors('rating');
+    expect(CourseReview::where('user_id', $student->id)->exists())->toBeFalse();
+});
+
+it('closes a course to both ratings and reviews', function () {
+    $course = courseWithReview();
+    $course->update(['ratings_open' => false, 'reviews_open' => false]);
+    $student = userWithRole();
+    $this->actingAs($student)->post(route('courses.enroll', $course));
+
+    $this->get(route('courses.show', $course))->assertOk()
+        ->assertSee(__('This course is closed to new ratings and reviews.'))
         ->assertDontSee(route('courses.reviews.store', $course), false)
         ->assertSee('Harika bir eğitim');
 
@@ -64,9 +109,9 @@ it('closes a course to new reviews', function () {
     expect(CourseReview::where('course_id', $course->id)->count())->toBe(1);
 });
 
-it('hides the reviews card when reviews are closed and hidden', function () {
+it('hides the reviews card when everything is closed and hidden', function () {
     $course = courseWithReview();
-    $course->update(['reviews_open' => false, 'show_reviews' => false]);
+    $course->update(['ratings_open' => false, 'reviews_open' => false, 'show_reviews' => false]);
 
     $this->get(route('courses.show', $course))->assertOk()->assertDontSee(__('Reviews'))->assertDontSee('Harika bir eğitim');
 });

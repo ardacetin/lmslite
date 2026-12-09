@@ -20,15 +20,15 @@ class Course extends Model
         'title', 'slug', 'short_introduction', 'description', 'image', 'video_link', 'category_id', 'tags',
         'status', 'published', 'published_at', 'featured', 'upcoming', 'enforce_lesson_completion',
         'disable_self_learning', 'enable_certification', 'evaluation_required', 'evaluator_id', 'created_by',
-        'show_instructors', 'show_lesson_count', 'show_learner_count', 'show_rating', 'reviews_open', 'show_reviews',
+        'show_instructors', 'show_lesson_count', 'show_learner_count', 'show_rating', 'ratings_open', 'reviews_open', 'show_reviews',
     ];
 
-    /** What the course page shows, and whether it takes reviews. Everything is on by default. */
-    public const DISPLAY_OPTIONS = ['show_instructors', 'show_lesson_count', 'show_learner_count', 'show_rating', 'reviews_open', 'show_reviews'];
+    /** What the course page shows, and whether it takes star ratings and written reviews. Everything is on by default. */
+    public const DISPLAY_OPTIONS = ['show_instructors', 'show_lesson_count', 'show_learner_count', 'show_rating', 'ratings_open', 'reviews_open', 'show_reviews'];
 
     protected $attributes = [
         'show_instructors' => true, 'show_lesson_count' => true, 'show_learner_count' => true,
-        'show_rating' => true, 'reviews_open' => true, 'show_reviews' => true,
+        'show_rating' => true, 'ratings_open' => true, 'reviews_open' => true, 'show_reviews' => true,
     ];
 
     protected function casts(): array

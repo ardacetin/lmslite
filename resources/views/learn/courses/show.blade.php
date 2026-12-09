@@ -67,36 +67,47 @@
                 @endforelse
             </x-ui.card>
 
-            @if ($course->reviews_open || $course->show_reviews)
-            <x-ui.card :title="__('Reviews')" :description="$course->show_reviews && $course->reviews->count() ? trans_choice(':count review|:count reviews', $course->reviews->count()) : null">
-                @if (! $course->reviews_open)
-                    <p class="mb-4 flex items-center gap-2 text-body-regular text-text-tertiary"><i class="ri-chat-off-line"></i>{{ __('This course is closed to new reviews.') }}</p>
+            {{-- Star ratings and written reviews are separate: each has its own switch in the course settings. --}}
+            @php $written = $course->reviews->filter(fn ($r) => filled($r->review)); @endphp
+            @if ($course->ratings_open || $course->reviews_open || $course->show_reviews)
+            <x-ui.card :title="$course->reviews_open || $course->show_reviews ? __('Reviews') : __('Rating')" :description="$course->show_reviews && $written->count() ? trans_choice(':count review|:count reviews', $written->count()) : null">
+                @if (! $course->ratings_open && ! $course->reviews_open)
+                    <p class="mb-4 flex items-center gap-2 text-body-regular text-text-tertiary"><i class="ri-chat-off-line"></i>{{ __('This course is closed to new ratings and reviews.') }}</p>
                 @elseif ($enrollment)
                     <form method="POST" action="{{ route('courses.reviews.store', $course) }}" x-data="{ rating: {{ $myReview->rating ?? 0 }} }" class="mb-5 flex flex-col gap-3 rounded-2lg bg-background-secondary-default p-3">
                         @csrf
-                        <span class="text-body-medium text-text-primary">{{ $myReview ? __('Update your review') : __('Rate this course') }}</span>
-                        <div class="flex items-center gap-1">
-                            @for ($i = 1; $i <= 5; $i++)
-                                <button type="button" @click="rating = {{ $i }}" class="text-[22px] leading-none" :class="rating >= {{ $i }} ? 'text-yellow-500' : 'text-foreground-icon-quaternary'"><i :class="rating >= {{ $i }} ? 'ri-star-fill' : 'ri-star-line'"></i></button>
-                            @endfor
-                            <input type="hidden" name="rating" :value="rating">
-                        </div>
-                        <x-ui.textarea name="review" rows="3" :value="$myReview?->review" :placeholder="__('What did you think?')" />
-                        <div><x-ui.button size="small">{{ __('Submit review') }}</x-ui.button></div>
+                        <span class="text-body-medium text-text-primary">
+                            @if (! $course->reviews_open){{ $myReview?->rating ? __('Update your rating') : __('Rate this course') }}
+                            @elseif (! $course->ratings_open){{ $myReview?->review ? __('Update your review') : __('Write a review') }}
+                            @else{{ $myReview ? __('Update your review') : __('Rate this course') }}@endif
+                        </span>
+                        @if ($course->ratings_open)
+                            <div class="flex items-center gap-1" role="radiogroup" aria-label="{{ __('Rating') }}">
+                                @for ($i = 1; $i <= 5; $i++)
+                                    <button type="button" @click="rating = {{ $i }}" role="radio" :aria-checked="(rating === {{ $i }}).toString()" aria-label="{{ trans_choice(':count star|:count stars', $i) }}" class="text-[22px] leading-none" :class="rating >= {{ $i }} ? 'text-yellow-500' : 'text-foreground-icon-quaternary'"><i :class="rating >= {{ $i }} ? 'ri-star-fill' : 'ri-star-line'"></i></button>
+                                @endfor
+                                <input type="hidden" name="rating" :value="rating || ''">
+                            </div>
+                            @error('rating')<x-ui.hint error>{{ $message }}</x-ui.hint>@enderror
+                        @endif
+                        @if ($course->reviews_open)
+                            <x-ui.textarea name="review" rows="3" :value="$myReview?->review" :placeholder="__('What did you think?')" />
+                        @endif
+                        <div><x-ui.button size="small">{{ $course->reviews_open ? __('Submit review') : __('Submit rating') }}</x-ui.button></div>
                     </form>
                 @endif
                 @if ($course->show_reviews)
                 <div class="flex flex-col divide-y divide-separator-border">
-                    @forelse ($course->reviews as $review)
+                    @forelse ($written as $review)
                         <div class="flex gap-3 py-3 first:pt-0">
                             <x-ui.avatar :user="$review->user" />
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2">
                                     <span class="text-body-medium text-text-primary">{{ $review->user->name }}</span>
-                                    <x-ui.rating :value="$review->rating" />
+                                    @if ($review->rating && $course->show_rating)<x-ui.rating :value="$review->rating" />@endif
                                     <span class="text-caption-1-regular text-text-tertiary">{{ $review->created_at->diffForHumans() }}</span>
                                 </div>
-                                @if ($review->review)<p class="mt-1 text-body-regular text-text-secondary">{{ $review->review }}</p>@endif
+                                <p class="mt-1 text-body-regular text-text-secondary">{{ $review->review }}</p>
                             </div>
                         </div>
                     @empty
