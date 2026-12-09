@@ -1184,5 +1184,9 @@
     "Update your rating": "Update your rating",
     "Write a review": "Write a review",
     "Submit rating": "Submit rating",
-    ":count star|:count stars": ":count star|:count stars"
+    ":count star|:count stars": ":count star|:count stars",
+    "Course management": "Course management",
+    "General": "General",
+    "Featured image": "Featured image",
+    "Shown on the program card and at the top of the program page. JPG, PNG or WebP, up to 4 MB.": "Shown on the program card and at the top of the program page. JPG, PNG or WebP, up to 4 MB."
 }
