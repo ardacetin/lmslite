@@ -1112,5 +1112,8 @@
     "hidden question": "hidden question",
     "Additional information": "Additional information",
     "Answers you gave when signing up. Only administrators can see them.": "Answers you gave when signing up. Only administrators can see them.",
-    "Your information has been saved.": "Your information has been saved."
+    "Your information has been saved.": "Your information has been saved.",
+    "[contact email address]": "[contact email address]",
+    "These placeholders are replaced with your current settings when the page is shown: :list": "These placeholders are replaced with your current settings when the page is shown: :list",
+    "A starter text has been filled in. It is not saved yet: adapt it to how you actually work and have it reviewed by a legal adviser before saving.": "A starter text has been filled in. It is not saved yet: adapt it to how you actually work and have it reviewed by a legal adviser before saving."
 }

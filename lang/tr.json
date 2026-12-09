@@ -1112,5 +1112,8 @@
     "hidden question": "gizli soru",
     "Additional information": "Ek bilgiler",
     "Answers you gave when signing up. Only administrators can see them.": "Kayıt olurken verdiğiniz cevaplar. Yalnızca yöneticiler görebilir.",
-    "Your information has been saved.": "Bilgileriniz kaydedildi."
+    "Your information has been saved.": "Bilgileriniz kaydedildi.",
+    "[contact email address]": "[iletişim e-posta adresi]",
+    "These placeholders are replaced with your current settings when the page is shown: :list": "Sayfa gösterilirken bu yer tutucular güncel ayarlarınızla değiştirilir: :list",
+    "A starter text has been filled in. It is not saved yet: adapt it to how you actually work and have it reviewed by a legal adviser before saving.": "Bir başlangıç metni yüklendi. Henüz kaydedilmedi: kaydetmeden önce kendi işleyişinize göre düzenleyin ve bir hukuk danışmanına kontrol ettirin."
 }
