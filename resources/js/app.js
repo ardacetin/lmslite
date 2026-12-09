@@ -2,6 +2,7 @@ import Alpine from 'alpinejs';
 import focus from '@alpinejs/focus';
 import collapse from '@alpinejs/collapse';
 import sort from '@alpinejs/sort';
+import { registerA11y } from './a11y';
 
 Alpine.plugin(focus);
 Alpine.plugin(collapse);
@@ -24,58 +25,11 @@ Alpine.store('theme', {
     },
 });
 
-/* ---------------------------------------------------------------------------
- * Accessibility tool — visitor preferences as classes on <html>, stored in
- * localStorage. An inline script in the layout applies them before first paint
- * (only while the tool is switched on in the settings).
- * ------------------------------------------------------------------------- */
-const A11Y_FLAGS = ['contrast', 'links', 'spacing', 'motion', 'focus', 'cursor'];
-const A11Y_MAX_TEXT = 3;
-
+/* Accessibility tool — see a11y.js. */
 function reducedMotion() {
     return document.documentElement.classList.contains('a11y-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
-
-Alpine.store('a11y', {
-    text: 0,
-    flags: Object.fromEntries(A11Y_FLAGS.map((f) => [f, false])),
-    init() {
-        try {
-            const saved = JSON.parse(localStorage.getItem('a11y') || '{}');
-            this.text = Math.min(A11Y_MAX_TEXT, Math.max(0, parseInt(saved.text, 10) || 0));
-            A11Y_FLAGS.forEach((f) => (this.flags[f] = saved[f] === true));
-        } catch (e) {
-            /* storage unavailable or corrupt */
-        }
-    },
-    get active() {
-        return (this.text > 0 ? 1 : 0) + A11Y_FLAGS.filter((f) => this.flags[f]).length;
-    },
-    setText(level) {
-        this.text = Math.min(A11Y_MAX_TEXT, Math.max(0, level));
-        this.apply();
-    },
-    toggle(flag) {
-        this.flags[flag] = !this.flags[flag];
-        this.apply();
-    },
-    reset() {
-        this.text = 0;
-        A11Y_FLAGS.forEach((f) => (this.flags[f] = false));
-        this.apply();
-    },
-    apply() {
-        const html = document.documentElement;
-        A11Y_FLAGS.forEach((f) => html.classList.toggle('a11y-' + f, this.flags[f]));
-        if (this.text > 0) html.dataset.a11yText = String(this.text);
-        else delete html.dataset.a11yText;
-        try {
-            localStorage.setItem('a11y', JSON.stringify({ text: this.text, ...this.flags }));
-        } catch (e) {
-            /* storage unavailable */
-        }
-    },
-});
+registerA11y(Alpine);
 
 /* ---------------------------------------------------------------------------
  * Toasts
@@ -299,3 +253,8 @@ Alpine.data('wordReveal', () => ({
 
 window.Alpine = Alpine;
 Alpine.start();
+
+/* Video player (Plyr) — loaded only when the page has a video. */
+if (document.querySelector('[data-video-player]')) {
+    import('./video-player').then((m) => m.initVideoPlayers());
+}

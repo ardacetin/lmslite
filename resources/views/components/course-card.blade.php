@@ -25,18 +25,20 @@
                 <span class="text-caption-1-medium text-text-secondary">{{ __(':percent% complete', ['percent' => round($progress)]) }}</span>
             @endif
             <div class="flex items-center justify-between gap-2 text-caption-1-medium text-text-tertiary">
-                <div class="flex items-center gap-1.5">
-                    <div class="flex -space-x-1.5 rtl:space-x-reverse">
-                        @foreach ($course->instructors->take(3) as $instructor)
-                            <x-ui.avatar :user="$instructor" size="sm" class="ring-2 ring-background-primary-default" />
-                        @endforeach
-                    </div>
-                    <span class="truncate">{{ $course->instructors->pluck('name')->join(', ') }}</span>
+                <div class="flex min-w-0 items-center gap-1.5">
+                    @if ($course->show_instructors)
+                        <div class="flex -space-x-1.5 rtl:space-x-reverse">
+                            @foreach ($course->instructors->take(3) as $instructor)
+                                <x-ui.avatar :user="$instructor" size="sm" class="ring-2 ring-background-primary-default" />
+                            @endforeach
+                        </div>
+                        <span class="truncate">{{ $course->instructors->pluck('name')->join(', ') }}</span>
+                    @endif
                 </div>
                 <div class="flex shrink-0 items-center gap-2">
-                    <span class="flex items-center gap-0.5"><i class="ri-book-2-line"></i>{{ $course->lessons_count }}</span>
-                    <span class="flex items-center gap-0.5"><i class="ri-user-line"></i>{{ $course->enrollments_count }}</span>
-                    @if ($course->rating > 0)<span class="flex items-center gap-0.5"><i class="ri-star-fill text-yellow-500"></i>{{ number_format($course->rating, 1) }}</span>@endif
+                    @if ($course->show_lesson_count)<span class="flex items-center gap-0.5" title="{{ __('Lessons') }}"><i class="ri-book-2-line"></i>{{ $course->lessons_count }}</span>@endif
+                    @if ($course->show_learner_count)<span class="flex items-center gap-0.5" title="{{ __('Learners') }}"><i class="ri-user-line"></i>{{ $course->enrollments_count }}</span>@endif
+                    @if ($course->show_rating && $course->rating > 0)<span class="flex items-center gap-0.5"><i class="ri-star-fill text-yellow-500"></i>{{ number_format($course->rating, 1) }}</span>@endif
                 </div>
             </div>
         </div>

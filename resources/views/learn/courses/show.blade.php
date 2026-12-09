@@ -13,21 +13,23 @@
                 </div>
                 <h1 class="text-title-1-semibold text-text-primary">{{ $course->title }}</h1>
                 @if ($course->short_introduction)<p class="text-headline-regular text-text-secondary">{{ $course->short_introduction }}</p>@endif
+                @if ($course->show_instructors || $course->show_lesson_count || $course->show_learner_count || ($course->show_rating && $course->rating > 0))
                 <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-body-medium text-text-secondary">
-                    <span class="flex items-center gap-2">
-                        <span class="flex -space-x-1.5 rtl:space-x-reverse">@foreach ($course->instructors as $instructor)<x-ui.avatar :user="$instructor" size="sm" class="ring-2 ring-background-full" />@endforeach</span>
-                        @foreach ($course->instructors as $instructor)<a href="{{ route('profile.show', $instructor) }}" class="hover:text-text-primary">{{ $instructor->name }}</a>@if (! $loop->last), @endif @endforeach
-                    </span>
-                    <span class="flex items-center gap-1"><i class="ri-book-2-line"></i>{{ trans_choice(':count lesson|:count lessons', $course->lessons_count) }}</span>
-                    <span class="flex items-center gap-1"><i class="ri-user-line"></i>{{ trans_choice(':count learner|:count learners', $course->enrollments_count) }}</span>
-                    @if ($course->rating > 0)<span class="flex items-center gap-1"><x-ui.rating :value="$course->rating" /> {{ number_format($course->rating, 1) }}</span>@endif
+                    @if ($course->show_instructors)
+                        <span class="flex items-center gap-2">
+                            <span class="flex -space-x-1.5 rtl:space-x-reverse">@foreach ($course->instructors as $instructor)<x-ui.avatar :user="$instructor" size="sm" class="ring-2 ring-background-full" />@endforeach</span>
+                            @foreach ($course->instructors as $instructor)<a href="{{ route('profile.show', $instructor) }}" class="hover:text-text-primary">{{ $instructor->name }}</a>@if (! $loop->last), @endif @endforeach
+                        </span>
+                    @endif
+                    @if ($course->show_lesson_count)<span class="flex items-center gap-1"><i class="ri-book-2-line"></i>{{ trans_choice(':count lesson|:count lessons', $course->lessons_count) }}</span>@endif
+                    @if ($course->show_learner_count)<span class="flex items-center gap-1"><i class="ri-user-line"></i>{{ trans_choice(':count learner|:count learners', $course->enrollments_count) }}</span>@endif
+                    @if ($course->show_rating && $course->rating > 0)<span class="flex items-center gap-1"><x-ui.rating :value="$course->rating" /> {{ number_format($course->rating, 1) }}</span>@endif
                 </div>
+                @endif
             </section>
 
-            @if ($embed = Markdown::embedUrl($course->video_link))
-                <div class="aspect-video overflow-hidden rounded-2xl border border-border-button-default bg-black">
-                    <iframe src="{{ $embed }}" class="size-full" allowfullscreen loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"></iframe>
-                </div>
+            @if (Markdown::videoSource($course->video_link))
+                <x-video-player :url="$course->video_link" :title="$course->title" lazy />
             @elseif ($course->image_url)
                 <img src="{{ $course->image_url }}" alt="" class="aspect-video w-full rounded-2xl border border-border-button-default object-cover">
             @endif
@@ -65,8 +67,11 @@
                 @endforelse
             </x-ui.card>
 
-            <x-ui.card :title="__('Reviews')" :description="$course->reviews->count() ? trans_choice(':count review|:count reviews', $course->reviews->count()) : null">
-                @if ($enrollment)
+            @if ($course->reviews_open || $course->show_reviews)
+            <x-ui.card :title="__('Reviews')" :description="$course->show_reviews && $course->reviews->count() ? trans_choice(':count review|:count reviews', $course->reviews->count()) : null">
+                @if (! $course->reviews_open)
+                    <p class="mb-4 flex items-center gap-2 text-body-regular text-text-tertiary"><i class="ri-chat-off-line"></i>{{ __('This course is closed to new reviews.') }}</p>
+                @elseif ($enrollment)
                     <form method="POST" action="{{ route('courses.reviews.store', $course) }}" x-data="{ rating: {{ $myReview->rating ?? 0 }} }" class="mb-5 flex flex-col gap-3 rounded-2lg bg-background-secondary-default p-3">
                         @csrf
                         <span class="text-body-medium text-text-primary">{{ $myReview ? __('Update your review') : __('Rate this course') }}</span>
@@ -80,6 +85,7 @@
                         <div><x-ui.button size="small">{{ __('Submit review') }}</x-ui.button></div>
                     </form>
                 @endif
+                @if ($course->show_reviews)
                 <div class="flex flex-col divide-y divide-separator-border">
                     @forelse ($course->reviews as $review)
                         <div class="flex gap-3 py-3 first:pt-0">
@@ -97,7 +103,9 @@
                         <p class="text-body-regular text-text-tertiary">{{ __('No reviews yet.') }}</p>
                     @endforelse
                 </div>
+                @endif
             </x-ui.card>
+            @endif
 
             @if ($course->relatedCourses->isNotEmpty())
                 <section>
@@ -136,7 +144,7 @@
                     @endif
 
                     <ul class="mt-1 flex flex-col gap-2 text-body-2-medium text-text-secondary">
-                        <li class="flex items-center gap-2"><i class="ri-book-2-line text-foreground-icon-tertiary"></i>{{ trans_choice(':count lesson|:count lessons', $course->lessons_count) }}</li>
+                        @if ($course->show_lesson_count)<li class="flex items-center gap-2"><i class="ri-book-2-line text-foreground-icon-tertiary"></i>{{ trans_choice(':count lesson|:count lessons', $course->lessons_count) }}</li>@endif
                         @if ($course->enable_certification)<li class="flex items-center gap-2"><i class="ri-award-line text-foreground-icon-tertiary"></i>{{ $course->evaluation_required ? __('Certificate after evaluation') : __('Certificate on completion') }}</li>@endif
                         @if ($course->enforce_lesson_completion)<li class="flex items-center gap-2"><i class="ri-list-ordered text-foreground-icon-tertiary"></i>{{ __('Lessons unlock in order') }}</li>@endif
                     </ul>

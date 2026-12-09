@@ -12,6 +12,20 @@
                 @endif
             </div>
         </x-ui.card>
+        <x-ui.card :title="__('Course page')" :description="__('Choose which details appear under the course title and on course cards.')">
+            <div class="flex flex-col gap-4">
+                <x-ui.switch name="show_instructors" :checked="$course->show_instructors" :label="__('Instructor')" :description="__('Names and photos of the instructors.')" />
+                <x-ui.switch name="show_lesson_count" :checked="$course->show_lesson_count" :label="__('Lesson count')" />
+                <x-ui.switch name="show_learner_count" :checked="$course->show_learner_count" :label="__('Learner count')" />
+                <x-ui.switch name="show_rating" :checked="$course->show_rating" :label="__('Rating')" :description="__('Star rating from learner reviews.')" />
+            </div>
+        </x-ui.card>
+        <x-ui.card :title="__('Reviews')">
+            <div class="flex flex-col gap-4">
+                <x-ui.switch name="reviews_open" :checked="$course->reviews_open" :label="__('Open to reviews')" :description="__('Enrolled learners can rate the course and leave a review. Turn off to close the course to new reviews.')" />
+                <x-ui.switch name="show_reviews" :checked="$course->show_reviews" :label="__('Show reviews')" :description="__('List existing reviews on the course page.')" />
+            </div>
+        </x-ui.card>
         <x-ui.card :title="__('Certification')">
             <div class="flex flex-col gap-4">
                 <x-ui.switch name="enable_certification" :checked="$course->enable_certification" :label="__('Certificate of completion')" :description="__('Issue a certificate automatically when a learner completes the course.')" />
