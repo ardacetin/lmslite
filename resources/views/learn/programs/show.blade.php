@@ -14,6 +14,10 @@
         </x-slot:actions>
     </x-ui.page-header>
 
+    @if ($program->image_url)
+        <img src="{{ $program->image_url }}" alt="{{ $program->title }}" class="mt-4 aspect-[21/9] w-full rounded-2xl border border-border-button-default object-cover">
+    @endif
+
     @if ($program->enforce_course_order)
         <x-ui.notification type="info" class="mt-4">{{ __('Courses in this program must be completed in order.') }}</x-ui.notification>
     @endif

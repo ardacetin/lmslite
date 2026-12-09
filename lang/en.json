@@ -1189,5 +1189,9 @@
     "Log in to :site to continue your courses, batches and certificates.": "Log in to :site to continue your courses, batches and certificates.",
     "Create a free :site account and start learning today.": "Create a free :site account and start learning today.",
     "Get a link to reset your :site password.": "Get a link to reset your :site password.",
-    "Optional": "Optional"
+    "Optional": "Optional",
+    "Course management": "Course management",
+    "General": "General",
+    "Featured image": "Featured image",
+    "Shown on the program card and at the top of the program page. JPG, PNG or WebP, up to 4 MB.": "Shown on the program card and at the top of the program page. JPG, PNG or WebP, up to 4 MB."
 }

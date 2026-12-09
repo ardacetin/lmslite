@@ -8,6 +8,7 @@ use App\Models\Program;
 use App\Models\User;
 use App\Services\EnrollmentService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProgramController extends Controller
 {
@@ -25,7 +26,7 @@ class ProgramController extends Controller
 
     public function store(Request $request)
     {
-        $program = Program::create($this->validated($request) + ['created_by' => $request->user()->id]);
+        $program = Program::create($this->payload($request) + ['created_by' => $request->user()->id]);
 
         return redirect()->route('studio.programs.edit', $program)->with('success', __('Program created. Add courses next.'));
     }
@@ -42,13 +43,14 @@ class ProgramController extends Controller
 
     public function update(Request $request, Program $program)
     {
-        $program->update($this->validated($request));
+        $program->update($this->payload($request, $program));
 
         return back()->with('success', __('Program saved.'));
     }
 
     public function destroy(Program $program)
     {
+        $this->deleteImage($program);
         $program->delete();
 
         return redirect()->route('studio.programs.index')->with('success', __('Program deleted.'));
@@ -94,13 +96,37 @@ class ProgramController extends Controller
         return back()->with('success', __('Member removed.'));
     }
 
-    protected function validated(Request $request): array
+    protected function payload(Request $request, ?Program $program = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
             'published' => ['boolean'],
             'enforce_course_order' => ['boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'remove_image' => ['nullable', 'boolean'],
         ]);
+        unset($data['image'], $data['remove_image']);
+
+        if ($program && $request->boolean('remove_image')) {
+            $this->deleteImage($program);
+            $data['image'] = null;
+        }
+        if ($request->hasFile('image')) {
+            if ($program) {
+                $this->deleteImage($program);
+            }
+            $data['image'] = $request->file('image')->store('programs', 'public');
+        }
+
+        return $data;
+    }
+
+    /** Remove an uploaded featured image (external URLs are left alone). */
+    protected function deleteImage(Program $program): void
+    {
+        if ($program->image && ! str_starts_with($program->image, 'http')) {
+            Storage::disk('public')->delete($program->image);
+        }
     }
 }
