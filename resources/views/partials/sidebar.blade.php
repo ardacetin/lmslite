@@ -56,6 +56,7 @@
                 @can('manage-settings')
                     @include('partials.nav-item', ['route' => 'studio.home.index', 'pattern' => 'studio.home.*', 'icon' => 'ri-home-gear-line', 'label' => __('Homepage')])
                     @include('partials.nav-item', ['route' => 'studio.emails.index', 'pattern' => 'studio.emails.*', 'icon' => 'ri-mail-settings-line', 'label' => __('Emails')])
+                    @include('partials.nav-item', ['route' => 'studio.legal.index', 'pattern' => 'studio.legal.*', 'icon' => 'ri-scales-3-line', 'label' => __('Legal pages')])
                     @include('partials.nav-item', ['route' => 'studio.users.index', 'pattern' => 'studio.users.*', 'icon' => 'ri-user-settings-line', 'label' => __('Users')])
                     @include('partials.nav-item', ['route' => 'studio.settings.edit', 'pattern' => 'studio.settings.*', 'icon' => 'ri-settings-3-line', 'label' => __('Settings')])
                 @endcan
@@ -89,5 +90,10 @@
                 <x-ui.button :href="route('register')" variant="secondary" class="w-full">{{ __('Sign up') }}</x-ui.button>
             @endif
         @endauth
+        @if ($legal = \App\Support\LegalPages::links())
+            <p class="flex flex-wrap gap-x-3 gap-y-1 px-1.5 text-caption-1-regular">
+                @foreach ($legal as $link)<a href="{{ $link['url'] }}" class="text-text-tertiary hover:text-text-secondary">{{ $link['title'] }}</a>@endforeach
+            </p>
+        @endif
     </div>
 </div>

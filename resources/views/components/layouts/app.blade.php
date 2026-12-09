@@ -65,6 +65,9 @@
     </div>
 </div>
 @endguest
+@if ($lmsSettings['accessibility_widget'])
+    @include('partials.accessibility')
+@endif
 <x-ui.toasts />
 @stack('scripts')
 </body>

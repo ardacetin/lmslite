@@ -9,6 +9,11 @@
         <x-ui.input name="password" type="password" :label="__('Password')" autocomplete="new-password" required />
         <x-ui.input name="password_confirmation" type="password" :label="__('Confirm password')" autocomplete="new-password" required />
         <x-ui.button class="w-full">{{ __('Sign up') }}</x-ui.button>
+        @php $legal = \App\Support\LegalPages::links(); @endphp
+        @if ($legal)
+            @php $linked = collect($legal)->map(fn ($l) => '<a href="'.e($l['url']).'" target="_blank" class="text-text-secondary underline underline-offset-2 hover:text-text-primary">'.e($l['title']).'</a>')->implode(' '.__('and').' '); @endphp
+            <p class="text-center text-caption-1-regular text-pretty text-text-tertiary">{!! __('By signing up you accept the :pages.', ['pages' => $linked]) !!}</p>
+        @endif
     </form>
 
     <x-slot:footer>
