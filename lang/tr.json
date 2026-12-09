@@ -1027,5 +1027,12 @@
     "Turn off if your logo already contains the name.": "Logonuzda site adı zaten yazıyorsa kapatın.",
     "Logo for dark mode": "Koyu mod logosu",
     "Optional. A light-coloured version shown when the dark theme is on; without one, the logo above is used.": "İsteğe bağlı. Koyu tema açıkken gösterilen açık renkli sürüm; yüklenmezse yukarıdaki logo kullanılır.",
-    "Remove dark mode logo": "Koyu mod logosunu kaldır"
+    "Remove dark mode logo": "Koyu mod logosunu kaldır",
+    "Sign up free": "Ücretsiz kaydol",
+    "Close menu": "Menüyü kapat",
+    "Skip to content": "İçeriğe geç",
+    "Explore": "Keşfet",
+    "Account": "Hesap",
+    "All rights reserved.": "Tüm hakları saklıdır.",
+    "Main": "Ana menü"
 }

@@ -198,3 +198,31 @@ it('hides homepage buttons that lead to a switched-off page', function () {
         ->assertDontSee('Yaklaşan grupları gör')
         ->assertSee('Eğitimleri keşfet');
 });
+
+it('gives visitors a landing layout with a top bar and footer instead of the portal sidebar', function () {
+    $this->get(route('home'))->assertOk()
+        ->assertSee('id="public-menu"', false)
+        ->assertSee('<footer', false)
+        ->assertSee('href="#main"', false)
+        ->assertSee(route('register'))
+        ->assertDontSee('<aside', false);
+
+    // Other public pages share the same shell for visitors.
+    $this->get(route('courses.index'))->assertOk()->assertSee('id="public-menu"', false)->assertDontSee('<aside', false);
+});
+
+it('keeps the portal layout with the sidebar for signed-in users', function () {
+    $this->actingAs(userWithRole())->get(route('home'))->assertOk()
+        ->assertSee('<aside', false)
+        ->assertDontSee('id="public-menu"', false);
+});
+
+it('follows the settings in the visitor navigation', function () {
+    app(Settings::class)->set(['show_blog' => false, 'show_programs' => false, 'allow_signup' => false]);
+
+    $this->get(route('home'))->assertOk()
+        ->assertDontSee('href="'.route('blog.index').'"', false)
+        ->assertDontSee('href="'.route('programs.index').'"', false)
+        ->assertDontSee(__('Sign up free'))
+        ->assertSee('href="'.route('courses.index').'"', false);
+});

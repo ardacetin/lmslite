@@ -1027,5 +1027,12 @@
     "Turn off if your logo already contains the name.": "Turn off if your logo already contains the name.",
     "Logo for dark mode": "Logo for dark mode",
     "Optional. A light-coloured version shown when the dark theme is on; without one, the logo above is used.": "Optional. A light-coloured version shown when the dark theme is on; without one, the logo above is used.",
-    "Remove dark mode logo": "Remove dark mode logo"
+    "Remove dark mode logo": "Remove dark mode logo",
+    "Sign up free": "Sign up free",
+    "Close menu": "Close menu",
+    "Skip to content": "Skip to content",
+    "Explore": "Explore",
+    "Account": "Account",
+    "All rights reserved.": "All rights reserved.",
+    "Main": "Main"
 }
