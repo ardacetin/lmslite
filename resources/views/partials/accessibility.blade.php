@@ -9,7 +9,7 @@
         'cursor' => ['icon' => 'ri-cursor-line', 'label' => __('Large cursor'), 'hint' => __('A bigger mouse pointer')],
     ];
 @endphp
-<div x-data="{ open: false }" x-init="$watch('open', v => v && $nextTick(() => $refs.a11yClose.focus()))" class="fixed bottom-4 start-4 z-[55] print:hidden" @keydown.escape.window="if (open) { open = false; $refs.a11yToggle.focus() }" @click.outside="open = false">
+<div x-data="{ open: false }" x-init="$watch('open', v => v && $nextTick(() => $refs.a11yClose.focus()))" @class(["fixed bottom-4 start-4 z-[55] print:hidden", $offset ?? null]) @keydown.escape.window="if (open) { open = false; $refs.a11yToggle.focus() }" @click.outside="open = false">
     <div x-show="open" x-cloak id="a11y-panel" role="dialog" aria-modal="false" aria-labelledby="a11y-title"
          x-transition:enter="transition duration-300 ease-smooth" x-transition:enter-start="translate-y-2 opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
          x-transition:leave="transition duration-200 ease-smooth" x-transition:leave-end="translate-y-2 opacity-0"

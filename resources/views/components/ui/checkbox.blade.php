@@ -1,7 +1,10 @@
 @props(['name' => null, 'value' => '1', 'checked' => false, 'label' => null, 'description' => null])
 @php
-    $errorKey = $name ? str_replace(['[', ']'], ['.', ''], $name) : null;
-    $isChecked = $errorKey && old() ? (bool) old($errorKey) : $checked;
+    $isMulti = $name && str_ends_with($name, '[]');
+    $errorKey = $name ? rtrim(str_replace(['[', ']'], ['.', ''], $name), '.') : null;
+    $isChecked = $errorKey && old()
+        ? ($isMulti ? in_array((string) $value, array_map('strval', (array) old($errorKey, [])), true) : (bool) old($errorKey))
+        : $checked;
     $id = $attributes->get('id', $name ? $name.'_'.$value : null);
 @endphp
 <label class="group inline-flex cursor-pointer items-start gap-2 select-none" @if($id) for="{{ $id }}" @endif>

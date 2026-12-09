@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Studio;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Models\SignupField;
 use App\Models\User;
+use App\Support\SignupFields;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -42,7 +44,15 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        return view('studio.users.edit', ['user' => $user->load('roles')->loadCount('enrollments', 'certificates')]);
+        $answers = SignupFields::answersFor($user);
+
+        return view('studio.users.edit', [
+            'user' => $user->load('roles')->loadCount('enrollments', 'certificates'),
+            // Every question the learner answered (hidden ones too), plus the active ones they skipped.
+            'answers' => SignupField::query()->orderBy('position')->orderBy('id')->get()
+                ->filter(fn (SignupField $f) => $f->is_active || isset($answers[$f->id]))
+                ->map(fn (SignupField $f) => ['label' => $f->label, 'value' => $f->display($answers[$f->id] ?? null), 'hidden' => ! $f->is_active]),
+        ]);
     }
 
     public function update(Request $request, User $user)

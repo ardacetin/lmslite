@@ -7,6 +7,18 @@
         <x-ui.stat-card :label="__('Enrollments')" :value="$user->enrollments_count" icon="ri-book-open-line" />
         <x-ui.stat-card :label="__('Certificates')" :value="$user->certificates_count" icon="ri-award-line" />
     </div>
+    @if ($answers->isNotEmpty())
+        <x-ui.card :title="__('Sign-up answers')" class="mt-5">
+            <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                @foreach ($answers as $a)
+                    <div class="min-w-0">
+                        <dt class="text-caption-1-medium text-text-tertiary">{{ $a['label'] }}@if ($a['hidden']) <span class="text-text-tertiary">({{ __('hidden question') }})</span>@endif</dt>
+                        <dd class="mt-0.5 text-body-regular break-words whitespace-pre-line text-text-primary">{{ $a['value'] !== '' ? $a['value'] : '—' }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </x-ui.card>
+    @endif
     <form method="POST" action="{{ route('studio.users.update', $user) }}" class="mt-5">
         @csrf @method('PUT')
         <x-ui.card :title="__('Roles & access')">

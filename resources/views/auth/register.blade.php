@@ -6,6 +6,9 @@
         @csrf
         <x-ui.input name="name" :label="__('Full name')" autocomplete="name" required autofocus />
         <x-ui.input name="email" type="email" :label="__('Email')" autocomplete="email" required />
+        @foreach (\App\Support\SignupFields::active() as $field)
+            @include('partials.signup-field', ['field' => $field, 'value' => null])
+        @endforeach
         <x-ui.input name="password" type="password" :label="__('Password')" autocomplete="new-password" required />
         <x-ui.input name="password_confirmation" type="password" :label="__('Confirm password')" autocomplete="new-password" required />
         <x-ui.button class="w-full">{{ __('Sign up') }}</x-ui.button>

@@ -81,6 +81,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/settings/profile', [Learn\SettingsController::class, 'profile'])->name('settings.profile');
     Route::put('/settings/profile', [Learn\SettingsController::class, 'updateProfile'])->name('settings.profile.update');
+    Route::put('/settings/answers', [Learn\SettingsController::class, 'updateAnswers'])->name('settings.answers.update');
 });
 
 /*
@@ -226,6 +227,15 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::post('emails/{template}/toggle', [Studio\EmailController::class, 'toggle'])->name('emails.toggle');
         Route::post('emails/{template}/preview', [Studio\EmailController::class, 'preview'])->name('emails.preview');
         Route::post('emails/{template}/test', [Studio\EmailController::class, 'test'])->name('emails.test');
+
+        Route::get('signup-fields', [Studio\SignupFieldController::class, 'index'])->name('signup-fields.index');
+        Route::post('signup-fields/reorder', [Studio\SignupFieldController::class, 'reorder'])->name('signup-fields.reorder');
+        Route::get('signup-fields/create', [Studio\SignupFieldController::class, 'create'])->name('signup-fields.create');
+        Route::post('signup-fields', [Studio\SignupFieldController::class, 'store'])->name('signup-fields.store');
+        Route::get('signup-fields/{field}/edit', [Studio\SignupFieldController::class, 'edit'])->name('signup-fields.edit');
+        Route::put('signup-fields/{field}', [Studio\SignupFieldController::class, 'update'])->name('signup-fields.update');
+        Route::post('signup-fields/{field}/toggle', [Studio\SignupFieldController::class, 'toggle'])->name('signup-fields.toggle');
+        Route::delete('signup-fields/{field}', [Studio\SignupFieldController::class, 'destroy'])->name('signup-fields.destroy');
 
         Route::get('legal', [Studio\LegalPageController::class, 'index'])->name('legal.index');
         Route::get('legal/{page}/edit', [Studio\LegalPageController::class, 'edit'])->whereIn('page', ['privacy', 'terms'])->name('legal.edit');
