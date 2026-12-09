@@ -27,6 +27,7 @@ class Settings
         'show_programs' => true,
         'show_certificates' => true,
         'show_blog' => true,
+        'accessibility_widget' => false,
         'home_initialized' => false,
         'home_show_proof' => true,
         'site_url' => null,
@@ -43,9 +44,13 @@ class Settings
         'contact_email' => null,
         'certificate_signatory' => null,
         'certificate_signatory_title' => null,
+        'privacy_policy' => null,
+        'privacy_policy_updated_at' => null,
+        'terms_of_service' => null,
+        'terms_of_service_updated_at' => null,
     ];
 
-    public const BOOLEANS = ['logo_show_name', 'allow_signup', 'allow_guest_access', 'require_email_verification', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'home_initialized', 'home_show_proof', 'mail_enabled'];
+    public const BOOLEANS = ['logo_show_name', 'allow_signup', 'allow_guest_access', 'require_email_verification', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'accessibility_widget', 'home_initialized', 'home_show_proof', 'mail_enabled'];
 
     protected ?array $values = null;
 

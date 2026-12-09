@@ -114,6 +114,10 @@
                 <x-ui.switch name="show_blog" :checked="$values['show_blog']" :label="__('Blog')" />
             </div>
         </x-ui.card>
+        <x-ui.card :title="__('Accessibility')">
+            <x-ui.switch name="accessibility_widget" :checked="$values['accessibility_widget']" :label="__('Accessibility tool')"
+                :description="__('Shows a button in the bottom corner of every page. Visitors can enlarge text, raise contrast, underline links, add text spacing, stop animations, highlight focus and enlarge the cursor. Their choices are remembered on their device.')" />
+        </x-ui.card>
         <x-ui.card :title="__('Certificates')">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-ui.input name="certificate_signatory" :label="__('Signatory name')" :value="$values['certificate_signatory']" />
