@@ -1,11 +1,12 @@
 @php use App\Support\Markdown; @endphp
-<x-layouts.app :title="$course->title" :description="$course->short_introduction ?: $course->description" :og-image="$course->image_url" :noindex="! $course->published">
+@php $seoAbout = $course->short_introduction ?: (string) Markdown::html($course->description); @endphp
+<x-layouts.app :title="$course->title" :description="$seoAbout" :og-image="$course->image_url" :noindex="! $course->published">
     @push('head')
-        @php $ratingCount = $course->show_rating && $course->rating > 0 ? $course->reviews()->whereNotNull('rating')->count() : 0; @endphp
+        @php $ratingCount = $course->show_rating && $course->rating > 0 ? $course->reviews->whereNotNull('rating')->count() : 0; @endphp
         <script type="application/ld+json">{!! \App\Support\Seo::jsonLd(array_filter([
             '@type' => 'Course',
             'name' => $course->title,
-            'description' => \App\Support\Seo::description($course->short_introduction ?: $course->description, $course->title),
+            'description' => \App\Support\Seo::description($seoAbout, $course->title),
             'url' => route('courses.show', $course),
             'image' => \App\Support\Seo::image($course->image_url),
             'inLanguage' => str_replace('_', '-', app()->getLocale()),
@@ -84,7 +85,8 @@
 
             {{-- Star ratings and written reviews are separate: each has its own switch in the course settings. --}}
             @php $written = $course->reviews->filter(fn ($r) => filled($r->review)); @endphp
-            @if ($course->ratings_open || $course->reviews_open || $course->show_reviews)
+            {{-- Visitors only see the card when there are reviews to show; the form is for enrolled learners. --}}
+            @if ($course->show_reviews || ($enrollment && ($course->ratings_open || $course->reviews_open)))
             <x-ui.card :title="$course->reviews_open || $course->show_reviews ? __('Reviews') : __('Rating')" :description="$course->show_reviews && $written->count() ? trans_choice(':count review|:count reviews', $written->count()) : null">
                 @if (! $course->ratings_open && ! $course->reviews_open)
                     <p class="mb-4 flex items-center gap-2 text-body-regular text-text-tertiary"><i class="ri-chat-off-line"></i>{{ __('This course is closed to new ratings and reviews.') }}</p>
