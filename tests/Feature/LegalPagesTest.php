@@ -54,15 +54,21 @@ it('only moves the last updated date when the text changes, and hides a page tha
     $this->get(route('legal.show', 'terms'))->assertNotFound();
 });
 
-it('offers a starter template filled with the site details without saving it', function () {
-    app(Settings::class)->set(['site_name' => 'Akademi', 'contact_email' => 'kvkk@akademi.test']);
+it('offers a starter template without saving it, and fills in the site details on display', function () {
+    app(Settings::class)->set(['site_name' => 'Akademi', 'contact_email' => null]);
 
     $this->actingAs(userWithRole('admin'))->get(route('studio.legal.edit', ['privacy', 'template' => 1]))->assertOk()
-        ->assertSee('Akademi')
-        ->assertSee('kvkk@akademi.test')
-        ->assertDontSee('{site_name}');
-
+        ->assertSee('{contact_email}')
+        ->assertSee('Akademi');
     expect(LegalPages::published('privacy'))->toBeFalse();
+
+    LegalPages::save('privacy', LegalPages::template('privacy'));
+    auth()->logout();
+    $this->get(route('legal.show', 'privacy'))->assertOk()->assertSee('Akademi')->assertSee(__('[contact email address]'))->assertDontSee('{site_name}');
+
+    // A contact email added later shows up without editing the text.
+    app(Settings::class)->set(['contact_email' => 'kvkk@akademi.test']);
+    $this->get(route('legal.show', 'privacy'))->assertSee('kvkk@akademi.test')->assertDontSee('{contact_email}');
 });
 
 it('restricts legal page editing to admins', function () {
@@ -79,6 +85,7 @@ it('fills only empty legal pages from the template with the artisan command', fu
 
     $this->artisan('lms:legal-template')->assertSuccessful();
 
-    expect(LegalPages::content('privacy'))->toContain('Akademi')->toContain('KVKK')
+    expect(LegalPages::content('privacy'))->toContain('{site_name}')->toContain('KVKK')
+        ->and(LegalPages::rendered('privacy'))->toContain('Akademi')
         ->and(LegalPages::content('terms'))->toBe('Kendi koşullarımız');
 });
