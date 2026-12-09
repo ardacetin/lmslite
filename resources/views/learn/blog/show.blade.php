@@ -1,12 +1,17 @@
-<x-layouts.app :title="$post->title" width="max-w-3xl">
+<x-layouts.app :title="$post->title" width="max-w-3xl" :description="$post->excerptText(160)" :og-image="$post->cover_url" og-type="article" :noindex="! $post->isLive()">
     @push('head')
-        <meta name="description" content="{{ $post->excerptText(160) }}">
-        <meta property="og:type" content="article">
-        <meta property="og:title" content="{{ $post->title }}">
-        <meta property="og:description" content="{{ $post->excerptText(160) }}">
-        <meta property="og:url" content="{{ route('blog.show', $post) }}">
-        @if ($post->cover_url)<meta property="og:image" content="{{ $post->cover_url }}">@endif
         @if ($post->published_at)<meta property="article:published_time" content="{{ $post->published_at->toIso8601String() }}">@endif
+        <script type="application/ld+json">{!! \App\Support\Seo::jsonLd(array_filter([
+            '@type' => 'BlogPosting',
+            'headline' => $post->title,
+            'description' => $post->excerptText(160),
+            'image' => \App\Support\Seo::image($post->cover_url),
+            'datePublished' => $post->published_at?->toIso8601String(),
+            'dateModified' => $post->updated_at?->toIso8601String(),
+            'author' => $post->author ? ['@type' => 'Person', 'name' => $post->author->name, 'url' => route('profile.show', $post->author)] : null,
+            'publisher' => \App\Support\Seo::organization(),
+            'mainEntityOfPage' => route('blog.show', $post),
+        ])) !!}</script>
         <link rel="alternate" type="application/rss+xml" title="{{ $lmsSettings['site_name'] }} — {{ __('Blog') }}" href="{{ route('blog.feed') }}">
     @endpush
 

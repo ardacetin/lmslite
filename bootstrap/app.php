@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\RunLifecycleEmails;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // X-Forwarded-Host/Port are deliberately not trusted: a CDN can pass client-sent values
         // through, which would let anyone poison absolute URLs such as password reset links.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+        $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [
             SetLocale::class,
             EnsureUserIsActive::class,

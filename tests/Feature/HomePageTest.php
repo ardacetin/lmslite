@@ -139,8 +139,8 @@ it('renders the tagline, steps and FAQ sections with FAQ structured data', funct
         ->assertSee('Eğitimler ücretli mi?')
         ->getContent();
 
-    preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
-    $schema = json_decode($m[1] ?? '', true);
+    preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+    $schema = collect($m[1])->map(fn ($json) => json_decode($json, true))->firstWhere('@type', 'FAQPage');
     expect($schema['@type'] ?? null)->toBe('FAQPage')
         ->and($schema['mainEntity'][0]['name'])->toBe('Eğitimler ücretli mi?');
 });

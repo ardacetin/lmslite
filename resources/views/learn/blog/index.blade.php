@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('Blog')">
+<x-layouts.app :title="__('Blog')" :description="__('News, guides and stories from our team.').' '.__($lmsSettings['site_tagline'])">
     @push('head')
         <link rel="alternate" type="application/rss+xml" title="{{ $lmsSettings['site_name'] }} — {{ __('Blog') }}" href="{{ route('blog.feed') }}">
     @endpush

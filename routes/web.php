@@ -11,6 +11,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [Learn\HomeController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', [Learn\SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [Learn\SeoController::class, 'robots'])->name('robots');
+Route::get('/llms.txt', [Learn\SeoController::class, 'llms'])->name('llms');
+Route::get('/favicon.svg', [Learn\SeoController::class, 'favicon'])->name('favicon');
 Route::post('/locale', [Learn\SettingsController::class, 'locale'])->name('locale.update');
 
 Route::get('/courses', [Learn\CourseController::class, 'index'])->name('courses.index');

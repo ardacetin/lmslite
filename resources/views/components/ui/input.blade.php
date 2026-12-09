@@ -16,6 +16,7 @@
     @if ($icon)<i class="{{ $icon }} text-[18px] leading-none shrink-0" aria-hidden="true"></i>@endif
     <input type="{{ $type }}" @if($name) name="{{ $name }}" @endif @if($id) id="{{ $id }}" @endif
         @if(! is_null($val)) value="{{ $val }}" @endif @if($required) required @endif @if($invalid) aria-invalid="true" @endif
+        @if(! $label && ! $attributes->has('aria-label') && $attributes->has('placeholder')) aria-label="{{ $attributes->get('placeholder') }}" @endif
         {{ $attributes->except('id')->class('min-w-0 flex-1 bg-transparent border-0 outline-none p-0 px-1 m-0 font-sans text-body-regular text-text-primary placeholder:text-text-tertiary disabled:text-input-disabled-text') }}>
     {{ $trailing ?? '' }}
 </div>
