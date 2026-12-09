@@ -1184,5 +1184,9 @@
     "Update your rating": "Puanınızı güncelleyin",
     "Write a review": "Yorum yazın",
     "Submit rating": "Puanı gönder",
-    ":count star|:count stars": ":count yıldız|:count yıldız"
+    ":count star|:count stars": ":count yıldız|:count yıldız",
+    "Course management": "Eğitim yönetimi",
+    "General": "Genel",
+    "Featured image": "Öne çıkan görsel",
+    "Shown on the program card and at the top of the program page. JPG, PNG or WebP, up to 4 MB.": "Program kartında ve program sayfasının üstünde gösterilir. JPG, PNG ya da WebP, en fazla 4 MB."
 }

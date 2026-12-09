@@ -31,35 +31,50 @@
                 @can('moderate')
                     @include('partials.nav-item', ['route' => 'studio.dashboard', 'icon' => 'ri-dashboard-3-line', 'label' => __('Statistics')])
                 @endcan
+
                 @can('teach')
-                    @include('partials.nav-item', ['route' => 'studio.courses.index', 'pattern' => ['studio.courses.*', 'studio.chapters.*', 'studio.lessons.*'], 'icon' => 'ri-book-shelf-line', 'label' => __('Manage Courses')])
-                    @include('partials.nav-item', ['route' => 'studio.questions.index', 'pattern' => 'studio.questions.*', 'icon' => 'ri-question-line', 'label' => __('Question Bank')])
-                    @include('partials.nav-item', ['route' => 'studio.quizzes.index', 'pattern' => 'studio.quizzes.*', 'icon' => 'ri-file-list-3-line', 'label' => __('Quizzes')])
-                    @include('partials.nav-item', ['route' => 'studio.assignments.index', 'pattern' => 'studio.assignments.*', 'icon' => 'ri-draft-line', 'label' => __('Assignments')])
-                    @include('partials.nav-item', ['route' => 'studio.batches.index', 'pattern' => 'studio.batches.*', 'icon' => 'ri-calendar-schedule-line', 'label' => __('Manage Batches')])
+                    <x-nav-group id="courses" :label="__('Course management')" icon="ri-book-shelf-line"
+                                 :patterns="['studio.courses.*', 'studio.chapters.*', 'studio.lessons.*', 'studio.questions.*', 'studio.quizzes.*', 'studio.assignments.*', 'studio.batches.*', 'studio.programs.*', 'studio.categories.*', 'studio.badges.*']">
+                        @include('partials.nav-item', ['route' => 'studio.courses.index', 'pattern' => ['studio.courses.*', 'studio.chapters.*', 'studio.lessons.*'], 'icon' => 'ri-book-2-line', 'label' => __('Manage Courses')])
+                        @include('partials.nav-item', ['route' => 'studio.questions.index', 'pattern' => 'studio.questions.*', 'icon' => 'ri-question-line', 'label' => __('Question Bank')])
+                        @include('partials.nav-item', ['route' => 'studio.quizzes.index', 'pattern' => 'studio.quizzes.*', 'icon' => 'ri-file-list-3-line', 'label' => __('Quizzes')])
+                        @include('partials.nav-item', ['route' => 'studio.assignments.index', 'pattern' => 'studio.assignments.*', 'icon' => 'ri-draft-line', 'label' => __('Assignments')])
+                        @include('partials.nav-item', ['route' => 'studio.batches.index', 'pattern' => 'studio.batches.*', 'icon' => 'ri-calendar-schedule-line', 'label' => __('Manage Batches')])
+                        @can('moderate')
+                            @include('partials.nav-item', ['route' => 'studio.programs.index', 'pattern' => 'studio.programs.*', 'icon' => 'ri-route-fill', 'label' => __('Manage Programs')])
+                            @include('partials.nav-item', ['route' => 'studio.categories.index', 'pattern' => 'studio.categories.*', 'icon' => 'ri-price-tag-3-line', 'label' => __('Categories')])
+                            @include('partials.nav-item', ['route' => 'studio.badges.index', 'pattern' => 'studio.badges.*', 'icon' => 'ri-medal-line', 'label' => __('Badges')])
+                        @endcan
+                    </x-nav-group>
                 @endcan
-                @can('evaluate')
-                    @include('partials.nav-item', ['route' => 'studio.evaluations.index', 'pattern' => ['studio.evaluations.*', 'studio.availability.*'], 'icon' => 'ri-calendar-check-line', 'label' => __('Evaluations')])
-                    @cannot('teach')
-                        @include('partials.nav-item', ['route' => 'studio.assignment-submissions.index', 'pattern' => 'studio.assignment-submissions.*', 'icon' => 'ri-inbox-line', 'label' => __('Submissions to grade')])
-                    @endcannot
-                @endcan
-                @if ($u->isModerator() || $u->isEvaluator())
-                    @include('partials.nav-item', ['route' => 'studio.certificates.index', 'pattern' => 'studio.certificates.*', 'icon' => 'ri-award-fill', 'label' => __('Certificates')])
-                @endif
+
+                <x-nav-group id="evaluation" :label="__('Evaluation')" icon="ri-checkbox-multiple-line"
+                             :patterns="['studio.evaluations.*', 'studio.availability.*', 'studio.assignment-submissions.*', 'studio.certificates.*']">
+                    @can('evaluate')
+                        @include('partials.nav-item', ['route' => 'studio.evaluations.index', 'pattern' => ['studio.evaluations.*', 'studio.availability.*'], 'icon' => 'ri-calendar-check-line', 'label' => __('Evaluations')])
+                        @cannot('teach')
+                            @include('partials.nav-item', ['route' => 'studio.assignment-submissions.index', 'pattern' => 'studio.assignment-submissions.*', 'icon' => 'ri-inbox-line', 'label' => __('Submissions to grade')])
+                        @endcannot
+                    @endcan
+                    @if ($u->isModerator() || $u->isEvaluator())
+                        @include('partials.nav-item', ['route' => 'studio.certificates.index', 'pattern' => 'studio.certificates.*', 'icon' => 'ri-award-fill', 'label' => __('Certificates')])
+                    @endif
+                </x-nav-group>
+
                 @can('moderate')
-                    @include('partials.nav-item', ['route' => 'studio.programs.index', 'pattern' => 'studio.programs.*', 'icon' => 'ri-route-fill', 'label' => __('Manage Programs')])
                     @include('partials.nav-item', ['route' => 'studio.posts.index', 'pattern' => 'studio.posts.*', 'icon' => 'ri-quill-pen-line', 'label' => __('Blog Posts')])
-                    @include('partials.nav-item', ['route' => 'studio.badges.index', 'pattern' => 'studio.badges.*', 'icon' => 'ri-medal-line', 'label' => __('Badges')])
-                    @include('partials.nav-item', ['route' => 'studio.categories.index', 'pattern' => 'studio.categories.*', 'icon' => 'ri-price-tag-3-line', 'label' => __('Categories')])
                 @endcan
                 @can('manage-settings')
-                    @include('partials.nav-item', ['route' => 'studio.home.index', 'pattern' => 'studio.home.*', 'icon' => 'ri-home-gear-line', 'label' => __('Homepage')])
-                    @include('partials.nav-item', ['route' => 'studio.emails.index', 'pattern' => 'studio.emails.*', 'icon' => 'ri-mail-settings-line', 'label' => __('Emails')])
-                    @include('partials.nav-item', ['route' => 'studio.signup-fields.index', 'pattern' => 'studio.signup-fields.*', 'icon' => 'ri-survey-line', 'label' => __('Sign-up form')])
-                    @include('partials.nav-item', ['route' => 'studio.legal.index', 'pattern' => 'studio.legal.*', 'icon' => 'ri-scales-3-line', 'label' => __('Legal pages')])
                     @include('partials.nav-item', ['route' => 'studio.users.index', 'pattern' => 'studio.users.*', 'icon' => 'ri-user-settings-line', 'label' => __('Users')])
-                    @include('partials.nav-item', ['route' => 'studio.settings.edit', 'pattern' => 'studio.settings.*', 'icon' => 'ri-settings-3-line', 'label' => __('Settings')])
+
+                    <x-nav-group id="settings" :label="__('Settings')" icon="ri-settings-3-line"
+                                 :patterns="['studio.settings.*', 'studio.home.*', 'studio.emails.*', 'studio.signup-fields.*', 'studio.legal.*']">
+                        @include('partials.nav-item', ['route' => 'studio.settings.edit', 'pattern' => 'studio.settings.*', 'icon' => 'ri-equalizer-line', 'label' => __('General')])
+                        @include('partials.nav-item', ['route' => 'studio.home.index', 'pattern' => 'studio.home.*', 'icon' => 'ri-home-gear-line', 'label' => __('Homepage')])
+                        @include('partials.nav-item', ['route' => 'studio.emails.index', 'pattern' => 'studio.emails.*', 'icon' => 'ri-mail-settings-line', 'label' => __('Emails')])
+                        @include('partials.nav-item', ['route' => 'studio.signup-fields.index', 'pattern' => 'studio.signup-fields.*', 'icon' => 'ri-survey-line', 'label' => __('Sign-up form')])
+                        @include('partials.nav-item', ['route' => 'studio.legal.index', 'pattern' => 'studio.legal.*', 'icon' => 'ri-scales-3-line', 'label' => __('Legal pages')])
+                    </x-nav-group>
                 @endcan
             @endcan
         </nav>

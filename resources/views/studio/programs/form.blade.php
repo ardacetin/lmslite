@@ -64,13 +64,20 @@
                 <x-ui.card><x-ui.empty icon="ri-route-line" :title="__('Save the program first')" :description="__('You can add courses after creating the program.')" /></x-ui.card>
             @endif
         </div>
-        <form method="POST" action="{{ $program->exists ? route('studio.programs.update', $program) : route('studio.programs.store') }}">
+        <form method="POST" action="{{ $program->exists ? route('studio.programs.update', $program) : route('studio.programs.store') }}" enctype="multipart/form-data">
             @csrf
             @if ($program->exists) @method('PUT') @endif
             <x-ui.card>
                 <div class="flex flex-col gap-4">
                     <x-ui.input name="title" :label="__('Title')" :value="$program->title" required />
                     <x-ui.textarea name="description" :label="__('Description')" rows="4" :value="$program->description" />
+                    <x-ui.field :label="__('Featured image')" name="image" :hint="__('Shown on the program card and at the top of the program page. JPG, PNG or WebP, up to 4 MB.')">
+                        @if ($program->image_url)
+                            <img src="{{ $program->image_url }}" alt="" class="mb-2 aspect-video w-full rounded-2lg object-cover">
+                            <x-ui.checkbox name="remove_image" :label="__('Remove image')" />
+                        @endif
+                        <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" class="mt-1 block w-full text-body-2-regular text-text-secondary file:me-3 file:rounded-lg file:border-0 file:bg-background-tertiary-default file:px-3 file:py-1.5 file:text-body-medium file:text-text-primary">
+                    </x-ui.field>
                     <x-ui.switch name="published" :checked="$program->published" :label="__('Published')" />
                     <x-ui.switch name="enforce_course_order" :checked="$program->enforce_course_order" :label="__('Enforce course order')" />
                 </div>
