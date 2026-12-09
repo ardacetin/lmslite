@@ -1,0 +1,1 @@
+var e=`/build/assets/plyr-DvO7yoP-.svg`;export{e as default};

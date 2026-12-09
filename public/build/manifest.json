@@ -27,6 +27,38 @@
     "file": "assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2",
     "src": "node_modules/@fontsource-variable/inter/files/inter-vietnamese-wght-normal.woff2"
   },
+  "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff": {
+    "file": "assets/atkinson-hyperlegible-latin-400-normal-BbWidj28.woff",
+    "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff"
+  },
+  "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2": {
+    "file": "assets/atkinson-hyperlegible-latin-400-normal-BrHNak5F.woff2",
+    "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff": {
+    "file": "assets/atkinson-hyperlegible-latin-700-normal-BK6Glc0m.woff",
+    "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff"
+  },
+  "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2": {
+    "file": "assets/atkinson-hyperlegible-latin-700-normal-GZI4o3u0.woff2",
+    "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2"
+  },
+  "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-400-normal.woff": {
+    "file": "assets/atkinson-hyperlegible-latin-ext-400-normal-Bbz-b3yf.woff",
+    "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-400-normal.woff"
+  },
+  "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-400-normal.woff2": {
+    "file": "assets/atkinson-hyperlegible-latin-ext-400-normal-DRk46D-x.woff2",
+    "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-400-normal.woff2"
+  },
+  "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-700-normal.woff": {
+    "file": "assets/atkinson-hyperlegible-latin-ext-700-normal-CKkU2Dpt.woff",
+    "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-700-normal.woff"
+  },
+  "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-700-normal.woff2": {
+    "file": "assets/atkinson-hyperlegible-latin-ext-700-normal-BoVPHkS0.woff2",
+    "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-700-normal.woff2"
+  },
   "node_modules/apexcharts/dist/apexcharts.esm.js": {
     "file": "assets/apexcharts.esm-8jYALEvS.js",
     "name": "apexcharts.esm",
@@ -40,12 +72,35 @@
     "isDynamicEntry": true
   },
   "node_modules/easymde/src/js/easymde.js": {
-    "file": "assets/easymde-ChALuGqZ.js",
+    "file": "assets/easymde-Ctzxj2aR.js",
     "name": "easymde",
     "src": "node_modules/easymde/src/js/easymde.js",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js"
+    ]
+  },
+  "node_modules/plyr/dist/plyr.css": {
+    "file": "assets/plyr-BdfKE-Bp.css",
+    "src": "node_modules/plyr/dist/plyr.css"
+  },
+  "node_modules/plyr/dist/plyr.mjs": {
+    "file": "assets/plyr-B0mrv3is.js",
+    "name": "plyr",
+    "src": "node_modules/plyr/dist/plyr.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/plyr/dist/plyr.svg": {
+    "file": "assets/plyr-DvO7yoP-.svg",
+    "src": "node_modules/plyr/dist/plyr.svg"
+  },
+  "node_modules/plyr/dist/plyr.svg?url": {
+    "file": "assets/plyr-DosCC3hU.js",
+    "name": "plyr",
+    "src": "node_modules/plyr/dist/plyr.svg?url",
+    "isDynamicEntry": true,
+    "assets": [
+      "assets/plyr-DvO7yoP-.svg"
     ]
   },
   "node_modules/remixicon/fonts/remixicon.eot": {
@@ -69,7 +124,7 @@
     "src": "node_modules/remixicon/fonts/remixicon.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-Cz4hzspP.css",
+    "file": "assets/app-BSKxK64m.css",
     "name": "app",
     "names": [
       "app.css"
@@ -88,18 +143,40 @@
       "assets/remixicon-CZw4FkzQ.woff2",
       "assets/remixicon-S6an_USy.woff",
       "assets/remixicon-sqouR8Ox.ttf",
-      "assets/remixicon-BTtOSOPh.svg"
+      "assets/remixicon-BTtOSOPh.svg",
+      "assets/atkinson-hyperlegible-latin-ext-400-normal-DRk46D-x.woff2",
+      "assets/atkinson-hyperlegible-latin-ext-400-normal-Bbz-b3yf.woff",
+      "assets/atkinson-hyperlegible-latin-400-normal-BrHNak5F.woff2",
+      "assets/atkinson-hyperlegible-latin-400-normal-BbWidj28.woff",
+      "assets/atkinson-hyperlegible-latin-ext-700-normal-BoVPHkS0.woff2",
+      "assets/atkinson-hyperlegible-latin-ext-700-normal-CKkU2Dpt.woff",
+      "assets/atkinson-hyperlegible-latin-700-normal-GZI4o3u0.woff2",
+      "assets/atkinson-hyperlegible-latin-700-normal-BK6Glc0m.woff"
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CLAV3Bso.js",
+    "file": "assets/app-iP6HChcP.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
       "node_modules/easymde/src/js/easymde.js",
       "node_modules/dompurify/dist/purify.es.mjs",
-      "node_modules/apexcharts/dist/apexcharts.esm.js"
+      "node_modules/apexcharts/dist/apexcharts.esm.js",
+      "resources/js/video-player.js"
+    ]
+  },
+  "resources/js/video-player.js": {
+    "file": "assets/video-player-BeYsZDh5.js",
+    "name": "video-player",
+    "src": "resources/js/video-player.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ],
+    "dynamicImports": [
+      "node_modules/plyr/dist/plyr.mjs",
+      "node_modules/plyr/dist/plyr.svg?url"
     ]
   }
 }
