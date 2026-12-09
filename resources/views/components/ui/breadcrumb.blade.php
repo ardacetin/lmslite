@@ -13,8 +13,11 @@
 @unless (request()->is('studio', 'studio/*'))
     @php
         $crumbs = [['@type' => 'ListItem', 'position' => 1, 'name' => __('Home'), 'item' => route('home')]];
+        $last = array_key_last($items);
         foreach ($items as $label => $url) {
-            $crumbs[] = ['@type' => 'ListItem', 'position' => count($crumbs) + 1, 'name' => (string) $label, 'item' => $url ?: url()->current()];
+            // Only the current page may stand in for a missing link; other unlinked crumbs (a chapter) get no URL.
+            $crumbs[] = array_filter(['@type' => 'ListItem', 'position' => count($crumbs) + 1, 'name' => (string) $label,
+                'item' => $url ?: ($label === $last ? url()->current() : null)]);
         }
     @endphp
     <script type="application/ld+json">{!! \App\Support\Seo::jsonLd(['@type' => 'BreadcrumbList', 'itemListElement' => $crumbs]) !!}</script>

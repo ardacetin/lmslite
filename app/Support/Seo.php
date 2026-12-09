@@ -98,6 +98,6 @@ class Seo
 
     protected static function clean(?string $text): string
     {
-        return trim(preg_replace('/\s+/u', ' ', strip_tags((string) $text)));
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
     }
 }

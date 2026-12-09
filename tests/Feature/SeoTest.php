@@ -101,3 +101,14 @@ it('names search fields and icon buttons for screen readers', function () {
         ->assertSee('aria-label="'.e(__('Search courses…')).'"', false)
         ->assertSee('aria-label="'.e(__('Menu')).'"', false);
 });
+
+it('describes a course from its Markdown text without Markdown syntax', function () {
+    $course = Course::factory()->create(['short_introduction' => null, 'description' => "## Neler öğreneceksin\n\n**Rotalar** & [Blade](https://laravel.com) şablonları."]);
+
+    $this->get(route('courses.show', $course))
+        ->assertSee('<meta name="description" content="Neler öğreneceksin Rotalar &amp; Blade şablonları.">', false);
+});
+
+it('names the category filter for screen readers', function () {
+    $this->get(route('courses.index'))->assertSee('aria-label="'.e(__('All categories')).'"', false);
+});

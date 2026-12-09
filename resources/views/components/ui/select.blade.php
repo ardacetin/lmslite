@@ -15,6 +15,7 @@
     'bg-background-tertiary-error' => $invalid,
     'bg-background-tertiary-default hover:ring-border-button-hover focus-within:ring-border-button-active' => ! $invalid])>
     <select @if($name) name="{{ $name }}" @endif @if($id) id="{{ $id }}" @endif @if($required) required @endif
+        @if(! $label && ! $attributes->has('aria-label') && $placeholder) aria-label="{{ $placeholder }}" @endif
         {{ $attributes->except('id')->class('h-full w-full appearance-none bg-transparent border-0 outline-none ps-3 pe-8 font-sans text-body-regular text-text-primary cursor-pointer') }}>
         @if ($placeholder)<option value="">{{ $placeholder }}</option>@endif
         @foreach ($options as $optValue => $optLabel)
