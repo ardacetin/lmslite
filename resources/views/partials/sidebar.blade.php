@@ -5,7 +5,7 @@
             @include('partials.logo')
         </div>
 
-        <nav class="flex flex-col gap-1 overflow-y-auto [scrollbar-width:none]">
+        <nav class="flex flex-col gap-1 overflow-y-auto [scrollbar-width:none] *:shrink-0">
             @auth
                 @include('partials.nav-item', ['route' => 'dashboard', 'icon' => 'ri-home-5-line', 'label' => __('Dashboard')])
             @endauth
@@ -67,7 +67,7 @@
 
     <div class="flex flex-col gap-2">
         @auth
-            <x-ui.dropdown align="start" width="w-60">
+            <x-ui.dropdown align="start" width="w-60" direction="up">
                 <x-slot:trigger>
                     <button type="button" class="flex w-full items-center gap-2 rounded-2lg p-1.5 text-start hover:bg-background-secondary-hover">
                         <x-ui.avatar :user="$u" size="md" />

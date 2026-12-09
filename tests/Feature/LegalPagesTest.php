@@ -72,3 +72,13 @@ it('restricts legal page editing to admins', function () {
     }
     expect(LegalPages::published('privacy'))->toBeFalse();
 });
+
+it('fills only empty legal pages from the template with the artisan command', function () {
+    app(Settings::class)->set(['site_name' => 'Akademi']);
+    LegalPages::save('terms', 'Kendi koşullarımız');
+
+    $this->artisan('lms:legal-template')->assertSuccessful();
+
+    expect(LegalPages::content('privacy'))->toContain('Akademi')->toContain('KVKK')
+        ->and(LegalPages::content('terms'))->toBe('Kendi koşullarımız');
+});
