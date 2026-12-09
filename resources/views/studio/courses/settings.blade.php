@@ -17,13 +17,14 @@
                 <x-ui.switch name="show_instructors" :checked="$course->show_instructors" :label="__('Instructor')" :description="__('Names and photos of the instructors.')" />
                 <x-ui.switch name="show_lesson_count" :checked="$course->show_lesson_count" :label="__('Lesson count')" />
                 <x-ui.switch name="show_learner_count" :checked="$course->show_learner_count" :label="__('Learner count')" />
-                <x-ui.switch name="show_rating" :checked="$course->show_rating" :label="__('Rating')" :description="__('Star rating from learner reviews.')" />
+                <x-ui.switch name="show_rating" :checked="$course->show_rating" :label="__('Rating')" :description="__('Average star rating from learners.')" />
             </div>
         </x-ui.card>
-        <x-ui.card :title="__('Reviews')">
+        <x-ui.card :title="__('Ratings and reviews')" :description="__('Star ratings and written reviews are switched on and off separately.')">
             <div class="flex flex-col gap-4">
-                <x-ui.switch name="reviews_open" :checked="$course->reviews_open" :label="__('Open to reviews')" :description="__('Enrolled learners can rate the course and leave a review. Turn off to close the course to new reviews.')" />
-                <x-ui.switch name="show_reviews" :checked="$course->show_reviews" :label="__('Show reviews')" :description="__('List existing reviews on the course page.')" />
+                <x-ui.switch name="ratings_open" :checked="$course->ratings_open" :label="__('Open to ratings')" :description="__('Enrolled learners can give the course one to five stars.')" />
+                <x-ui.switch name="reviews_open" :checked="$course->reviews_open" :label="__('Open to reviews')" :description="__('Enrolled learners can write a review. Turning this off leaves star ratings as they are.')" />
+                <x-ui.switch name="show_reviews" :checked="$course->show_reviews" :label="__('Show reviews')" :description="__('List written reviews on the course page.')" />
             </div>
         </x-ui.card>
         <x-ui.card :title="__('Certification')">

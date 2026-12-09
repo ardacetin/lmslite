@@ -59,7 +59,7 @@ class HomeController extends Controller
     protected function proof(): ?array
     {
         $number = fn (int|float $n, int $decimals = 0) => Number::format($n, $decimals, locale: app()->getLocale());
-        $rating = CourseReview::query()->whereHas('course', fn ($q) => $q->published());
+        $rating = CourseReview::query()->whereNotNull('rating')->whereHas('course', fn ($q) => $q->published());
         $reviews = (clone $rating)->count();
 
         $items = array_values(array_filter([
