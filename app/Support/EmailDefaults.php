@@ -17,6 +17,12 @@ class EmailDefaults
                 'delay_days' => null,
                 'max_sends' => null,
             ],
+            EmailTemplateKey::Invitation->value => [
+                'subject' => '{{site_name}} platformuna hoş geldiniz, {{name}}',
+                'body' => "Merhaba **{{name}}**,\n\nSizin için bir {{site_name}} hesabı oluşturuldu. Giriş yaparken bu e-posta adresini kullanacaksınız: **{{email}}**\n\nHesabınızı kullanmaya başlamak için önce şifrenizi oluşturun:\n\n[Şifrenizi oluşturun]({{set_password_url}})\n\nBu bağlantı 7 gün geçerlidir. Süresi dolarsa giriş sayfasındaki \"Şifremi unuttum\" bağlantısıyla yeni bir şifre belirleyebilirsiniz.\n\nİyi öğrenmeler!",
+                'delay_days' => null,
+                'max_sends' => null,
+            ],
             EmailTemplateKey::VerifyEmail->value => [
                 'subject' => '{{site_name}} için e-posta adresini doğrula',
                 'body' => "Merhaba **{{name}}**,\n\n{{site_name}} hesabını kullanmaya başlamak için e-posta adresini doğrulaman gerekiyor. Aşağıdaki bağlantıya tıklaman yeterli:\n\n[E-posta adresimi doğrula]({{verification_url}})\n\nBağlantı 24 saat geçerlidir. Bu hesabı sen oluşturmadıysan bu e-postayı dikkate alma.",

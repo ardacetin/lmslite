@@ -92,8 +92,9 @@ jobs:
           body=$(jq -n --arg url "https://github.com/${GITHUB_REPOSITORY}.git" --arg dir "$DIRECTORY" \
             '{repository_url: $url, branch: "production", directory: $dir}')
           # The call waits for git pull + composer install; a gateway timeout does not mean it failed,
-          # so the next step checks the live site instead of trusting this response.
-          code=$(curl -sS -o response.json -w '%{http_code}' --max-time 600 -X POST \
+          # so the next step checks the live site instead of trusting this response. Hostinger keeps
+          # deploying after the client gives up, so there is no need to hold the connection long.
+          code=$(curl -sS -o response.json -w '%{http_code}' --max-time 180 -X POST \
             "https://developers.hostinger.com/api/hosting/v1/accounts/${ACCOUNT}/websites/${DOMAIN}/git/repositories/deploy" \
             -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" -d "$body" || echo "timeout")
           echo "Hostinger answered: $code"
