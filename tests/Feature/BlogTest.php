@@ -43,7 +43,7 @@ it('filters by tag and search and shows the featured post first', function () {
 it('sanitizes markdown in post bodies', function () {
     $post = Post::factory()->create(['body' => "# Başlık\n\n<script>alert(1)</script>"]);
 
-    $this->get(route('blog.show', $post))->assertOk()->assertSee('<h1>Başlık</h1>', false)->assertDontSee('<script>alert(1)</script>', false);
+    $this->get(route('blog.show', $post))->assertOk()->assertSee('<h2 id="baslik">Başlık</h2>', false)->assertDontSee('<script>alert(1)</script>', false);
 });
 
 it('serves an RSS feed of live posts', function () {
@@ -115,4 +115,72 @@ it('can be switched off in settings', function () {
 
     $this->get(route('blog.index'))->assertNotFound();
     $this->get(route('blog.feed'))->assertNotFound();
+});
+
+it('hides the author and the date when the post asks for it', function () {
+    $author = userWithRole('moderator');
+    $author->update(['name' => 'Ayşe Yazar']);
+    $post = Post::factory()->create([
+        'author_id' => $author->id, 'published_at' => now()->setDate(2026, 3, 14), 'show_author' => false, 'show_date' => false,
+    ]);
+
+    $this->get(route('blog.show', $post))->assertOk()->assertDontSee('Ayşe Yazar')->assertDontSee('14 Mart 2026');
+    $this->get(route('blog.index'))->assertOk()->assertDontSee('Ayşe Yazar')->assertDontSee('14 Mar 2026');
+
+    $post->update(['show_author' => true, 'show_date' => true]);
+    $this->get(route('blog.show', $post))->assertSee('Ayşe Yazar')->assertSee('14 Mart 2026');
+});
+
+it('builds a table of contents from the subheadings', function () {
+    $post = Post::factory()->create(['body' => "# Giriş\n\nMetin\n\n## Kurulum adımları\n\nMetin\n\n### İlk adım\n\nMetin\n\n## Sonuç\n\nMetin"]);
+
+    $this->get(route('blog.show', $post))->assertOk()
+        ->assertSee(__('Table of contents'))
+        ->assertSee('href="#kurulum-adimlari"', false)
+        ->assertSee('<h3 id="kurulum-adimlari">', false)
+        ->assertSee('<h2 id="giris">', false)
+        ->assertDontSee('<h1 id="giris">', false);
+
+    $post->update(['show_toc' => false]);
+    $this->get(route('blog.show', $post))->assertDontSee(__('Table of contents'));
+
+    $short = Post::factory()->create(['body' => "## Tek başlık\n\nMetin"]);
+    $this->get(route('blog.show', $short))->assertDontSee(__('Table of contents'));
+});
+
+it('uses the SEO title, meta description and noindex of a post', function () {
+    $post = Post::factory()->create(['title' => 'Uzun Yazı Başlığı', 'seo_title' => 'Kısa SEO Başlığı', 'meta_description' => 'Arama sonuçları için özel açıklama.']);
+
+    $this->get(route('blog.show', $post))->assertOk()
+        ->assertSee('<title>Kısa SEO Başlığı', false)
+        ->assertSee('<meta name="description" content="Arama sonuçları için özel açıklama.">', false)
+        ->assertSee('"@type":"BlogPosting"', false)
+        ->assertDontSee('noindex', false);
+    $this->get(route('sitemap'))->assertSee(route('blog.show', $post));
+
+    $post->update(['noindex' => true]);
+    $this->get(route('blog.show', $post))->assertSee('<meta name="robots" content="noindex, follow">', false);
+    $this->get(route('sitemap'))->assertDontSee(route('blog.show', $post));
+});
+
+it('saves the display and SEO options from the studio', function () {
+    $this->actingAs(userWithRole('moderator'))->post(route('studio.posts.store'), [
+        'title' => 'Ayarlı yazı', 'body' => 'Metin', 'published' => '1',
+        'show_author' => '0', 'show_date' => '0', 'show_toc' => '1', 'noindex' => '1',
+        'seo_title' => 'SEO başlık', 'meta_description' => 'SEO açıklama',
+    ])->assertRedirect();
+
+    $post = Post::where('title', 'Ayarlı yazı')->firstOrFail();
+    expect($post->show_author)->toBeFalse()
+        ->and($post->show_date)->toBeFalse()
+        ->and($post->show_toc)->toBeTrue()
+        ->and($post->noindex)->toBeTrue()
+        ->and($post->seo_title)->toBe('SEO başlık')
+        ->and($post->meta_description)->toBe('SEO açıklama');
+
+    $this->get(route('studio.posts.edit', $post))->assertOk()->assertSee(__('SEO checklist'))->assertSee(__('Search result preview'));
+});
+
+it('does not show a subtitle in the blog header', function () {
+    $this->get(route('blog.index'))->assertOk()->assertDontSee('Ekibimizden haberler');
 });
