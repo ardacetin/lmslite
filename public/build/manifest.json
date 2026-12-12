@@ -59,26 +59,110 @@
     "file": "assets/atkinson-hyperlegible-latin-ext-700-normal-BoVPHkS0.woff2",
     "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-700-normal.woff2"
   },
+  "node_modules/@tiptap/core/dist/index.js": {
+    "file": "assets/dist-CA8I8pKY.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/core/dist/index.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/@tiptap/extension-highlight/dist/index.js": {
+    "file": "assets/dist-DyxD2iD1.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/extension-highlight/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@tiptap/core/dist/index.js"
+    ]
+  },
+  "node_modules/@tiptap/extension-image/dist/index.js": {
+    "file": "assets/dist-CSGAtB5f.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/extension-image/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@tiptap/core/dist/index.js"
+    ]
+  },
+  "node_modules/@tiptap/extension-link/dist/index.js": {
+    "file": "assets/dist-D9VBGkoP.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/extension-link/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@tiptap/core/dist/index.js"
+    ]
+  },
+  "node_modules/@tiptap/extension-list/dist/index.js": {
+    "file": "assets/dist-DnlPwn8o.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/extension-list/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@tiptap/core/dist/index.js"
+    ]
+  },
+  "node_modules/@tiptap/extension-table/dist/index.js": {
+    "file": "assets/dist-Bhtg6qoK.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/extension-table/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@tiptap/core/dist/index.js"
+    ]
+  },
+  "node_modules/@tiptap/extension-text-align/dist/index.js": {
+    "file": "assets/dist-CFDiClCM.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/extension-text-align/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@tiptap/core/dist/index.js"
+    ]
+  },
+  "node_modules/@tiptap/extension-youtube/dist/index.js": {
+    "file": "assets/dist-DO6RNUwu.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/extension-youtube/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@tiptap/core/dist/index.js"
+    ]
+  },
+  "node_modules/@tiptap/extensions/dist/index.js": {
+    "file": "assets/dist-D4Pa9Bvt.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/extensions/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@tiptap/core/dist/index.js"
+    ]
+  },
+  "node_modules/@tiptap/markdown/dist/index.js": {
+    "file": "assets/dist-V8lT8aiy.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/markdown/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@tiptap/core/dist/index.js"
+    ]
+  },
+  "node_modules/@tiptap/starter-kit/dist/index.js": {
+    "file": "assets/dist-BL0XEcAB.js",
+    "name": "dist",
+    "src": "node_modules/@tiptap/starter-kit/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/@tiptap/core/dist/index.js",
+      "node_modules/@tiptap/extension-link/dist/index.js",
+      "node_modules/@tiptap/extension-list/dist/index.js",
+      "node_modules/@tiptap/extensions/dist/index.js"
+    ]
+  },
   "node_modules/apexcharts/dist/apexcharts.esm.js": {
     "file": "assets/apexcharts.esm-8jYALEvS.js",
     "name": "apexcharts.esm",
     "src": "node_modules/apexcharts/dist/apexcharts.esm.js",
     "isDynamicEntry": true
-  },
-  "node_modules/dompurify/dist/purify.es.mjs": {
-    "file": "assets/purify.es-B_dfWLHp.js",
-    "name": "purify.es",
-    "src": "node_modules/dompurify/dist/purify.es.mjs",
-    "isDynamicEntry": true
-  },
-  "node_modules/easymde/src/js/easymde.js": {
-    "file": "assets/easymde-BK0rEKMc.js",
-    "name": "easymde",
-    "src": "node_modules/easymde/src/js/easymde.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "resources/js/app.js"
-    ]
   },
   "node_modules/plyr/dist/plyr.css": {
     "file": "assets/plyr-BdfKE-Bp.css",
@@ -124,7 +208,7 @@
     "src": "node_modules/remixicon/fonts/remixicon.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BfpZsFOi.css",
+    "file": "assets/app-BlWYxhw9.css",
     "name": "app",
     "names": [
       "app.css"
@@ -155,19 +239,28 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BrlB6lHe.js",
+    "file": "assets/app-YRZclMWW.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
-      "node_modules/easymde/src/js/easymde.js",
-      "node_modules/dompurify/dist/purify.es.mjs",
+      "node_modules/@tiptap/core/dist/index.js",
+      "node_modules/@tiptap/starter-kit/dist/index.js",
+      "node_modules/@tiptap/extension-link/dist/index.js",
+      "node_modules/@tiptap/extension-image/dist/index.js",
+      "node_modules/@tiptap/extension-table/dist/index.js",
+      "node_modules/@tiptap/extension-list/dist/index.js",
+      "node_modules/@tiptap/extensions/dist/index.js",
+      "node_modules/@tiptap/markdown/dist/index.js",
+      "node_modules/@tiptap/extension-text-align/dist/index.js",
+      "node_modules/@tiptap/extension-highlight/dist/index.js",
+      "node_modules/@tiptap/extension-youtube/dist/index.js",
       "node_modules/apexcharts/dist/apexcharts.esm.js",
       "resources/js/video-player.js"
     ]
   },
   "resources/js/video-player.js": {
-    "file": "assets/video-player-Ccv7jDAh.js",
+    "file": "assets/video-player--1uSU5RO.js",
     "name": "video-player",
     "src": "resources/js/video-player.js",
     "isDynamicEntry": true,

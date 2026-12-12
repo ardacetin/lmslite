@@ -1,6 +1,7 @@
 @php
     $u = auth()->user();
-    $headerPages = \App\Models\Page::inMenu('header');
+    // Top-level header pages; subpages are reached from their parent page.
+    $headerPages = collect(\App\Models\Page::menuTree('header'))->pluck('page');
     $footerPages = \App\Models\Page::inMenu('footer');
 @endphp
 <div class="flex h-full flex-col justify-between gap-4">
@@ -24,7 +25,7 @@
                 @include('partials.nav-item', ['route' => 'blog.index', 'pattern' => 'blog.*', 'icon' => 'ri-article-line', 'label' => __('Blog')])
             @endif
             @foreach ($headerPages as $menuPage)
-                @include('partials.nav-item', ['href' => $menuPage->url(), 'active' => request()->routeIs('pages.show') && request()->path() === $menuPage->slug, 'icon' => 'ri-file-text-line', 'label' => $menuPage->menuTitle()])
+                @include('partials.nav-item', ['href' => $menuPage->url(), 'active' => $menuPage->isCurrent(), 'icon' => 'ri-file-text-line', 'label' => $menuPage->menuTitle()])
             @endforeach
             @auth
                 @if ($lmsSettings['show_certificates'])

@@ -25,7 +25,7 @@
                 <h2 class="text-caption-1-semibold uppercase tracking-wide text-text-tertiary">{{ __('Information') }}</h2>
                 <ul class="mt-3 flex flex-col gap-2 text-body-regular">
                     @foreach ($footerPages as $menuPage)
-                        <li><a href="{{ $menuPage->url() }}" @if(request()->routeIs('pages.show') && request()->path() === $menuPage->slug) aria-current="page" @endif class="text-text-secondary hover:text-text-primary aria-[current=page]:text-text-primary">{{ $menuPage->menuTitle() }}</a></li>
+                        <li><a href="{{ $menuPage->url() }}" @if($menuPage->isCurrent()) aria-current="page" @endif class="text-text-secondary hover:text-text-primary aria-[current=page]:text-text-primary">{{ $menuPage->menuTitle() }}</a></li>
                     @endforeach
                 </ul>
             </div>

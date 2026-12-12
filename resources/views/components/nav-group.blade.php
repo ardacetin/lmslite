@@ -11,7 +11,7 @@
 @endphp
 @if (trim($slot) !== '')
 <div x-data="{ open: @js($active) }"
-     x-init="@unless ($active) try { open = localStorage.getItem('nav:{{ $id }}') === '1' } catch (e) {} @endunless
+     x-init="@unless ($active) (() => { try { open = localStorage.getItem('nav:{{ $id }}') === '1' } catch (e) {} })(); @endunless
              $watch('open', v => { try { localStorage.setItem('nav:{{ $id }}', v ? '1' : '0') } catch (e) {} })"
      class="flex flex-col" data-nav-group="{{ $id }}">
     <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-expanded="{{ $active ? 'true' : 'false' }}" aria-controls="{{ $panelId }}"
