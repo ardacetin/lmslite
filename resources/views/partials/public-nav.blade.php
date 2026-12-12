@@ -6,6 +6,10 @@
         $lmsSettings['show_programs'] ? ['route' => 'programs.index', 'pattern' => 'programs.*', 'label' => __('Programs')] : null,
         $lmsSettings['show_blog'] ? ['route' => 'blog.index', 'pattern' => 'blog.*', 'label' => __('Blog')] : null,
     ]));
+    $links = array_map(fn ($l) => ['href' => route($l['route']), 'label' => $l['label'], 'current' => request()->routeIs($l['pattern'])], $links);
+    foreach (\App\Models\Page::inMenu('header') as $menuPage) {
+        $links[] = ['href' => $menuPage->url(), 'label' => $menuPage->menuTitle(), 'current' => request()->routeIs('pages.show') && request()->path() === $menuPage->slug];
+    }
     $canSignup = $lmsSettings['allow_signup'] && Route::has('register');
 @endphp
 <div x-data="{ menu: false }" @keydown.escape.window="menu = false" x-effect="document.documentElement.classList.toggle('overflow-hidden', menu)">
@@ -14,9 +18,9 @@
 
         <ul class="hidden items-center gap-1 lg:flex">
             @foreach ($links as $link)
-                @php $current = request()->routeIs($link['pattern']); @endphp
+                @php $current = $link['current']; @endphp
                 <li>
-                    <a href="{{ route($link['route']) }}" @if($current) aria-current="page" @endif
+                    <a href="{{ $link['href'] }}" @if($current) aria-current="page" @endif
                        @class(['rounded-lg px-3 py-2 text-body-medium transition-colors duration-300 ease-smooth outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                            'bg-background-secondary-default text-text-primary' => $current,
                            'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary' => ! $current])>{{ $link['label'] }}</a>
@@ -51,7 +55,7 @@
          :class="menu ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0'" :inert="! menu">
         @php
             $items = array_merge(
-                array_map(fn ($l) => ['href' => route($l['route']), 'label' => $l['label'], 'current' => request()->routeIs($l['pattern'])], $links),
+                $links,
                 [['href' => route('login'), 'label' => __('Log in'), 'current' => request()->routeIs('login')]],
             );
         @endphp

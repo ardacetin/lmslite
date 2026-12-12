@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Learn;
 use App\Http\Controllers\Controller;
 use App\Models\Batch;
 use App\Models\Course;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\Program;
 use App\Support\Brand;
@@ -52,6 +53,9 @@ class SeoController extends Controller
             foreach (Post::published()->latest('published_at')->get() as $post) {
                 $urls->push(['loc' => route('blog.show', $post), 'lastmod' => $post->updated_at, 'priority' => '0.6']);
             }
+        }
+        foreach (Page::published()->orderBy('position')->get(['id', 'slug', 'updated_at']) as $page) {
+            $urls->push(['loc' => $page->url(), 'lastmod' => $page->updated_at, 'priority' => '0.5']);
         }
         foreach (LegalPages::links() as $page => $link) {
             $urls->push(['loc' => $link['url'], 'lastmod' => LegalPages::updatedAt($page), 'priority' => '0.3']);

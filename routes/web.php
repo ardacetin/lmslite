@@ -250,6 +250,14 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::post('signup-fields/{field}/toggle', [Studio\SignupFieldController::class, 'toggle'])->name('signup-fields.toggle');
         Route::delete('signup-fields/{field}', [Studio\SignupFieldController::class, 'destroy'])->name('signup-fields.destroy');
 
+        Route::get('pages', [Studio\PageController::class, 'index'])->name('pages.index');
+        Route::get('pages/create', [Studio\PageController::class, 'create'])->name('pages.create');
+        Route::post('pages', [Studio\PageController::class, 'store'])->name('pages.store');
+        Route::get('pages/{page}/edit', [Studio\PageController::class, 'edit'])->name('pages.edit');
+        Route::put('pages/{page}', [Studio\PageController::class, 'update'])->name('pages.update');
+        Route::post('pages/{page}/move', [Studio\PageController::class, 'move'])->name('pages.move');
+        Route::delete('pages/{page}', [Studio\PageController::class, 'destroy'])->name('pages.destroy');
+
         Route::get('legal', [Studio\LegalPageController::class, 'index'])->name('legal.index');
         Route::get('legal/{page}/edit', [Studio\LegalPageController::class, 'edit'])->whereIn('page', ['privacy', 'terms'])->name('legal.edit');
         Route::put('legal/{page}', [Studio\LegalPageController::class, 'update'])->whereIn('page', ['privacy', 'terms'])->name('legal.update');
@@ -258,3 +266,6 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::put('settings', [Studio\SettingsController::class, 'update'])->name('settings.update');
     });
 });
+
+// Admin-written pages (About us, Contact…) at /{slug}. A fallback route is matched after every other route.
+Route::fallback([Learn\PageController::class, 'show'])->name('pages.show');
