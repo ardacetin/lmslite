@@ -24,7 +24,7 @@
                 @include('partials.nav-item', ['route' => 'blog.index', 'pattern' => 'blog.*', 'icon' => 'ri-article-line', 'label' => __('Blog')])
             @endif
             @foreach ($headerPages as $menuPage)
-                @include('partials.nav-item', ['href' => $menuPage->url(), 'active' => request()->routeIs('pages.show') && request()->path() === $menuPage->slug, 'icon' => 'ri-file-text-line', 'label' => $menuPage->menuTitle()])
+                @include('partials.nav-item', ['href' => $menuPage->url(), 'active' => $menuPage->isCurrent(), 'icon' => 'ri-file-text-line', 'label' => $menuPage->menuTitle()])
             @endforeach
             @auth
                 @if ($lmsSettings['show_certificates'])

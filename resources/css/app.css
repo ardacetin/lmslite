@@ -5,7 +5,6 @@
 @import '@fontsource/atkinson-hyperlegible/700.css';
 @import './boardui/theme.css';
 @import './boardui/typography.css';
-@import 'easymde/dist/easymde.min.css';
 
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
@@ -95,18 +94,47 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .prose-lms th, .prose-lms td { @apply border border-separator-border px-2 py-1; }
 .prose-lms hr { @apply border-separator-border; }
 
-/* EasyMDE theme alignment */
-.EasyMDEContainer .CodeMirror {
-    @apply rounded-b-2lg border-border-button-default bg-background-primary-default text-text-primary;
+/* Rich content: alignment, image layout, embeds, buttons, task lists (pages and the rich editor) */
+.prose-lms::after { content: ''; display: table; clear: both; }
+.prose-lms th { @apply bg-background-secondary-default text-start font-semibold; }
+.prose-lms td > p, .prose-lms th > p { margin: 0; }
+.prose-lms mark { @apply rounded-sm bg-amber-200/70 px-0.5 text-inherit dark:bg-amber-400/30; }
+.prose-lms u { @apply underline-offset-2; }
+.prose-lms img.align-center { @apply mx-auto block; }
+.prose-lms img.align-left { @apply float-start me-5 mb-3 max-w-[50%]; }
+.prose-lms img.align-right { @apply float-end ms-5 mb-3 max-w-[50%]; }
+.prose-lms img.align-wide { @apply block w-full; }
+.prose-lms figure { @apply flex flex-col gap-2; }
+.prose-lms figcaption { @apply text-center text-caption-1-regular text-text-tertiary; }
+.prose-lms div[data-youtube-video], .prose-lms .embed { @apply overflow-hidden rounded-2lg; }
+.prose-lms iframe { @apply aspect-video h-auto w-full rounded-2lg border-0; }
+.prose-lms a.btn { @apply inline-flex items-center rounded-lg bg-button-primary px-4 py-2 text-body-medium text-text-white no-underline shadow-xs transition-opacity duration-300 hover:opacity-90; }
+.prose-lms a.btn.btn-secondary { @apply border border-border-button-default bg-background-primary-default text-text-primary; }
+.prose-lms ul[data-type="taskList"] { @apply list-none ps-1; }
+.prose-lms ul[data-type="taskList"] li { @apply flex items-start gap-2; }
+.prose-lms ul[data-type="taskList"] li > label { @apply mt-1 shrink-0; }
+.prose-lms ul[data-type="taskList"] li > div { @apply min-w-0 flex-1; }
+.prose-lms ul[data-type="taskList"] li[data-checked="true"] > div { @apply text-text-tertiary line-through; }
+.prose-lms ul[data-type="taskList"] input[type="checkbox"] { @apply size-4 accent-accent-600; }
+.prose-lms .callout { @apply rounded-2lg border border-border-button-default bg-background-secondary-default p-4; }
+
+/* Rich text editor (components/ui/rich-editor.blade.php) */
+.rich-editor-surface .ProseMirror { min-height: var(--editor-min-height, 16rem); @apply px-4 py-3 outline-none; }
+.rich-editor-source { min-height: var(--editor-min-height, 16rem); }
+.rich-editor-surface .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder); float: inline-start; height: 0; pointer-events: none; @apply text-text-tertiary;
 }
-.EasyMDEContainer .editor-toolbar {
-    @apply rounded-t-2lg border-border-button-default bg-background-secondary-default;
-}
-.EasyMDEContainer .editor-toolbar button { @apply text-foreground-icon-secondary; }
-.EasyMDEContainer .editor-toolbar button.active,
-.EasyMDEContainer .editor-toolbar button:hover { @apply bg-background-tertiary-default border-transparent; }
-.dark .EasyMDEContainer .CodeMirror-cursor { border-color: var(--color-text-primary); }
-.EasyMDEContainer .editor-preview { @apply bg-background-primary-default; }
+.rich-editor-surface .ProseMirror img { cursor: default; }
+.rich-editor-surface .ProseMirror img.ProseMirror-selectednode,
+.rich-editor-surface .ProseMirror div[data-youtube-video].ProseMirror-selectednode { @apply ring-2 ring-accent-500 ring-offset-2; }
+.rich-editor-surface .ProseMirror a.btn { cursor: text; }
+.rich-editor-surface .ProseMirror table { table-layout: fixed; }
+.rich-editor-surface .ProseMirror .selectedCell { @apply bg-accent-500/10; }
+.rich-editor-surface .ProseMirror .tableWrapper { @apply overflow-x-auto; }
+.rich-editor-surface .ProseMirror iframe { pointer-events: none; }
+.rich-editor--fullscreen { @apply fixed inset-0 z-[70] rounded-none border-0; }
+.rich-editor--fullscreen > .relative { @apply overflow-y-auto; }
+.rich-editor--fullscreen .rich-editor-surface .ProseMirror { @apply mx-auto max-w-3xl; min-height: 100%; }
 
 /* ---------------------------------------------------------------------------
  * Accessibility tool (partials/accessibility.blade.php). Classes on <html>.

@@ -30,6 +30,7 @@ class Settings
         'accessibility_widget' => false,
         'home_initialized' => false,
         'home_show_proof' => true,
+        'front_page_id' => null,
         'site_url' => null,
         'mail_enabled' => false,
         'mail_driver' => 'smtp',

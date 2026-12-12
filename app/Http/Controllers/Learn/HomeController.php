@@ -10,15 +10,25 @@ use App\Models\Course;
 use App\Models\CourseReview;
 use App\Models\HomeBlock;
 use App\Models\HomeSlide;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\User;
 use App\Support\HomeDefaults;
+use Illuminate\Http\Request;
 use Illuminate\Support\Number;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        // A page chosen as the homepage (Studio → Pages) replaces the built-in homepage.
+        if ($frontId = (int) setting('front_page_id')) {
+            $front = Page::query()->live()->where('visibility', 'public')->find($frontId);
+            if ($front) {
+                return app(PageController::class)->render($request, $front);
+            }
+        }
+
         $initialized = HomeDefaults::isInitialized();
         $slides = $initialized ? HomeSlide::active()->get() : HomeDefaults::slideModels();
         $blocks = $initialized ? HomeBlock::active()->get() : HomeDefaults::blockModels();

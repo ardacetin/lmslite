@@ -40,6 +40,8 @@ Route::get('/{page}', [Learn\LegalPageController::class, 'show'])->whereIn('page
 
 Route::get('/u/{user}', [Learn\ProfileController::class, 'show'])->name('profile.show');
 
+Route::post('/pages/{page:id}/unlock', [Learn\PageController::class, 'unlock'])->middleware('throttle:10,1')->name('pages.unlock');
+
 Route::middleware('throttle:20,1')->group(function () {
     Route::get('/invitation/{user}/{hash}', [Learn\InvitationController::class, 'show'])->name('invitation.show');
     Route::post('/invitation/{user}/{hash}', [Learn\InvitationController::class, 'store'])->name('invitation.store');
@@ -100,6 +102,7 @@ Route::middleware('auth')->group(function () {
 */
 
 Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:access-studio'])->group(function () {
+    Route::post('editor/images', [Studio\EditorUploadController::class, 'store'])->middleware('throttle:60,1')->name('editor.images');
     Route::get('/', [Studio\DashboardController::class, 'index'])->middleware('can:moderate')->name('dashboard');
 
     Route::middleware('can:teach')->group(function () {
@@ -253,10 +256,18 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::get('pages', [Studio\PageController::class, 'index'])->name('pages.index');
         Route::get('pages/create', [Studio\PageController::class, 'create'])->name('pages.create');
         Route::post('pages', [Studio\PageController::class, 'store'])->name('pages.store');
+        Route::post('pages/bulk', [Studio\PageController::class, 'bulk'])->name('pages.bulk');
+        Route::delete('pages/front-page', [Studio\PageController::class, 'resetFrontPage'])->name('pages.front.reset');
         Route::get('pages/{page}/edit', [Studio\PageController::class, 'edit'])->name('pages.edit');
         Route::put('pages/{page}', [Studio\PageController::class, 'update'])->name('pages.update');
         Route::post('pages/{page}/move', [Studio\PageController::class, 'move'])->name('pages.move');
+        Route::post('pages/{page}/duplicate', [Studio\PageController::class, 'duplicate'])->name('pages.duplicate');
+        Route::post('pages/{page}/front-page', [Studio\PageController::class, 'setFrontPage'])->name('pages.front');
+        Route::get('pages/{page}/revisions', [Studio\PageController::class, 'revisions'])->name('pages.revisions');
+        Route::post('pages/{page}/revisions/{revision}', [Studio\PageController::class, 'restoreRevision'])->name('pages.revisions.restore');
         Route::delete('pages/{page}', [Studio\PageController::class, 'destroy'])->name('pages.destroy');
+        Route::post('pages/{page}/restore', [Studio\PageController::class, 'restore'])->name('pages.restore');
+        Route::delete('pages/{page}/force', [Studio\PageController::class, 'forceDelete'])->name('pages.force-delete');
 
         Route::get('legal', [Studio\LegalPageController::class, 'index'])->name('legal.index');
         Route::get('legal/{page}/edit', [Studio\LegalPageController::class, 'edit'])->whereIn('page', ['privacy', 'terms'])->name('legal.edit');

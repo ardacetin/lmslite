@@ -7,8 +7,10 @@
         $lmsSettings['show_blog'] ? ['route' => 'blog.index', 'pattern' => 'blog.*', 'label' => __('Blog')] : null,
     ]));
     $links = array_map(fn ($l) => ['href' => route($l['route']), 'label' => $l['label'], 'current' => request()->routeIs($l['pattern'])], $links);
-    foreach (\App\Models\Page::inMenu('header') as $menuPage) {
-        $links[] = ['href' => $menuPage->url(), 'label' => $menuPage->menuTitle(), 'current' => request()->routeIs('pages.show') && request()->path() === $menuPage->slug];
+    foreach (\App\Models\Page::menuTree('header') as ['page' => $menuPage, 'children' => $children]) {
+        $children = $children->map(fn ($c) => ['href' => $c->url(), 'label' => $c->menuTitle(), 'current' => $c->isCurrent()])->all();
+        $links[] = ['href' => $menuPage->url(), 'label' => $menuPage->menuTitle(), 'children' => $children,
+            'current' => $menuPage->isCurrent() || collect($children)->contains('current', true)];
     }
     $canSignup = $lmsSettings['allow_signup'] && Route::has('register');
 @endphp
@@ -18,13 +20,37 @@
 
         <ul class="hidden items-center gap-1 lg:flex">
             @foreach ($links as $link)
-                @php $current = $link['current']; @endphp
-                <li>
-                    <a href="{{ $link['href'] }}" @if($current) aria-current="page" @endif
-                       @class(['rounded-lg px-3 py-2 text-body-medium transition-colors duration-300 ease-smooth outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-                           'bg-background-secondary-default text-text-primary' => $current,
-                           'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary' => ! $current])>{{ $link['label'] }}</a>
-                </li>
+                @php $current = $link['current']; $kids = $link['children'] ?? []; @endphp
+                @if ($kids)
+                    <li class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @focusout="$el.contains($event.relatedTarget) || (open = false)" @keydown.escape="open = false">
+                        <div @class(['flex items-center rounded-lg transition-colors duration-300 ease-smooth',
+                            'bg-background-secondary-default text-text-primary' => $current,
+                            'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary' => ! $current])>
+                            <a href="{{ $link['href'] }}" @if($current && ! collect($kids)->contains('current', true)) aria-current="page" @endif
+                               class="rounded-s-lg py-2 ps-3 pe-1 text-body-medium outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">{{ $link['label'] }}</a>
+                            <button type="button" class="flex h-9 items-center rounded-e-lg pe-2 ps-0.5 outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                                    @click="open = ! open" :aria-expanded="open.toString()" aria-expanded="false" aria-label="{{ __(':page submenu', ['page' => $link['label']]) }}">
+                                <i class="ri-arrow-down-s-line text-[16px] transition-transform duration-300 ease-smooth" :class="open && 'rotate-180'" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <ul x-show="open" x-cloak x-transition.opacity.duration.200ms
+                            class="absolute start-0 top-full z-10 mt-1 flex min-w-52 flex-col gap-0.5 rounded-2xl border border-border-button-white bg-background-full p-1.5 shadow-dropdown">
+                            @foreach ($kids as $kid)
+                                <li><a href="{{ $kid['href'] }}" @if($kid['current']) aria-current="page" @endif
+                                       @class(['block rounded-lg px-3 py-2 text-body-medium outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                                           'bg-background-secondary-default text-text-primary' => $kid['current'],
+                                           'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary' => ! $kid['current']])>{{ $kid['label'] }}</a></li>
+                            @endforeach
+                        </ul>
+                    </li>
+                @else
+                    <li>
+                        <a href="{{ $link['href'] }}" @if($current) aria-current="page" @endif
+                           @class(['rounded-lg px-3 py-2 text-body-medium transition-colors duration-300 ease-smooth outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                               'bg-background-secondary-default text-text-primary' => $current,
+                               'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary' => ! $current])>{{ $link['label'] }}</a>
+                    </li>
+                @endif
             @endforeach
         </ul>
 
@@ -69,6 +95,16 @@
                            'text-text-primary hover:bg-background-secondary-hover' => ! $item['current']])>
                         {{ $item['label'] }}<i class="ri-arrow-right-up-line text-[20px] text-text-tertiary"></i>
                     </a>
+                    @if (! empty($item['children']))
+                        <ul class="mb-2 ms-3 flex flex-col border-s border-separator-border ps-3">
+                            @foreach ($item['children'] as $kid)
+                                <li><a href="{{ $kid['href'] }}" @click="menu = false" @if($kid['current']) aria-current="page" @endif
+                                       @class(['block rounded-lg px-3 py-2 text-lg font-medium outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                                           'text-accent-600 dark:text-accent-400' => $kid['current'],
+                                           'text-text-secondary hover:bg-background-secondary-hover' => ! $kid['current']])>{{ $kid['label'] }}</a></li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </li>
             @endforeach
         </ul>

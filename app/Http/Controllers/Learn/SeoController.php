@@ -54,8 +54,9 @@ class SeoController extends Controller
                 $urls->push(['loc' => route('blog.show', $post), 'lastmod' => $post->updated_at, 'priority' => '0.6']);
             }
         }
-        foreach (Page::published()->orderBy('position')->get(['id', 'slug', 'updated_at']) as $page) {
-            $urls->push(['loc' => $page->url(), 'lastmod' => $page->updated_at, 'priority' => '0.5']);
+        $frontPageId = (int) setting('front_page_id');
+        foreach (Page::live()->where('visibility', 'public')->where('noindex', false)->whereKeyNot($frontPageId)->orderBy('position')->get(['id', 'path', 'updated_at']) as $page) {
+            $urls->push(['loc' => url($page->path), 'lastmod' => $page->updated_at, 'priority' => '0.5']);
         }
         foreach (LegalPages::links() as $page => $link) {
             $urls->push(['loc' => $link['url'], 'lastmod' => LegalPages::updatedAt($page), 'priority' => '0.3']);
