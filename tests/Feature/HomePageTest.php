@@ -230,3 +230,14 @@ it('follows the settings in the visitor navigation', function () {
 it('opens the sidebar account menu upwards so it stays on screen', function () {
     $this->actingAs(userWithRole())->get(route('dashboard'))->assertOk()->assertSee('bottom-full mb-1.5', false);
 });
+
+it('leaves out the latest posts section while the blog has no published posts', function () {
+    app(Settings::class)->set(['home_initialized' => true, 'show_blog' => true]);
+    HomeBlock::create(['type' => HomeBlockType::Posts, 'title' => 'Blogdan son yazılar', 'background' => 'default']);
+    Post::factory()->create(['title' => 'Taslak yazı', 'published' => false]);
+
+    $this->get(route('home'))->assertOk()->assertDontSee('Blogdan son yazılar')->assertDontSee(__('No posts yet'));
+
+    Post::factory()->create(['title' => 'Yayındaki yazı', 'published' => true, 'published_at' => now()->subDay()]);
+    $this->get(route('home'))->assertOk()->assertSee('Blogdan son yazılar')->assertSee('Yayındaki yazı');
+});
