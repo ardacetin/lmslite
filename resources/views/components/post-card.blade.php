@@ -18,9 +18,9 @@
         <h3 @class(['text-text-primary', 'text-title-2-semibold' => $large, 'line-clamp-2 text-headline-semibold' => ! $large])>{{ $post->title }}</h3>
         <p @class(['text-text-secondary', 'text-body-regular' => $large, 'line-clamp-3 text-body-2-regular' => ! $large])>{{ $post->excerptText($large ? 260 : 160) }}</p>
         <div class="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-2 text-caption-1-medium text-text-tertiary">
-            @if ($post->author)<span class="flex items-center gap-1.5 whitespace-nowrap"><x-ui.avatar :user="$post->author" size="xs" />{{ $post->author->name }}</span>@endif
-            <span class="whitespace-nowrap">{{ $post->published_at?->translatedFormat('d M Y') }}</span>
-            <span class="whitespace-nowrap">· {{ trans_choice(':count min read|:count min read', $post->readingMinutes()) }}</span>
+            @if ($post->authorVisible())<span class="flex items-center gap-1.5 whitespace-nowrap"><x-ui.avatar :user="$post->author" size="xs" />{{ $post->author->name }}</span>@endif
+            @if ($post->dateVisible())<time datetime="{{ $post->published_at->toDateString() }}" class="whitespace-nowrap">{{ $post->published_at->translatedFormat('d M Y') }} ·</time>@endif
+            <span class="whitespace-nowrap">{{ trans_choice(':count min read|:count min read', $post->readingMinutes()) }}</span>
         </div>
     </div>
 </a>

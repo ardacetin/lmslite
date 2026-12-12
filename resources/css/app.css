@@ -38,6 +38,7 @@ body {
 }
 html { color-scheme: light; background-color: var(--color-background-full); }
 html.dark { color-scheme: dark; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { background-color: var(--color-background-full); color: var(--color-text-primary); }
 
 @utility shadow-2xs { &:where(.dark .shadow-2xs) { --tw-shadow: var(--shadow-2xs); } }
@@ -81,6 +82,8 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .prose-lms h1 { @apply text-title-2-semibold mt-6; }
 .prose-lms h2 { @apply text-title-3-semibold mt-6; }
 .prose-lms h3 { @apply text-headline-semibold mt-5; }
+.prose-lms h4 { @apply text-headline-semibold mt-4; }
+.prose-lms :is(h2, h3, h4)[id] { scroll-margin-top: 5rem; }
 .prose-lms a { @apply text-accent-600 underline underline-offset-2; }
 .prose-lms ul { @apply list-disc ps-6; }
 .prose-lms ol { @apply list-decimal ps-6; }

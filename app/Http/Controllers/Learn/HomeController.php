@@ -56,7 +56,9 @@ class HomeController extends Controller
             'slides' => $slides,
             'proof' => $slides->isNotEmpty() && setting('home_show_proof') ? $this->proof() : null,
             'ogImage' => $slides->first()?->image_url ?? $blocks->first(fn (HomeBlock $b) => $b->image)?->image_url,
-            'blocks' => $blocks->map(fn (HomeBlock $block) => ['block' => $block, 'data' => $this->dataFor($block)]),
+            // A "latest posts" section with nothing to show is left out rather than shown empty.
+            'blocks' => $blocks->map(fn (HomeBlock $block) => ['block' => $block, 'data' => $this->dataFor($block)])
+                ->reject(fn (array $row) => $row['block']->type === HomeBlockType::Posts && $row['data']->isEmpty())->values(),
         ]);
     }
 

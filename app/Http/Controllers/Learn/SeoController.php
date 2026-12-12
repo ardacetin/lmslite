@@ -50,7 +50,7 @@ class SeoController extends Controller
             }
         }
         if (setting('show_blog')) {
-            foreach (Post::published()->latest('published_at')->get() as $post) {
+            foreach (Post::published()->where('noindex', false)->latest('published_at')->get() as $post) {
                 $urls->push(['loc' => route('blog.show', $post), 'lastmod' => $post->updated_at, 'priority' => '0.6']);
             }
         }
