@@ -16,7 +16,7 @@ class Settings
         'site_tagline' => 'Learn, practise and get certified.',
         'logo' => null,
         'logo_dark' => null,
-        'logo_show_name' => true,
+        'logo_show_name' => false,
         'favicon' => null,
         'brand_color' => null,
         'allow_signup' => true,
