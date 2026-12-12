@@ -2,6 +2,10 @@ name: Build production branch
 
 # Hosts without Node.js (e.g. Hostinger shared/cloud hosting) deploy the `production` branch:
 # the source of `main` plus the compiled Vite assets in public/build.
+#
+# After the build, every site listed in deploy/sites.json pulls the new `production` branch
+# through the Hostinger API (secret HOSTINGER_API_TOKEN). Each site is then checked until it
+# serves the new build, so a site that did not update shows up as a failed job.
 on:
   push:
     branches: [main]
@@ -33,6 +37,8 @@ jobs:
         run: |
           npm ci
           npm run build
+          # Lets the deploy job confirm that a site serves this build.
+          echo "${GITHUB_SHA::7}" > public/build/version.txt
 
       - name: Commit to production branch
         run: |
@@ -48,3 +54,71 @@ jobs:
           git add -f public/build
           git commit -m "Build ${GITHUB_SHA::7}: $(git log -1 --format=%s "$GITHUB_SHA")" || echo "Nothing to commit"
           git push origin HEAD:refs/heads/production
+
+  sites:
+    needs: build
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.read.outputs.list }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: deploy
+      - id: read
+        run: echo "list=$(jq -c . deploy/sites.json)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: sites
+    runs-on: ubuntu-latest
+    strategy:
+      # One site at a time; if a site fails to update, the sites after it are not touched.
+      fail-fast: true
+      max-parallel: 1
+      matrix:
+        site: ${{ fromJson(needs.sites.outputs.list) }}
+    name: Deploy ${{ matrix.site.domain }}
+    env:
+      TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+      DOMAIN: ${{ matrix.site.domain }}
+      ACCOUNT: ${{ matrix.site.username }}
+      DIRECTORY: ${{ matrix.site.directory }}
+    steps:
+      - name: Pull the production branch on the server
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::HOSTINGER_API_TOKEN is not set; skipping deploy of $DOMAIN."
+            exit 0
+          fi
+          body=$(jq -n --arg url "https://github.com/${GITHUB_REPOSITORY}.git" --arg dir "$DIRECTORY" \
+            '{repository_url: $url, branch: "production", directory: $dir}')
+          # The call waits for git pull + composer install; a gateway timeout does not mean it failed,
+          # so the next step checks the live site instead of trusting this response.
+          code=$(curl -sS -o response.json -w '%{http_code}' --max-time 600 -X POST \
+            "https://developers.hostinger.com/api/hosting/v1/accounts/${ACCOUNT}/websites/${DOMAIN}/git/repositories/deploy" \
+            -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" -d "$body" || echo "timeout")
+          echo "Hostinger answered: $code"
+          jq -r '.is_success? // .message? // empty' response.json 2>/dev/null || true
+          if [ "$code" = "401" ] || [ "$code" = "403" ] || [ "$code" = "404" ] || [ "$code" = "422" ]; then
+            cat response.json; exit 1
+          fi
+
+      - name: Wait until the site serves this build
+        if: env.TOKEN != ''
+        run: |
+          want="${GITHUB_SHA::7}"
+          for i in $(seq 1 40); do
+            got=$(curl -s --max-time 15 "https://${DOMAIN}/build/version.txt?check=${GITHUB_RUN_ID}-${i}" | tr -d '[:space:]')
+            if [ "$got" = "$want" ]; then
+              status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://${DOMAIN}/up")
+              if [ "$status" = "200" ]; then
+                echo "$DOMAIN serves build $want and /up is healthy."
+                exit 0
+              fi
+              echo "::error::$DOMAIN serves build $want but /up answered $status."
+              exit 1
+            fi
+            echo "Waiting for $DOMAIN (serving '${got:-nothing}', want $want)…"
+            sleep 15
+          done
+          echo "::error::$DOMAIN did not serve build $want within 10 minutes."
+          exit 1

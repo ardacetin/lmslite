@@ -93,6 +93,28 @@ Tüm şifreler `password`.
 | Değerlendirici | `degerlendirici@lmslite.test` |
 | Öğrenci | `ogrenci@lmslite.test` |
 
+## Birden fazla sitede kullanım
+
+Her site bu reponun `production` dalından kurulan ayrı bir kurulumdur: kendi veritabanı, kendi `.env` dosyası ve yüklenen dosyaları vardır. Site adı, logo, renkler, ana sayfa, e-posta ve yasal metinler panelden yönetilir; kod aynı kalır. Fork veya elle kopya gerekmez.
+
+`main`e her birleştirmede **Build production branch** iş akışı:
+
+1. Vite dosyalarını derleyip `production` dalına yazar (`public/build/version.txt` derlenen commit'i içerir).
+2. `deploy/sites.json` içindeki siteleri sırayla Hostinger API ile günceller (`git pull` + `composer install` + `migrate`).
+3. Her sitenin yeni sürümü (`/build/version.txt`) sunduğunu ve `/up` adresinin sağlıklı yanıt verdiğini doğrular. Bir site güncellenmezse iş kırmızı olur ve sıradaki sitelere dokunulmaz.
+
+Gereken gizli değer: GitHub → Settings → Secrets and variables → Actions → `HOSTINGER_API_TOKEN` (hPanel → Hesap → API'den oluşturulur). Tanımlı değilse deploy adımı uyarı verip atlanır.
+
+### Yeni site ekleme
+
+1. Hostinger'da domaini ve boş bir MySQL veritabanı oluşturun.
+2. hPanel → Git'te bu repoyu bağlayın: `https://github.com/ardacetin/lmslite.git`, dal `production`, klasör örn. `lmslite`; domainin kök dizinini `lmslite/public`a yönlendirin (mevcut siteyle aynı).
+3. Sunucuda `lmslite/.env` dosyasını oluşturun: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://yeni-domain`, yeni bir `APP_KEY` ve veritabanı bilgileri. Bu dosya repoya girmez.
+4. İlk yöneticiyi oluşturun: `php artisan db:seed --class=RoleSeeder --force` ve `php artisan lms:admin eposta@ornek.com --name="Ad Soyad"`.
+5. `deploy/sites.json` dosyasına siteyi ekleyin (`domain`, hesap `username`, `directory`). Bundan sonraki her güncelleme bu siteye de otomatik gider.
+
+Sunucudaki dosyaları elle düzenlemeyin: her deploy repodaki hâlini geri yükler. Siteye özel her şey `.env` ve panel ayarlarında durmalıdır.
+
 ## Geliştirme
 
 ```bash
