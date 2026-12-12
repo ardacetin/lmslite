@@ -141,3 +141,12 @@ it('shows the default mark in light mode when only a dark logo is uploaded', fun
 it('accepts only images as the dark mode logo', function () {
     saveSettings($this, ['logo_dark' => UploadedFile::fake()->create('logo.svg', 4, 'image/svg+xml')])->assertSessionHasErrors('logo_dark');
 });
+
+it('shows only the logo once one is uploaded, unless the name is switched on', function () {
+    app(Settings::class)->set(['site_name' => 'TAPV Akademi', 'logo' => UploadedFile::fake()->image('l.png')->store('branding', 'public')]);
+
+    $this->get(route('login'))->assertOk()->assertSee('<span class="sr-only">TAPV Akademi</span>', false);
+
+    app(Settings::class)->set(['logo_show_name' => true]);
+    $this->get(route('login'))->assertOk()->assertDontSee('<span class="sr-only">TAPV Akademi</span>', false);
+});
