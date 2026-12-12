@@ -3,6 +3,7 @@ import focus from '@alpinejs/focus';
 import collapse from '@alpinejs/collapse';
 import sort from '@alpinejs/sort';
 import { registerA11y } from './a11y';
+import richEditor from './rich-editor';
 
 Alpine.plugin(focus);
 Alpine.plugin(collapse);
@@ -47,28 +48,9 @@ Alpine.store('toasts', {
 });
 
 /* ---------------------------------------------------------------------------
- * Markdown editor (EasyMDE) — lazy loaded.
- * <textarea x-data="markdownEditor" name="body">…</textarea>
+ * Rich text editor (TipTap) — see rich-editor.js and components/ui/rich-editor.blade.php.
  * ------------------------------------------------------------------------- */
-Alpine.data('markdownEditor', () => ({
-    async init() {
-        const [{ default: EasyMDE }, { default: DOMPurify }] = await Promise.all([import('easymde'), import('dompurify')]);
-        const editor = new EasyMDE({
-            element: this.$el,
-            // The preview renders raw HTML from the Markdown; sanitize it so stored content
-            // cannot run scripts in the browser of whoever opens the editor.
-            renderingConfig: { sanitizerFunction: (html) => DOMPurify.sanitize(html) },
-            spellChecker: false,
-            status: false,
-            autoDownloadFontAwesome: true,
-            minHeight: this.$el.dataset.minHeight || '220px',
-            toolbar: ['bold', 'italic', 'heading', '|', 'quote', 'unordered-list', 'ordered-list', '|', 'link', 'image', 'code', 'table', '|', 'preview', 'side-by-side', 'fullscreen'],
-        });
-        editor.codemirror.on('change', () => {
-            this.$el.value = editor.value();
-        });
-    },
-}));
+Alpine.data('richEditor', richEditor);
 
 /* ---------------------------------------------------------------------------
  * Charts (ApexCharts) — lazy loaded.
