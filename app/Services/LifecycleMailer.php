@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Support\EmailDefaults;
 use App\Support\MailSettings;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -43,16 +44,51 @@ class LifecycleMailer
     /** Signed link built on the configured site address, never on the request's host headers. */
     public function verificationUrl(User $user): string
     {
+        return $this->siteUrls()->temporarySignedRoute('verification.verify', now()->addHours(self::VERIFICATION_HOURS), [
+            'id' => $user->getKey(),
+            'hash' => sha1($user->getEmailForVerification()),
+        ]);
+    }
+
+    /** Days a "create your password" link from an invitation stays valid. */
+    public const INVITATION_DAYS = 7;
+
+    /** Welcome email for an account an administrator created, with the link to choose a password. */
+    public function invitation(User $user): bool
+    {
+        return $this->send(EmailTemplateKey::Invitation, $user, [
+            'email' => $this->escape($user->email),
+            'set_password_url' => $this->invitationUrl($user),
+        ], force: true);
+    }
+
+    /**
+     * Signed link to choose a password. It carries a fingerprint of the current password hash,
+     * so it stops working as soon as a password is set (one use only).
+     */
+    public function invitationUrl(User $user): string
+    {
+        return $this->siteUrls()->temporarySignedRoute('invitation.show', now()->addDays(self::INVITATION_DAYS), [
+            'user' => $user->getRouteKey(),
+            'hash' => self::invitationHash($user),
+        ]);
+    }
+
+    public static function invitationHash(User $user): string
+    {
+        return substr(hash_hmac('sha256', (string) $user->getAuthPassword(), (string) config('app.key')), 0, 40);
+    }
+
+    /** URL generator rooted at the configured site address, never at the request's host headers. */
+    protected function siteUrls(): UrlGenerator
+    {
         $url = clone app('url');
         if ($root = setting('site_url')) {
             $url->forceRootUrl(rtrim($root, '/'));
             $url->forceScheme(parse_url($root, PHP_URL_SCHEME) ?: 'https');
         }
 
-        return $url->temporarySignedRoute('verification.verify', now()->addHours(self::VERIFICATION_HOURS), [
-            'id' => $user->getKey(),
-            'hash' => sha1($user->getEmailForVerification()),
-        ]);
+        return $url;
     }
 
     public function courseCompleted(Enrollment $enrollment): bool
@@ -204,6 +240,8 @@ class LifecycleMailer
             'course_url' => '',
             'progress' => '',
             'certificate_url' => '',
+            'email' => $this->escape($user->email),
+            'set_password_url' => '',
         ], array_map(fn ($v) => (string) $v, $vars));
         if (isset($vars['course'])) {
             $values['course'] = $this->escape($vars['course']);

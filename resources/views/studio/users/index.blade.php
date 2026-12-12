@@ -1,6 +1,6 @@
 <x-layouts.app :title="__('Users')">
     <x-ui.page-header :title="__('Users')">
-        <x-slot:actions><x-ui.button :href="route('studio.users.export', request()->only('q', 'role'))" variant="secondary" icon="ri-file-excel-2-line">{{ __('Export to Excel') }}</x-ui.button><x-ui.button type="button" icon="ri-user-add-line" x-data @click="$dispatch('open-modal', 'new-user')">{{ __('New user') }}</x-ui.button></x-slot:actions>
+        <x-slot:actions><x-ui.button :href="route('studio.users.export', request()->only('q', 'role'))" variant="secondary" icon="ri-file-excel-2-line">{{ __('Export to Excel') }}</x-ui.button><x-ui.button :href="route('studio.users.import')" variant="secondary" icon="ri-group-line">{{ __('Add in bulk') }}</x-ui.button><x-ui.button type="button" icon="ri-user-add-line" x-data @click="$dispatch('open-modal', 'new-user')">{{ __('New user') }}</x-ui.button></x-slot:actions>
     </x-ui.page-header>
     <x-ui.card :padding="false" class="mt-6">
         <form method="GET" class="flex flex-col gap-2 border-b border-separator-border p-3 sm:flex-row">
