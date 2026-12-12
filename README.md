@@ -103,6 +103,8 @@ Her site bu reponun `production` dalından kurulan ayrı bir kurulumdur: kendi v
 2. `deploy/sites.json` içindeki siteleri sırayla Hostinger API ile günceller (`git pull` + `composer install` + `migrate`).
 3. Her sitenin yeni sürümü (`/build/version.txt`) sunduğunu ve `/up` adresinin sağlıklı yanıt verdiğini doğrular. Bir site güncellenmezse iş kırmızı olur ve sıradaki sitelere dokunulmaz.
 
+Deploy'u elle başlatmak için: GitHub → Actions → **Build production branch** → **Run workflow**.
+
 Gereken gizli değer: GitHub → Settings → Secrets and variables → Actions → `HOSTINGER_API_TOKEN` (hPanel → Hesap → API'den oluşturulur). Tanımlı değilse deploy adımı uyarı verip atlanır.
 
 ### Yeni site ekleme
