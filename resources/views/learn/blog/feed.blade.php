@@ -13,7 +13,7 @@
                 <link>{{ route('blog.show', $post) }}</link>
                 <guid isPermaLink="true">{{ route('blog.show', $post) }}</guid>
                 <pubDate>{{ $post->published_at->toRfc2822String() }}</pubDate>
-                @if ($post->author)<dc:creator>{{ $post->author->name }}</dc:creator>@endif
+                @if ($post->authorVisible())<dc:creator>{{ $post->author->name }}</dc:creator>@endif
                 @foreach ($post->tags ?? [] as $t)<category>{{ $t }}</category>@endforeach
                 <description>{{ $post->excerptText(300) }}</description>
             </item>

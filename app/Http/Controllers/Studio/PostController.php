@@ -77,10 +77,13 @@ class PostController extends Controller
 
     protected function payload(PostRequest $request, ?Post $post = null): array
     {
-        $data = $request->safe()->only(['title', 'excerpt', 'body']);
+        $data = $request->safe()->only(['title', 'excerpt', 'body', 'seo_title', 'meta_description']);
         $data['tags'] = $request->tagList();
         $data['published'] = $request->boolean('published');
         $data['featured'] = $request->boolean('featured');
+        foreach (['show_author', 'show_date', 'show_toc', 'noindex'] as $flag) {
+            $data[$flag] = $request->boolean($flag);
+        }
 
         $publishedAt = $request->input('published_at');
         $data['published_at'] = $publishedAt

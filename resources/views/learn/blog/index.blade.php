@@ -1,9 +1,9 @@
-<x-layouts.app :title="__('Blog')" :description="__('News, guides and stories from our team.').' '.__($lmsSettings['site_tagline'])">
+<x-layouts.app :title="__('Blog')" :description="__($lmsSettings['site_tagline'])">
     @push('head')
         <link rel="alternate" type="application/rss+xml" title="{{ $lmsSettings['site_name'] }} — {{ __('Blog') }}" href="{{ route('blog.feed') }}">
     @endpush
 
-    <x-ui.page-header :title="__('Blog')" :description="__('News, guides and stories from our team.')">
+    <x-ui.page-header :title="__('Blog')">
         <x-slot:actions>
             <x-ui.button :href="route('blog.feed')" variant="ghost" icon="ri-rss-line" target="_blank">RSS</x-ui.button>
             @can('create', \App\Models\Post::class)
