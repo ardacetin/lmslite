@@ -1,6 +1,7 @@
 {{-- Visitor footer. Only links that lead somewhere real. --}}
+@php $footerPages = \App\Models\Page::inMenu('footer'); @endphp
 <footer class="mt-24 border-t border-separator-border bg-background-secondary-default">
-    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+    <div @class(['mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:px-8', 'lg:grid-cols-4' => $footerPages->isEmpty(), 'lg:grid-cols-5' => $footerPages->isNotEmpty()])>
         <div class="lg:col-span-2">
             @include('partials.logo')
             <p class="mt-3 max-w-sm text-body-regular text-pretty text-text-secondary">{{ __($lmsSettings['site_tagline']) }}</p>
@@ -19,6 +20,16 @@
                 @if ($lmsSettings['show_blog'])<li><a href="{{ route('blog.index') }}" class="text-text-secondary hover:text-text-primary">{{ __('Blog') }}</a></li>@endif
             </ul>
         </div>
+        @if ($footerPages->isNotEmpty())
+            <div>
+                <h2 class="text-caption-1-semibold uppercase tracking-wide text-text-tertiary">{{ __('Information') }}</h2>
+                <ul class="mt-3 flex flex-col gap-2 text-body-regular">
+                    @foreach ($footerPages as $menuPage)
+                        <li><a href="{{ $menuPage->url() }}" @if(request()->routeIs('pages.show') && request()->path() === $menuPage->slug) aria-current="page" @endif class="text-text-secondary hover:text-text-primary aria-[current=page]:text-text-primary">{{ $menuPage->menuTitle() }}</a></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <div>
             <h2 class="text-caption-1-semibold uppercase tracking-wide text-text-tertiary">{{ __('Account') }}</h2>
             <ul class="mt-3 flex flex-col gap-2 text-body-regular">

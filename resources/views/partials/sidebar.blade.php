@@ -1,4 +1,8 @@
-@php $u = auth()->user(); @endphp
+@php
+    $u = auth()->user();
+    $headerPages = \App\Models\Page::inMenu('header');
+    $footerPages = \App\Models\Page::inMenu('footer');
+@endphp
 <div class="flex h-full flex-col justify-between gap-4">
     <div class="flex min-h-0 flex-col gap-4">
         <div class="flex items-center justify-between px-1">
@@ -19,6 +23,9 @@
             @if ($lmsSettings['show_blog'])
                 @include('partials.nav-item', ['route' => 'blog.index', 'pattern' => 'blog.*', 'icon' => 'ri-article-line', 'label' => __('Blog')])
             @endif
+            @foreach ($headerPages as $menuPage)
+                @include('partials.nav-item', ['href' => $menuPage->url(), 'active' => request()->routeIs('pages.show') && request()->path() === $menuPage->slug, 'icon' => 'ri-file-text-line', 'label' => $menuPage->menuTitle()])
+            @endforeach
             @auth
                 @if ($lmsSettings['show_certificates'])
                     @include('partials.nav-item', ['route' => 'certificates.index', 'pattern' => 'certificates.*', 'icon' => 'ri-award-line', 'label' => __('My Certificates')])
@@ -65,6 +72,7 @@
                     @include('partials.nav-item', ['route' => 'studio.posts.index', 'pattern' => 'studio.posts.*', 'icon' => 'ri-quill-pen-line', 'label' => __('Blog Posts')])
                 @endcan
                 @can('manage-settings')
+                    @include('partials.nav-item', ['route' => 'studio.pages.index', 'pattern' => 'studio.pages.*', 'icon' => 'ri-pages-line', 'label' => __('Pages')])
                     @include('partials.nav-item', ['route' => 'studio.users.index', 'pattern' => 'studio.users.*', 'icon' => 'ri-user-settings-line', 'label' => __('Users')])
 
                     <x-nav-group id="settings" :label="__('Settings')" icon="ri-settings-3-line"
@@ -106,9 +114,10 @@
                 <x-ui.button :href="route('register')" variant="secondary" class="w-full">{{ __('Sign up') }}</x-ui.button>
             @endif
         @endauth
-        @if ($legal = \App\Support\LegalPages::links())
+        @php $bottomLinks = array_merge($footerPages->map(fn ($p) => ['url' => $p->url(), 'title' => $p->menuTitle()])->all(), array_values(\App\Support\LegalPages::links())); @endphp
+        @if ($bottomLinks)
             <p class="flex flex-wrap gap-x-3 gap-y-1 px-1.5 text-caption-1-regular">
-                @foreach ($legal as $link)<a href="{{ $link['url'] }}" class="text-text-tertiary hover:text-text-secondary">{{ $link['title'] }}</a>@endforeach
+                @foreach ($bottomLinks as $link)<a href="{{ $link['url'] }}" class="text-text-tertiary hover:text-text-secondary">{{ $link['title'] }}</a>@endforeach
             </p>
         @endif
     </div>
