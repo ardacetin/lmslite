@@ -179,6 +179,7 @@ class EmailController extends Controller
         return match ($key) {
             EmailTemplateKey::EnrollNudge => ['popular_courses' => "- [Laravel ile Modern Web Geliştirme](#)\n- [Python'a Giriş](#)"],
             EmailTemplateKey::VerifyEmail => ['verification_url' => route('verification.notice')],
+            EmailTemplateKey::Invitation => ['set_password_url' => route('login')],
             EmailTemplateKey::CourseReminder => ['course' => 'Laravel ile Modern Web Geliştirme', 'course_url' => route('courses.index'), 'progress' => '42'],
             EmailTemplateKey::CourseCompleted => ['course' => 'Laravel ile Modern Web Geliştirme', 'course_url' => route('courses.index'), 'certificate_url' => '['.__('View your certificate').'](#)'],
             default => [],

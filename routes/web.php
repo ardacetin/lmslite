@@ -39,6 +39,11 @@ Route::get('/blog/{post}', [Learn\BlogController::class, 'show'])->name('blog.sh
 Route::get('/{page}', [Learn\LegalPageController::class, 'show'])->whereIn('page', ['privacy', 'terms'])->name('legal.show');
 
 Route::get('/u/{user}', [Learn\ProfileController::class, 'show'])->name('profile.show');
+
+Route::middleware('throttle:20,1')->group(function () {
+    Route::get('/invitation/{user}/{hash}', [Learn\InvitationController::class, 'show'])->name('invitation.show');
+    Route::post('/invitation/{user}/{hash}', [Learn\InvitationController::class, 'store'])->name('invitation.store');
+});
 Route::match(['get', 'post'], '/email/unsubscribe/{id}', [Learn\EmailPreferenceController::class, 'unsubscribe'])
     ->whereNumber('id')->middleware(['signed', 'throttle:20,1'])->name('emails.unsubscribe');
 
@@ -202,6 +207,10 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
     // Administration
     Route::middleware('can:manage-settings')->group(function () {
         Route::get('users', [Studio\UserController::class, 'index'])->name('users.index');
+        Route::get('users/import', [Studio\UserImportController::class, 'create'])->name('users.import');
+        Route::get('users/import/template', [Studio\UserImportController::class, 'template'])->name('users.import.template');
+        Route::post('users/import/preview', [Studio\UserImportController::class, 'preview'])->name('users.import.preview');
+        Route::post('users/import', [Studio\UserImportController::class, 'store'])->name('users.import.store');
         Route::get('users/export', [Studio\ExportController::class, 'users'])->name('users.export');
         Route::post('users', [Studio\UserController::class, 'store'])->name('users.store');
         Route::get('users/{user}/edit', [Studio\UserController::class, 'edit'])->name('users.edit');

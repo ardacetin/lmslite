@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EmailTemplateKey;
+use App\Support\EmailDefaults;
 use Illuminate\Database\Eloquent\Model;
 
 class EmailTemplate extends Model
@@ -17,6 +18,14 @@ class EmailTemplate extends Model
     public function getRouteKeyName(): string
     {
         return 'key';
+    }
+
+    /** Templates are created on demand, so a link to one works before the email list was opened. */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        EmailDefaults::ensure();
+
+        return parent::resolveRouteBinding($value, $field);
     }
 
     public function getRouteKey(): string

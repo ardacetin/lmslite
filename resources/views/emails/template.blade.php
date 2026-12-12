@@ -24,7 +24,7 @@
                 </tr></table>
             </td></tr>
             <tr><td style="background:#ffffff;border:1px solid #e5e5e5;border-radius:20px;padding:32px 28px;font-size:15px;line-height:1.65;">
-                <div class="content">{!! $html !!}</div>
+                <div class="content">{!! \App\Support\EmailButtons::apply($html, $brand[600]) !!}</div>
             </td></tr>
             <tr><td style="padding:18px 8px 0;text-align:center;font-size:12px;line-height:1.6;color:#8a8a8a;">
                 {{ setting('site_name') }} · <a href="{{ url('/') }}" style="color:#8a8a8a;">{{ parse_url(url('/'), PHP_URL_HOST) }}</a>
