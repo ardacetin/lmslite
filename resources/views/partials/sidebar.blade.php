@@ -1,6 +1,7 @@
 @php
     $u = auth()->user();
-    $headerPages = \App\Models\Page::inMenu('header');
+    // Top-level header pages; subpages are reached from their parent page.
+    $headerPages = collect(\App\Models\Page::menuTree('header'))->pluck('page');
     $footerPages = \App\Models\Page::inMenu('footer');
 @endphp
 <div class="flex h-full flex-col justify-between gap-4">

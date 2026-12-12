@@ -55,9 +55,11 @@
                 <form id="bulk-form" method="POST" action="{{ route('studio.pages.bulk') }}" class="flex flex-wrap items-center gap-2 border-b border-separator-border px-4 py-3"
                       x-data="{ action: '' }" @submit="if (! action) { $event.preventDefault(); return } if (action === 'delete' && ! confirm(@js(__('Delete the selected pages permanently? This cannot be undone.')))) $event.preventDefault()">
                     @csrf
-                    <x-ui.select name="action" size="small" x-model="action" :placeholder="__('Bulk actions')" class="w-48" :options="$trash
-                        ? ['restore' => __('Restore'), 'delete' => __('Delete permanently')]
-                        : ['publish' => __('Publish'), 'draft' => __('Switch to draft'), 'trash' => __('Move to trash')]" />
+                    <div class="w-52">
+                        <x-ui.select name="action" size="small" x-model="action" :placeholder="__('Bulk actions')" :options="$trash
+                            ? ['restore' => __('Restore'), 'delete' => __('Delete permanently')]
+                            : ['publish' => __('Publish'), 'draft' => __('Switch to draft'), 'trash' => __('Move to trash')]" />
+                    </div>
                     <x-ui.button variant="secondary" size="small">{{ __('Apply') }}</x-ui.button>
                     <span class="ms-auto text-caption-1-regular text-text-tertiary">{{ trans_choice(':count page|:count pages', $rows->count(), ['count' => $rows->count()]) }}</span>
                 </form>
@@ -80,7 +82,7 @@
                             <td class="align-top"><input type="checkbox" name="ids[]" value="{{ $page->id }}" form="bulk-form" class="size-4 accent-accent-600" aria-label="{{ __('Select :title', ['title' => $page->title]) }}"></td>
                             <td class="align-top">
                                 <div class="flex flex-wrap items-center gap-1.5" style="padding-inline-start: {{ $depth * 1.25 }}rem">
-                                    @if ($depth)<span class="text-text-tertiary" aria-hidden="true">{{ str_repeat('— ', 1) }}</span>@endif
+                                    @if ($depth)<span class="text-text-tertiary" aria-hidden="true">—</span>@endif
                                     @if ($trash)
                                         <span class="text-body-semibold text-text-primary">{{ $page->title }}</span>
                                     @else

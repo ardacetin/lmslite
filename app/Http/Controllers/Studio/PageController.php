@@ -216,7 +216,8 @@ class PageController extends Controller
     {
         $data = $this->validated($request, $page);
         $publishAt = $data['published_at'] ?? null;
-        unset($data['published_at']);
+        $password = $data['password'] ?? null;
+        unset($data['published_at'], $data['password']);
 
         $page->fill($data);
         $page->published = $request->input('intent') !== 'draft';
@@ -229,8 +230,8 @@ class PageController extends Controller
             $page->published_at = null;
         }
         $page->noindex = $request->boolean('noindex');
-        if ($page->visibility === 'password' && filled($data['password'] ?? null)) {
-            $page->password = $data['password'];
+        if ($page->visibility === 'password' && filled($password)) {
+            $page->password = $password;
         }
         $page->editor_id = $request->user()->id;
 

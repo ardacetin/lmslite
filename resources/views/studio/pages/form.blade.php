@@ -34,7 +34,8 @@
     <form method="POST" action="{{ $page->exists ? route('studio.pages.update', $page) : route('studio.pages.store') }}" enctype="multipart/form-data"
           class="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]"
           x-data="{ visibility: @js($visibility), date: @js((string) $publishAt), title: @js((string) old('title', $page->title)), slug: @js((string) old('slug', $page->slug)), seo: @js((string) old('seo_title', $page->seo_title)), meta: @js((string) old('meta_description', $page->meta_description)),
-                    get future() { return this.date && new Date(this.date) > new Date() },
+                    now: @js(now()->format('Y-m-d\TH:i')),
+                    get future() { return this.date && this.date > this.now },
                     slugify(v) { return v.toLocaleLowerCase(@js(app()->getLocale())).replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) } }">
         @csrf
         @if ($page->exists) @method('PUT') @endif
@@ -110,7 +111,7 @@
                         <div class="flex items-center gap-2">
                             <x-ui.button name="intent" value="draft" variant="secondary" class="flex-1" formnovalidate>{{ $live ? __('Switch to draft') : __('Save draft') }}</x-ui.button>
                             <x-ui.button name="intent" value="publish" icon="ri-send-plane-line" class="flex-1">
-                                <span x-text="future ? @js(__('Schedule')) : @js($live ? __('Update') : __('Publish'))">{{ $live ? __('Update') : __('Publish') }}</span>
+                                <span x-text="future ? @js(__('Schedule publication')) : @js($live ? __('Update') : __('Publish'))">{{ $live ? __('Update') : __('Publish') }}</span>
                             </x-ui.button>
                         </div>
                         @if ($page->exists)

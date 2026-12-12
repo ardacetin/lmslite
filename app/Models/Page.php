@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasSlug;
+use App\Support\Headings;
 use App\Support\RichText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -218,7 +219,10 @@ class Page extends Model
 
     public function getBodyHtmlAttribute(): string
     {
-        return RichText::sanitize($this->body);
+        $html = RichText::sanitize($this->body);
+
+        // Anchor ids on subheadings and lazy images; the blank template has no title, so its headings stay as written.
+        return $this->template === 'blank' ? $html : Headings::process($html)['html'];
     }
 
     public function getFeaturedImageUrlAttribute(): ?string
