@@ -208,7 +208,7 @@
     "src": "node_modules/remixicon/fonts/remixicon.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BlWYxhw9.css",
+    "file": "assets/app-90d7IpFH.css",
     "name": "app",
     "names": [
       "app.css"
@@ -239,7 +239,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-YRZclMWW.js",
+    "file": "assets/app-D5GO8QOo.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -260,7 +260,7 @@
     ]
   },
   "resources/js/video-player.js": {
-    "file": "assets/video-player--1uSU5RO.js",
+    "file": "assets/video-player-DW1Ane4u.js",
     "name": "video-player",
     "src": "resources/js/video-player.js",
     "isDynamicEntry": true,

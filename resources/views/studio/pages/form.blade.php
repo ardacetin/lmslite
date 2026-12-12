@@ -31,7 +31,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ $page->exists ? route('studio.pages.update', $page) : route('studio.pages.store') }}" enctype="multipart/form-data"
+    <form data-unsaved method="POST" action="{{ $page->exists ? route('studio.pages.update', $page) : route('studio.pages.store') }}" enctype="multipart/form-data"
           class="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]"
           x-data="{ visibility: @js($visibility), date: @js((string) $publishAt), title: @js((string) old('title', $page->title)), slug: @js((string) old('slug', $page->slug)), seo: @js((string) old('seo_title', $page->seo_title)), meta: @js((string) old('meta_description', $page->meta_description)),
                     now: @js(now()->format('Y-m-d\TH:i')),
@@ -71,7 +71,7 @@
             </x-ui.card>
         </div>
 
-        <div class="flex flex-col gap-5">
+        <div class="flex flex-col gap-5 lg:sticky lg:top-20 lg:-m-1 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:p-1 lg:[scrollbar-width:thin]">
             {{-- Publish --}}
             <x-ui.card :title="__('Publish')">
                 <div class="flex flex-col gap-4">
@@ -110,7 +110,7 @@
                     <div class="flex w-full flex-col gap-3">
                         <div class="flex items-center gap-2">
                             <x-ui.button name="intent" value="draft" variant="secondary" class="flex-1" formnovalidate>{{ $live ? __('Switch to draft') : __('Save draft') }}</x-ui.button>
-                            <x-ui.button name="intent" value="publish" icon="ri-send-plane-line" class="flex-1">
+                            <x-ui.button name="intent" value="publish" icon="ri-send-plane-line" class="flex-1" :data-save-shortcut="$live">
                                 <span x-text="future ? @js(__('Schedule publication')) : @js($live ? __('Update') : __('Publish'))">{{ $live ? __('Update') : __('Publish') }}</span>
                             </x-ui.button>
                         </div>
@@ -153,7 +153,7 @@
                         <x-ui.checkbox name="remove_featured_image" :label="__('Remove image')" />
                     @endif
                     <img :src="preview" alt="" class="aspect-video w-full rounded-2lg object-cover" x-show="preview" x-cloak>
-                    <input type="file" name="featured_image" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="{{ __('Featured image') }}"
+                    <input type="file" data-no-preview name="featured_image" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="{{ __('Featured image') }}"
                            @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
                            class="block w-full text-body-2-regular text-text-secondary file:me-3 file:rounded-lg file:border-0 file:bg-background-tertiary-default file:px-3 file:py-1.5 file:text-body-medium file:text-text-primary">
                     <x-ui.hint>{{ __('Shown at the top of the page and when the link is shared. JPG, PNG, WebP or GIF, up to 5 MB.') }}</x-ui.hint>

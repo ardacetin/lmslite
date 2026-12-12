@@ -1,7 +1,7 @@
 <x-layouts.app :title="$course->exists ? $course->title : __('New course')" width="max-w-5xl">
     @include('studio.courses._header', ['active' => 'details'])
 
-    <form method="POST" action="{{ $course->exists ? route('studio.courses.update', $course) : route('studio.courses.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]">
+    <form data-unsaved method="POST" action="{{ $course->exists ? route('studio.courses.update', $course) : route('studio.courses.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]">
         @csrf
         @if ($course->exists) @method('PUT') @endif
         <div class="flex flex-col gap-5">
@@ -13,7 +13,7 @@
                 </div>
             </x-ui.card>
         </div>
-        <div class="flex flex-col gap-5">
+        <div class="flex flex-col gap-5 lg:self-start" data-sticky>
             <x-ui.card>
                 <div class="flex flex-col gap-4">
                     <x-ui.select name="category_id" :label="__('Category')" :options="$categories" :value="$course->category_id" :placeholder="__('None')" />

@@ -2,15 +2,21 @@
 <x-layouts.app :title="$lesson->title.' · '.$course->title" width="max-w-7xl">
     <div class="grid gap-6 lg:grid-cols-[300px_1fr]" x-data="{ outline: false }">
         {{-- Outline --}}
-        <aside class="order-2 lg:order-1">
+        <aside class="lg:order-1">
             <div class="lg:sticky lg:top-20">
                 <x-ui.card :padding="false">
                     <div class="border-b border-separator-border px-4 py-3">
                         <a href="{{ route('courses.show', $course) }}" class="flex items-center gap-1 text-caption-1-medium text-text-tertiary hover:text-text-primary"><i class="ri-arrow-left-line rtl:-scale-x-100"></i>{{ __('Back to course') }}</a>
                         <h2 class="mt-1 line-clamp-2 text-headline-semibold text-text-primary">{{ $course->title }}</h2>
                         @if ($enrollment)<x-ui.progress :value="$enrollment->fresh()->progress" show-value class="mt-3" size="sm" />@endif
+                        <button type="button" class="mt-3 flex w-full items-center justify-between gap-2 rounded-lg bg-background-tertiary-default px-3 py-2 text-body-2-medium text-text-primary lg:hidden"
+                                @click="outline = ! outline" :aria-expanded="outline" aria-controls="lesson-outline">
+                            {{ __('Course contents') }}
+                            <i class="ri-arrow-down-s-line text-[18px] transition-transform duration-300" :class="outline && 'rotate-180'" aria-hidden="true"></i>
+                        </button>
                     </div>
-                    <nav class="max-h-[60vh] overflow-y-auto py-2 lg:max-h-[calc(100vh-14rem)]">
+                    <nav id="lesson-outline" :class="outline || 'max-lg:hidden'" class="relative max-h-[60vh] overflow-y-auto py-2 lg:max-h-[calc(100vh-14rem)]"
+                         x-init="const current = $el.querySelector('[aria-current]'); if (current) $el.scrollTop = current.offsetTop - $el.clientHeight / 2" aria-label="{{ __('Course contents') }}">
                         @foreach ($course->chapters as $chapter)
                             <p class="px-4 pt-3 pb-1 text-caption-1-semibold uppercase tracking-wide text-text-tertiary">{{ $chapter->title }}</p>
                             @foreach ($chapter->lessons as $item)
@@ -20,7 +26,7 @@
                                     $isLocked = $locked($item);
                                     $accessible = ! $isLocked && ($enrollment || $isInstructor || $item->include_in_preview);
                                 @endphp
-                                <a @if($accessible) href="{{ route('lessons.show', [$course, $item]) }}" @endif
+                                <a @if($accessible) href="{{ route('lessons.show', [$course, $item]) }}" @endif @if($current) aria-current="page" @endif
                                    @class(['mx-2 flex items-center gap-2 rounded-lg px-2 py-1.5 text-body-2-medium',
                                            'bg-background-tertiary-default text-text-primary' => $current,
                                            'text-text-secondary hover:bg-background-secondary-hover' => ! $current && $accessible,
@@ -92,8 +98,9 @@
                 </x-ui.card>
             @endif
 
-            {{-- Navigation & completion --}}
-            <div class="flex flex-col-reverse gap-3 border-t border-separator-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+            {{-- Navigation & completion: stays at the bottom of the screen while the lesson is read --}}
+            @if ($previous || $next || $enrollment)
+            <div data-bottom-bar class="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-button-default bg-background-primary-default/90 p-2 shadow-dropdown backdrop-blur">
                 <div>
                     @if ($previous)
                         <x-ui.button :href="route('lessons.show', [$course, $previous])" variant="secondary" icon="ri-arrow-left-line">{{ __('Previous') }}</x-ui.button>
@@ -118,10 +125,11 @@
                     @endif
                 </div>
             </div>
+            @endif
 
             @if ($enrollment)
                 <x-ui.card :title="__('My notes')" :description="__('Private notes, only visible to you.')">
-                    <form method="POST" action="{{ route('lessons.note', [$course, $lesson]) }}" class="flex flex-col gap-3">
+                    <form data-unsaved method="POST" action="{{ route('lessons.note', [$course, $lesson]) }}" class="flex flex-col gap-3">
                         @csrf @method('PUT')
                         <x-ui.textarea name="note" rows="4" :value="$note" :placeholder="__('Write something to remember…')" />
                         <div><x-ui.button variant="secondary" size="small" icon="ri-save-line">{{ __('Save note') }}</x-ui.button></div>

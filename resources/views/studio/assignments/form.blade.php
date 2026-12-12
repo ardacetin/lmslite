@@ -5,7 +5,7 @@
             <x-slot:actions><x-ui.button :href="route('studio.assignment-submissions.index', ['assignment' => $assignment->id, 'status' => 'all'])" variant="secondary" icon="ri-inbox-line">{{ __('Submissions') }}</x-ui.button></x-slot:actions>
         @endif
     </x-ui.page-header>
-    <form method="POST" action="{{ $assignment->exists ? route('studio.assignments.update', $assignment) : route('studio.assignments.store') }}" class="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]">
+    <form data-unsaved method="POST" action="{{ $assignment->exists ? route('studio.assignments.update', $assignment) : route('studio.assignments.store') }}" class="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]">
         @csrf
         @if ($assignment->exists) @method('PUT') @endif
         <div class="flex min-w-0 flex-col gap-5">
@@ -19,7 +19,7 @@
                 <x-ui.textarea name="answer" rows="5" :value="$assignment->answer" />
             </x-ui.card>
         </div>
-        <x-ui.card>
+        <x-ui.card data-sticky class="lg:self-start">
             <div class="flex flex-col gap-4">
                 <x-ui.select name="type" :label="__('Submission type')" :options="\App\Enums\AssignmentType::options()" :value="$assignment->type" />
                 <x-ui.select name="course_id" :label="__('Course')" :options="$courses" :value="$assignment->course_id" :placeholder="__('None')" />

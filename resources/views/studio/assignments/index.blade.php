@@ -8,7 +8,7 @@
     <x-ui.card :padding="false" class="mt-6">
         <form method="GET" class="border-b border-separator-border p-3"><x-ui.input name="q" size="small" icon="ri-search-line" :value="request('q')" :placeholder="__('Search…')" class="sm:w-64" /></form>
         @if ($assignments->isEmpty())
-            <x-ui.empty icon="ri-draft-line" :title="__('No assignments yet')" />
+            <x-ui.empty filterable icon="ri-draft-line" :title="__('No assignments yet')" />
         @else
             <x-ui.table>
                 <x-slot:head><th>{{ __('Title') }}</th><th>{{ __('Type') }}</th><th>{{ __('Course') }}</th><th>{{ __('Submissions') }}</th><th></th></x-slot:head>

@@ -19,7 +19,7 @@
             </dl>
         </x-ui.card>
     @endif
-    <form method="POST" action="{{ route('studio.users.update', $user) }}" class="mt-5">
+    <form data-unsaved method="POST" action="{{ route('studio.users.update', $user) }}" class="mt-5">
         @csrf @method('PUT')
         <x-ui.card :title="__('Roles & access')">
             <div class="flex flex-col gap-4">

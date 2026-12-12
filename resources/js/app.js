@@ -4,6 +4,7 @@ import collapse from '@alpinejs/collapse';
 import sort from '@alpinejs/sort';
 import { registerA11y } from './a11y';
 import richEditor from './rich-editor';
+import { focusFirstError, registerFilePreviews, registerFormHelpers, registerStickySides } from './forms';
 
 Alpine.plugin(focus);
 Alpine.plugin(collapse);
@@ -31,16 +32,35 @@ function reducedMotion() {
     return document.documentElement.classList.contains('a11y-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 registerA11y(Alpine);
+registerFormHelpers();
+registerFilePreviews();
+const onReady = () => {
+    focusFirstError();
+    registerStickySides();
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onReady);
+else onReady();
 
 /* ---------------------------------------------------------------------------
  * Toasts
  * ------------------------------------------------------------------------- */
 Alpine.store('toasts', {
     items: [],
+    // Errors stay until closed; other toasts close after a while unless the pointer is on them.
     push(message, type = 'success') {
         const id = Date.now() + Math.random();
-        this.items.push({ id, message, type });
-        setTimeout(() => this.remove(id), 4500);
+        this.items.push({ id, message, type, timer: null });
+        if (type !== 'error') this.schedule(id);
+    },
+    schedule(id, delay = 5000) {
+        const toast = this.items.find((t) => t.id === id);
+        if (!toast || toast.type === 'error') return;
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => this.remove(id), delay);
+    },
+    hold(id) {
+        const toast = this.items.find((t) => t.id === id);
+        if (toast) clearTimeout(toast.timer);
     },
     remove(id) {
         this.items = this.items.filter((t) => t.id !== id);
@@ -94,7 +114,9 @@ Alpine.data('quizPlayer', (config) => ({
                 this.remaining--;
                 if (this.remaining <= 0) {
                     clearInterval(this.timer);
-                    this.$refs.form.submit();
+                    // requestSubmit (not submit) so the page knows it is leaving and does not warn about unsaved answers.
+                    this.$refs.form.dataset.confirmed = '1';
+                    this.$refs.form.requestSubmit();
                 }
             }, 1000);
         }

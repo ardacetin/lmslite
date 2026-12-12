@@ -1468,5 +1468,18 @@
     "<h2>Who we are</h2><p>:site is an online learning platform. Write here who runs it, why it exists and who it is for.</p><h2>What we offer</h2><ul><li><p>Courses you can follow at your own pace</p></li><li><p>Certificates for completed courses</p></li><li><p>Instructors who answer your questions</p></li></ul><h2>Our goal</h2><p>Describe what you want learners to achieve.</p>": "<h2>Biz kimiz</h2><p>:site bir çevrim içi öğrenme platformudur. Buraya platformu kimin yürüttüğünü, neden var olduğunu ve kimler için olduğunu yazın.</p><h2>Neler sunuyoruz</h2><ul><li><p>Kendi hızınızda takip edebileceğiniz eğitimler</p></li><li><p>Tamamlanan eğitimler için sertifikalar</p></li><li><p>Sorularınızı yanıtlayan eğitmenler</p></li></ul><h2>Hedefimiz</h2><p>Öğrencilerin neler kazanmasını istediğinizi anlatın.</p>",
     "<h2>Get in touch</h2><p>We are happy to answer your questions about courses, certificates and your account.</p><ul><li><p><strong>Email:</strong> :email</p></li><li><p><strong>Phone:</strong> [phone number]</p></li><li><p><strong>Address:</strong> [address]</p></li></ul><p>We usually reply within two working days.</p>": "<h2>Bize ulaşın</h2><p>Eğitimler, sertifikalar ve hesabınızla ilgili sorularınızı yanıtlamaktan memnuniyet duyarız.</p><ul><li><p><strong>E-posta:</strong> :email</p></li><li><p><strong>Telefon:</strong> [telefon numarası]</p></li><li><p><strong>Adres:</strong> [adres]</p></li></ul><p>Genellikle iki iş günü içinde yanıt veririz.</p>",
     "That password is not correct.": "Şifre doğru değil.",
-    "Schedule publication": "Zamanla"
+    "Schedule publication": "Zamanla",
+    "You have unsaved changes.": "Kaydedilmemiş değişiklikleriniz var.",
+    "Remove this course from the program?": "Bu eğitim programdan çıkarılsın mı?",
+    "Remove this member from the program?": "Bu üye programdan çıkarılsın mı?",
+    "Remove this question from the quiz?": "Bu soru quizden çıkarılsın mı?",
+    "Remove this assessment from the batch?": "Bu değerlendirme gruptan çıkarılsın mı?",
+    "Delete this timetable entry?": "Bu ders programı kaydı silinsin mi?",
+    "Delete this time slot?": "Bu zaman aralığı silinsin mi?",
+    "Delete this time off?": "Bu izin silinsin mi?",
+    "Course contents": "Eğitim içeriği",
+    "Show password": "Şifreyi göster",
+    "No results found": "Sonuç bulunamadı",
+    "Try a different search or filter.": "Farklı bir arama ya da filtre deneyin.",
+    "No users yet": "Henüz kullanıcı yok"
 }

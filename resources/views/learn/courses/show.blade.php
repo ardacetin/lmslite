@@ -141,6 +141,22 @@
                     <div class="grid gap-4 sm:grid-cols-2">@foreach ($course->relatedCourses as $related)<x-course-card :course="$related" />@endforeach</div>
                 </section>
             @endif
+
+            {{-- Phones: the main action stays in reach while the page is read (the side card comes after all the content there). --}}
+            @if (($enrollment && $resume) || (! $enrollment && ($canEnroll || ! auth()->check())))
+                <div data-bottom-bar class="sticky bottom-3 z-20 flex items-center gap-3 rounded-2xl border border-border-button-default bg-background-primary-default/90 p-2 ps-4 shadow-dropdown backdrop-blur lg:hidden">
+                    <p class="min-w-0 flex-1 truncate text-body-2-semibold text-text-primary">{{ $course->title }}</p>
+                    @if ($enrollment)
+                        <x-ui.button :href="route('lessons.show', [$course, $resume])" icon="ri-play-fill">{{ $enrollment->progress > 0 ? __('Continue learning') : __('Start learning') }}</x-ui.button>
+                    @elseif ($canEnroll)
+                        <form method="POST" action="{{ route('courses.enroll', $course) }}">@csrf
+                            <x-ui.button icon="ri-user-add-line">{{ __('Enroll now') }}</x-ui.button>
+                        </form>
+                    @else
+                        <x-ui.button :href="route('login')" icon="ri-login-box-line">{{ __('Log in to enroll') }}</x-ui.button>
+                    @endif
+                </div>
+            @endif
         </div>
 
         <aside class="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">

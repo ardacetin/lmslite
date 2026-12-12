@@ -20,7 +20,7 @@
         <x-slot:breadcrumb><x-ui.breadcrumb :items="[__('Homepage') => route('studio.home.index'), $title => null]" /></x-slot:breadcrumb>
     </x-ui.page-header>
 
-    <form method="POST" action="{{ $block->exists ? route('studio.home.blocks.update', $block) : route('studio.home.blocks.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_280px]">
+    <form data-unsaved method="POST" action="{{ $block->exists ? route('studio.home.blocks.update', $block) : route('studio.home.blocks.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_280px]">
         @csrf
         @if ($block->exists) @method('PUT') @else <input type="hidden" name="type" value="{{ $type->value }}"> @endif
         <div class="flex min-w-0 flex-col gap-5">
@@ -77,7 +77,7 @@
             @endif
         </div>
 
-        <x-ui.card>
+        <x-ui.card data-sticky class="lg:self-start">
             <div class="flex flex-col gap-4">
                 <x-ui.switch name="is_active" :checked="$block->is_active" :label="__('Visible')" />
                 <x-ui.select name="background" :label="__('Background')" :value="$block->background" :options="['default' => __('None'), 'muted' => __('Muted background'), 'accent' => __('Accent background')]" />

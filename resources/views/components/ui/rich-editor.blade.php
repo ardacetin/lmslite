@@ -22,16 +22,18 @@
     $sep = 'mx-1 h-5 w-px shrink-0 bg-separator-border';
 @endphp
 <div x-data="richEditor(@js($config))"
-     {{ $attributes->class(['rich-editor flex w-full flex-col overflow-hidden rounded-2lg border bg-background-primary-default', 'border-text-destructive' => $invalid, 'border-border-button-default' => ! $invalid]) }}
+     {{ $attributes->class(['rich-editor flex w-full flex-col overflow-clip rounded-2lg border bg-background-primary-default', 'border-text-destructive' => $invalid, 'border-border-button-default' => ! $invalid]) }}
      :class="{ 'rich-editor--fullscreen': fullscreen }"
      @keydown.escape="fullscreen && toggleFullscreen()"
      @keydown.ctrl.k.prevent="ready && ! source && openPanel('link')"
      @keydown.meta.k.prevent="ready && ! source && openPanel('link')"
      style="--editor-min-height: {{ $minHeight ?: ($rows * 1.6).'rem' }}">
 
+    {{-- Toolbar, panels and messages stay in view under the top bar while the text scrolls. --}}
+    <div class="rich-editor-bar sticky top-14 z-20 flex flex-col rounded-t-2lg bg-background-primary-default">
     {{-- Toolbar --}}
     <div role="toolbar" aria-label="{{ __('Formatting') }}" aria-controls="{{ $id ?? $name }}-content"
-         class="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b border-separator-border bg-background-primary-default/95 p-1.5 backdrop-blur" x-show="ready && ! failed" x-cloak>
+         class="flex flex-wrap items-center gap-0.5 border-b border-separator-border bg-background-primary-default p-1.5" x-show="ready && ! failed" x-cloak>
         <button type="button" class="{{ $btn }}" title="{{ __('Undo') }}" aria-label="{{ __('Undo') }}" @mousedown.prevent @click="run('undo')" :disabled="! can('undo')"><i class="ri-arrow-go-back-line"></i></button>
         <button type="button" class="{{ $btn }}" title="{{ __('Redo') }}" aria-label="{{ __('Redo') }}" @mousedown.prevent @click="run('redo')" :disabled="! can('redo')"><i class="ri-arrow-go-forward-line"></i></button>
         <span class="{{ $sep }}"></span>
@@ -155,6 +157,7 @@
 
     <p x-show="error" x-cloak role="alert" class="border-b border-separator-border bg-background-tertiary-error px-3 py-2 text-body-2-medium text-text-destructive" x-text="error"></p>
     <p x-show="uploading" x-cloak role="status" class="flex items-center gap-2 border-b border-separator-border px-3 py-2 text-body-2-medium text-text-secondary"><i class="ri-loader-4-line animate-spin"></i>{{ __('Uploading image…') }}</p>
+    </div>
 
     {{-- Editing surface --}}
     <div class="relative flex-1">
@@ -172,5 +175,5 @@
         <span x-text="@js(__(':count words')).replace(':count', words)"></span>
     </div>
 
-    <input type="file" x-ref="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="hidden" @change="onFile($event)">
+    <input type="file" x-ref="file" data-no-preview accept="image/jpeg,image/png,image/webp,image/gif" multiple class="hidden" @change="onFile($event)">
 </div>

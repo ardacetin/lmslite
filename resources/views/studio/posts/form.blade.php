@@ -11,7 +11,7 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    <form method="POST" action="{{ $post->exists ? route('studio.posts.update', $post) : route('studio.posts.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]"
+    <form data-unsaved method="POST" action="{{ $post->exists ? route('studio.posts.update', $post) : route('studio.posts.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]"
           x-data="{ title: '', seo: '', meta: '', excerpt: '', read() { const f = this.$el.elements; this.title = f.title.value; this.seo = f.seo_title.value; this.meta = f.meta_description.value; this.excerpt = f.excerpt.value } }"
           x-init="read()" x-on:input="read()">
         @csrf
@@ -58,7 +58,7 @@
                 </div>
             </x-ui.card>
         </div>
-        <div class="flex flex-col gap-5">
+        <div class="flex flex-col gap-5 lg:self-start" data-sticky>
             <x-ui.card>
                 <div class="flex flex-col gap-4">
                     <x-ui.switch name="published" :checked="$post->published" :label="__('Published')" :description="__('Visible on the blog from the publish date.')" />

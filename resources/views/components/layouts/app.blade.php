@@ -12,7 +12,7 @@
     @include('partials.public-nav')
     <main id="main" class="mx-auto w-full {{ $width === 'max-w-6xl' ? 'max-w-7xl' : $width }} flex-1 px-4 pt-24 pb-4 lg:px-8">
         @if ($errors->any() && ! $hideErrors)
-            <x-ui.notification type="error" class="mb-4">{{ __('Please check the form for errors.') }}</x-ui.notification>
+            <x-ui.notification type="error" class="mb-4" data-form-errors>{{ __('Please check the form for errors.') }}</x-ui.notification>
         @endif
         {{ $slot }}
     </main>
@@ -38,7 +38,9 @@
     </div>
 
     <div class="flex min-w-0 flex-1 flex-col">
-        <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-separator-border bg-background-full/85 px-4 backdrop-blur lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
+        <header x-data="{ scrolled: false }" x-init="scrolled = window.scrollY > 8" @scroll.window.throttle.100ms="scrolled = window.scrollY > 8"
+                :class="scrolled ? 'lg:border-separator-border lg:bg-background-full/85 lg:backdrop-blur' : 'lg:border-transparent lg:bg-transparent lg:backdrop-blur-none'"
+                class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-separator-border bg-background-full/85 px-4 backdrop-blur transition-[background-color,border-color] duration-300">
             <button type="button" class="flex size-8 items-center justify-center rounded-lg text-foreground-icon-secondary hover:bg-background-secondary-hover lg:hidden" @click="sidebar = true" aria-label="{{ __('Menu') }}"><i class="ri-menu-line text-[20px]"></i></button>
             <div class="lg:hidden">@include('partials.logo')</div>
             <div class="ms-auto flex items-center gap-1">
@@ -58,7 +60,7 @@
 
         <main id="main" class="mx-auto w-full {{ $width }} flex-1 px-4 pt-2 pb-12 lg:px-8">
             @if ($errors->any() && ! $hideErrors)
-                <x-ui.notification type="error" class="mb-4">{{ __('Please check the form for errors.') }}</x-ui.notification>
+                <x-ui.notification type="error" class="mb-4" data-form-errors>{{ __('Please check the form for errors.') }}</x-ui.notification>
             @endif
             {{ $slot }}
         </main>

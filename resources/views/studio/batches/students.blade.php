@@ -10,7 +10,7 @@
                     <x-ui.button size="small" variant="secondary" icon="ri-award-line" :onclick="'return confirm('.\Illuminate\Support\Js::from(__('Issue batch certificates to the selected learners?')).')'">{{ __('Issue certificates') }}</x-ui.button>
                 </div>
                 @if ($students->isEmpty())
-                    <x-ui.empty icon="ri-user-line" :title="__('No students yet')" />
+                    <x-ui.empty filterable icon="ri-user-line" :title="__('No students yet')" />
                 @else
                     <x-ui.table>
                         <x-slot:head>
