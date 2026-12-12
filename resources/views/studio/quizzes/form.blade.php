@@ -44,7 +44,7 @@
                             <div class="flex justify-end border-t border-separator-border px-4 py-3"><x-ui.button size="small" variant="secondary" icon="ri-save-line">{{ __('Save marks & order') }}</x-ui.button></div>
                         </form>
                         @foreach ($quiz->questions as $question)
-                            <form id="detach-{{ $question->id }}" method="POST" action="{{ route('studio.quizzes.questions.detach', [$quiz, $question]) }}">@csrf @method('DELETE')</form>
+                            <form id="detach-{{ $question->id }}" method="POST" action="{{ route('studio.quizzes.questions.detach', [$quiz, $question]) }}" onsubmit="return confirm(@js(__('Remove this question from the quiz?')))">@csrf @method('DELETE')</form>
                         @endforeach
                     @endif
                 </x-ui.card>
@@ -53,7 +53,7 @@
             @endif
         </div>
 
-        <form method="POST" action="{{ $quiz->exists ? route('studio.quizzes.update', $quiz) : route('studio.quizzes.store') }}">
+        <form data-unsaved method="POST" action="{{ $quiz->exists ? route('studio.quizzes.update', $quiz) : route('studio.quizzes.store') }}">
             @csrf
             @if ($quiz->exists) @method('PUT') @endif
             <x-ui.card :title="__('Settings')">

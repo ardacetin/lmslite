@@ -3,7 +3,7 @@
         <x-slot:breadcrumb><x-ui.breadcrumb :items="[__('Badges') => route('studio.badges.index'), ($badge->exists ? $badge->title : __('New badge')) => null]" /></x-slot:breadcrumb>
     </x-ui.page-header>
     <div class="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]">
-        <form method="POST" action="{{ $badge->exists ? route('studio.badges.update', $badge) : route('studio.badges.store') }}" enctype="multipart/form-data">
+        <form data-unsaved method="POST" action="{{ $badge->exists ? route('studio.badges.update', $badge) : route('studio.badges.store') }}" enctype="multipart/form-data">
             @csrf
             @if ($badge->exists) @method('PUT') @endif
             <x-ui.card>

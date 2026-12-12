@@ -12,7 +12,7 @@
             <div class="sm:w-48"><x-ui.select name="status" size="small" :value="$status" :placeholder="__('All statuses')" :options="['published' => __('Published'), 'scheduled' => __('Scheduled'), 'draft' => __('Draft')]" onchange="this.form.submit()" /></div>
         </form>
         @if ($posts->isEmpty())
-            <x-ui.empty icon="ri-quill-pen-line" :title="__('No posts yet')"><x-ui.button :href="route('studio.posts.create')" icon="ri-add-line">{{ __('New post') }}</x-ui.button></x-ui.empty>
+            <x-ui.empty filterable icon="ri-quill-pen-line" :title="__('No posts yet')"><x-ui.button :href="route('studio.posts.create')" icon="ri-add-line">{{ __('New post') }}</x-ui.button></x-ui.empty>
         @else
             <x-ui.table>
                 <x-slot:head><th>{{ __('Title') }}</th><th>{{ __('Status') }}</th><th>{{ __('Publish date') }}</th><th>{{ __('Views') }}</th><th></th></x-slot:head>

@@ -7,6 +7,9 @@
             <x-ui.input name="q" size="small" icon="ri-search-line" :value="request('q')" :placeholder="__('Search…')" class="sm:w-64" />
             <div class="sm:w-48"><x-ui.select name="role" size="small" :options="\App\Enums\Role::options()" :value="request('role')" :placeholder="__('All roles')" onchange="this.form.submit()" /></div>
         </form>
+        @if ($users->isEmpty())
+            <x-ui.empty filterable icon="ri-user-line" :title="__('No users yet')" />
+        @else
         <x-ui.table>
             <x-slot:head><th>{{ __('User') }}</th><th>{{ __('Roles') }}</th><th>{{ __('Courses') }}</th><th>{{ __('Joined') }}</th><th></th></x-slot:head>
             @foreach ($users as $user)
@@ -19,6 +22,7 @@
                 </tr>
             @endforeach
         </x-ui.table>
+        @endif
     </x-ui.card>
     {{ $users->links() }}
 

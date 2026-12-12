@@ -40,7 +40,7 @@
                 <div class="flex items-center gap-3 border-b border-separator-border px-4 py-2.5 last:border-0">
                     <x-ui.chip :color="$assessment->assessable_type === 'quiz' ? 'purple' : 'cyan'">{{ $assessment->assessable_type === 'quiz' ? __('Quiz') : __('Assignment') }}</x-ui.chip>
                     <span class="min-w-0 flex-1 truncate text-body-medium text-text-primary">{{ $assessment->assessable->title }}</span>
-                    <x-ui.confirm-form :action="route('studio.batch-assessments.destroy', $assessment)" method="DELETE"><x-ui.button variant="ghost" size="small" icon="ri-close-line" icon-only>{{ __('Remove') }}</x-ui.button></x-ui.confirm-form>
+                    <x-ui.confirm-form :action="route('studio.batch-assessments.destroy', $assessment)" method="DELETE" :confirm="__('Remove this assessment from the batch?')"><x-ui.button variant="ghost" size="small" icon="ri-close-line" icon-only>{{ __('Remove') }}</x-ui.button></x-ui.confirm-form>
                 </div>
             @empty
                 <x-ui.empty icon="ri-file-list-3-line" :title="__('No assessments yet')" />
@@ -70,7 +70,7 @@
                         <td class="whitespace-nowrap tabular-nums">{{ $entry->start_time ? substr($entry->start_time, 0, 5).'–'.substr((string) $entry->end_time, 0, 5) : '—' }}</td>
                         <td><x-ui.chip>{{ $entry->typeLabel() }}</x-ui.chip></td>
                         <td>{{ $entry->displayTitle() }} @if($entry->milestone)<x-ui.chip color="orange">{{ __('Milestone') }}</x-ui.chip>@endif</td>
-                        <td class="text-end"><x-ui.confirm-form :action="route('studio.timetable.destroy', $entry)" method="DELETE"><x-ui.button variant="ghost" size="small" icon="ri-delete-bin-line" icon-only>{{ __('Delete') }}</x-ui.button></x-ui.confirm-form></td>
+                        <td class="text-end"><x-ui.confirm-form :action="route('studio.timetable.destroy', $entry)" method="DELETE" :confirm="__('Delete this timetable entry?')"><x-ui.button variant="ghost" size="small" icon="ri-delete-bin-line" icon-only>{{ __('Delete') }}</x-ui.button></x-ui.confirm-form></td>
                     </tr>
                 @endforeach
             </x-ui.table>

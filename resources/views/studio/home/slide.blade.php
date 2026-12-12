@@ -7,7 +7,7 @@
         <x-slot:breadcrumb><x-ui.breadcrumb :items="[__('Homepage') => route('studio.home.index'), $title => null]" /></x-slot:breadcrumb>
     </x-ui.page-header>
 
-    <form method="POST" action="{{ $slide->exists ? route('studio.home.slides.update', $slide) : route('studio.home.slides.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_280px]"
+    <form data-unsaved method="POST" action="{{ $slide->exists ? route('studio.home.slides.update', $slide) : route('studio.home.slides.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_280px]"
           x-data="{ theme: @js(old('theme', $slide->theme)), title: @js(old('title', $slide->title)), subtitle: @js(old('subtitle', $slide->subtitle)), eyebrow: @js(old('eyebrow', $slide->eyebrow)) }">
         @csrf
         @if ($slide->exists) @method('PUT') @endif
@@ -41,7 +41,7 @@
                 </div>
             </x-ui.card>
         </div>
-        <x-ui.card>
+        <x-ui.card data-sticky class="lg:self-start">
             <div class="flex flex-col gap-4">
                 <x-ui.switch name="is_active" :checked="$slide->is_active" :label="__('Visible')" />
                 <x-ui.field :label="__('Color theme')" name="theme">

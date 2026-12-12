@@ -1,6 +1,6 @@
 <x-layouts.app :title="$course->title" width="max-w-5xl">
     @include('studio.courses._header', ['active' => 'settings'])
-    <form method="POST" action="{{ route('studio.courses.settings.update', $course) }}" class="mt-6 flex flex-col gap-5" x-data="{ evaluation: @js((bool) old('evaluation_required', $course->evaluation_required)) }">
+    <form data-unsaved method="POST" action="{{ route('studio.courses.settings.update', $course) }}" class="mt-6 flex flex-col gap-5" x-data="{ evaluation: @js((bool) old('evaluation_required', $course->evaluation_required)) }">
         @csrf @method('PUT')
         <x-ui.card :title="__('Learning')">
             <div class="flex flex-col gap-4">
@@ -43,7 +43,7 @@
             <select name="related[]" multiple size="6" class="w-full rounded-2lg border-0 bg-background-tertiary-default p-2 text-body-regular text-text-primary outline-none">
                 @foreach ($otherCourses as $id => $title)<option value="{{ $id }}" @selected(in_array($id, $rel))>{{ $title }}</option>@endforeach
             </select>
-            <x-slot:footer><x-ui.button icon="ri-save-line">{{ __('Save settings') }}</x-ui.button></x-slot:footer>
         </x-ui.card>
+        <x-ui.form-actions><x-ui.button icon="ri-save-line">{{ __('Save settings') }}</x-ui.button></x-ui.form-actions>
     </form>
 </x-layouts.app>

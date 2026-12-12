@@ -31,7 +31,7 @@
                         @endforelse
                     </ol>
                     @foreach ($program->courses as $course)
-                        <form id="detach-{{ $course->id }}" method="POST" action="{{ route('studio.programs.courses.detach', [$program, $course]) }}">@csrf @method('DELETE')</form>
+                        <form id="detach-{{ $course->id }}" method="POST" action="{{ route('studio.programs.courses.detach', [$program, $course]) }}" onsubmit="return confirm(@js(__('Remove this course from the program?')))">@csrf @method('DELETE')</form>
                     @endforeach
                     <x-slot:footer>
                         <form method="POST" action="{{ route('studio.programs.courses.attach', $program) }}" class="flex w-full gap-2">
@@ -46,7 +46,7 @@
                     <div class="divide-y divide-separator-border">
                         @forelse ($program->members as $member)
                             <div class="flex items-center gap-2 px-4 py-2"><x-ui.avatar :user="$member" size="sm" /><span class="flex-1 text-body-medium">{{ $member->name }}</span>
-                                <x-ui.confirm-form :action="route('studio.programs.members.destroy', [$program, $member])" method="DELETE"><x-ui.button variant="ghost" size="small" icon="ri-close-line" icon-only>{{ __('Remove') }}</x-ui.button></x-ui.confirm-form>
+                                <x-ui.confirm-form :action="route('studio.programs.members.destroy', [$program, $member])" method="DELETE" :confirm="__('Remove this member from the program?')"><x-ui.button variant="ghost" size="small" icon="ri-close-line" icon-only>{{ __('Remove') }}</x-ui.button></x-ui.confirm-form>
                             </div>
                         @empty
                             <p class="px-4 py-6 text-center text-body-regular text-text-tertiary">{{ __('No members yet.') }}</p>
@@ -64,7 +64,7 @@
                 <x-ui.card><x-ui.empty icon="ri-route-line" :title="__('Save the program first')" :description="__('You can add courses after creating the program.')" /></x-ui.card>
             @endif
         </div>
-        <form method="POST" action="{{ $program->exists ? route('studio.programs.update', $program) : route('studio.programs.store') }}" enctype="multipart/form-data">
+        <form data-unsaved method="POST" action="{{ $program->exists ? route('studio.programs.update', $program) : route('studio.programs.store') }}" enctype="multipart/form-data">
             @csrf
             @if ($program->exists) @method('PUT') @endif
             <x-ui.card>

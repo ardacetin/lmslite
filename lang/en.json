@@ -1468,5 +1468,18 @@
     "<h2>Who we are</h2><p>:site is an online learning platform. Write here who runs it, why it exists and who it is for.</p><h2>What we offer</h2><ul><li><p>Courses you can follow at your own pace</p></li><li><p>Certificates for completed courses</p></li><li><p>Instructors who answer your questions</p></li></ul><h2>Our goal</h2><p>Describe what you want learners to achieve.</p>": "<h2>Who we are</h2><p>:site is an online learning platform. Write here who runs it, why it exists and who it is for.</p><h2>What we offer</h2><ul><li><p>Courses you can follow at your own pace</p></li><li><p>Certificates for completed courses</p></li><li><p>Instructors who answer your questions</p></li></ul><h2>Our goal</h2><p>Describe what you want learners to achieve.</p>",
     "<h2>Get in touch</h2><p>We are happy to answer your questions about courses, certificates and your account.</p><ul><li><p><strong>Email:</strong> :email</p></li><li><p><strong>Phone:</strong> [phone number]</p></li><li><p><strong>Address:</strong> [address]</p></li></ul><p>We usually reply within two working days.</p>": "<h2>Get in touch</h2><p>We are happy to answer your questions about courses, certificates and your account.</p><ul><li><p><strong>Email:</strong> :email</p></li><li><p><strong>Phone:</strong> [phone number]</p></li><li><p><strong>Address:</strong> [address]</p></li></ul><p>We usually reply within two working days.</p>",
     "That password is not correct.": "That password is not correct.",
-    "Schedule publication": "Schedule"
+    "Schedule publication": "Schedule",
+    "You have unsaved changes.": "You have unsaved changes.",
+    "Remove this course from the program?": "Remove this course from the program?",
+    "Remove this member from the program?": "Remove this member from the program?",
+    "Remove this question from the quiz?": "Remove this question from the quiz?",
+    "Remove this assessment from the batch?": "Remove this assessment from the batch?",
+    "Delete this timetable entry?": "Delete this timetable entry?",
+    "Delete this time slot?": "Delete this time slot?",
+    "Delete this time off?": "Delete this time off?",
+    "Course contents": "Course contents",
+    "Show password": "Show password",
+    "No results found": "No results found",
+    "Try a different search or filter.": "Try a different search or filter.",
+    "No users yet": "No users yet"
 }

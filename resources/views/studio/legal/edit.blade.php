@@ -18,7 +18,7 @@
         </x-ui.notification>
     @endif
 
-    <form method="POST" action="{{ route('studio.legal.update', $page) }}" class="mt-5">
+    <form data-unsaved method="POST" action="{{ route('studio.legal.update', $page) }}" class="mt-5">
         @csrf
         @method('PUT')
         <x-ui.card>
