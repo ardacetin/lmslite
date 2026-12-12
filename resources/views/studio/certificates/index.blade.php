@@ -10,7 +10,7 @@
             <div class="sm:w-64"><x-ui.select name="course" size="small" :options="$courses" :value="request('course')" :placeholder="__('All courses')" onchange="this.form.submit()" /></div>
         </form>
         @if ($certificates->isEmpty())
-            <x-ui.empty icon="ri-award-line" :title="__('No certificates yet')" />
+            <x-ui.empty filterable icon="ri-award-line" :title="__('No certificates yet')" />
         @else
             <x-ui.table>
                 <x-slot:head><th>{{ __('Learner') }}</th><th>{{ __('For') }}</th><th>{{ __('Issued') }}</th><th>{{ __('Status') }}</th><th></th></x-slot:head>

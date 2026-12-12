@@ -32,7 +32,7 @@
         @endif
 
         @if ((! $submission || $submission->status->value === 'not_graded' || $submission->status->value === 'not_applicable') && $assignment->isOpen())
-            <form method="POST" action="{{ route('assignments.submit', $assignment) }}" enctype="multipart/form-data" class="flex flex-col gap-3">
+            <form data-unsaved method="POST" action="{{ route('assignments.submit', $assignment) }}" enctype="multipart/form-data" class="flex flex-col gap-3">
                 @csrf
                 @if (! empty($lessonId))<input type="hidden" name="lesson_id" value="{{ $lessonId }}">@endif
                 @if ($assignment->type === AssignmentType::Text)

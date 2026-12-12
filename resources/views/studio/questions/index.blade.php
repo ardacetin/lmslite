@@ -8,7 +8,7 @@
             <div class="sm:w-48"><x-ui.select name="type" size="small" :options="\App\Enums\QuestionType::options()" :value="request('type')" :placeholder="__('All types')" onchange="this.form.submit()" /></div>
         </form>
         @if ($questions->isEmpty())
-            <x-ui.empty icon="ri-question-line" :title="__('No questions yet')" />
+            <x-ui.empty filterable icon="ri-question-line" :title="__('No questions yet')" />
         @else
             <x-ui.table>
                 <x-slot:head><th>{{ __('Question') }}</th><th>{{ __('Type') }}</th><th>{{ __('Marks') }}</th><th>{{ __('Used in') }}</th><th></th></x-slot:head>

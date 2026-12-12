@@ -5,7 +5,7 @@
     <x-ui.card :padding="false" class="mt-6">
         <form method="GET" class="border-b border-separator-border p-3"><x-ui.input name="q" size="small" icon="ri-search-line" :value="request('q')" :placeholder="__('Search…')" class="sm:w-64" /></form>
         @if ($batches->isEmpty())
-            <x-ui.empty icon="ri-calendar-schedule-line" :title="__('No batches yet')" />
+            <x-ui.empty filterable icon="ri-calendar-schedule-line" :title="__('No batches yet')" />
         @else
             <x-ui.table>
                 <x-slot:head><th>{{ __('Batch') }}</th><th>{{ __('Dates') }}</th><th>{{ __('Courses') }}</th><th>{{ __('Students') }}</th><th>{{ __('Status') }}</th><th></th></x-slot:head>

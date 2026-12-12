@@ -6,7 +6,7 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    <form method="POST" action="{{ $lesson->exists ? route('studio.lessons.update', $lesson) : route('studio.lessons.store', $chapter) }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]">
+    <form data-unsaved method="POST" action="{{ $lesson->exists ? route('studio.lessons.update', $lesson) : route('studio.lessons.store', $chapter) }}" enctype="multipart/form-data" class="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]">
         @csrf
         @if ($lesson->exists) @method('PUT') @endif
         <div class="flex min-w-0 flex-col gap-5">
@@ -21,7 +21,7 @@
                 <x-ui.textarea name="instructor_notes" rows="4" :value="$lesson->instructor_notes" />
             </x-ui.card>
         </div>
-        <div class="flex flex-col gap-5">
+        <div class="flex flex-col gap-5 lg:self-start" data-sticky>
             <x-ui.card>
                 <div class="flex flex-col gap-4">
                     <x-ui.switch name="include_in_preview" :checked="$lesson->include_in_preview" :label="__('Free preview')" :description="__('Visible without enrolling.')" />

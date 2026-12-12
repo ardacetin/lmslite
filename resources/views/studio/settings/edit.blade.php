@@ -1,6 +1,6 @@
 <x-layouts.app :title="__('Settings')" width="max-w-3xl">
     <x-ui.page-header :title="__('Settings')" :description="__('Site-wide configuration.')" />
-    <form method="POST" action="{{ route('studio.settings.update') }}" enctype="multipart/form-data" class="mt-6 flex flex-col gap-5">
+    <form data-unsaved method="POST" action="{{ route('studio.settings.update') }}" enctype="multipart/form-data" class="mt-6 flex flex-col gap-5">
         @csrf @method('PUT')
         <x-ui.card :title="__('Branding')">
             <div class="flex flex-col gap-4">
@@ -123,7 +123,7 @@
                 <x-ui.input name="certificate_signatory" :label="__('Signatory name')" :value="$values['certificate_signatory']" />
                 <x-ui.input name="certificate_signatory_title" :label="__('Signatory title')" :value="$values['certificate_signatory_title']" />
             </div>
-            <x-slot:footer><x-ui.button icon="ri-save-line">{{ __('Save settings') }}</x-ui.button></x-slot:footer>
         </x-ui.card>
+        <x-ui.form-actions><x-ui.button icon="ri-save-line">{{ __('Save settings') }}</x-ui.button></x-ui.form-actions>
     </form>
 </x-layouts.app>

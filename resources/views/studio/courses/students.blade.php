@@ -24,7 +24,7 @@
         </div>
         @error('email')<x-ui.notification type="error" class="m-3">{{ $message }}</x-ui.notification>@enderror
         @if ($enrollments->isEmpty())
-            <x-ui.empty icon="ri-user-line" :title="__('No students yet')" />
+            <x-ui.empty filterable icon="ri-user-line" :title="__('No students yet')" />
         @else
             <x-ui.table>
                 <x-slot:head><th>{{ __('Student') }}</th><th>{{ __('Progress') }}</th><th>{{ __('Current lesson') }}</th><th>{{ __('Enrolled') }}</th><th></th></x-slot:head>

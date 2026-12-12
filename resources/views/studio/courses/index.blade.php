@@ -13,7 +13,7 @@
             <div class="sm:w-48"><x-ui.select name="status" size="small" :value="request('status')" :placeholder="__('All statuses')" :options="['published' => __('Published'), 'draft' => __('Draft'), 'under_review' => __('Under Review')]" onchange="this.form.submit()" /></div>
         </form>
         @if ($courses->isEmpty())
-            <x-ui.empty icon="ri-book-shelf-line" :title="__('No courses yet')"><x-ui.button :href="route('studio.courses.create')" icon="ri-add-line">{{ __('New course') }}</x-ui.button></x-ui.empty>
+            <x-ui.empty filterable icon="ri-book-shelf-line" :title="__('No courses yet')"><x-ui.button :href="route('studio.courses.create')" icon="ri-add-line">{{ __('New course') }}</x-ui.button></x-ui.empty>
         @else
             <x-ui.table>
                 <x-slot:head><th>{{ __('Course') }}</th><th>{{ __('Status') }}</th><th>{{ __('Lessons') }}</th><th>{{ __('Students') }}</th><th>{{ __('Updated') }}</th><th></th></x-slot:head>

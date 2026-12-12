@@ -1,7 +1,8 @@
 @php use App\Enums\QuestionType; @endphp
 <x-layouts.app :title="$quiz->title" width="max-w-3xl">
     <div x-data="quizPlayer({ total: {{ $questions->count() }}, durationSeconds: {{ $quiz->duration_minutes ? $quiz->duration_minutes * 60 : 'null' }} })">
-        <div class="mb-5 flex items-center justify-between gap-3">
+        <div class="sticky top-14 z-20 -mx-4 mb-5 bg-background-full/90 px-4 pt-2 pb-3 backdrop-blur">
+        <div class="mb-3 flex items-center justify-between gap-3">
             <div>
                 <h1 class="text-title-3-semibold text-text-primary">{{ $quiz->title }}</h1>
                 <p class="text-body-regular text-text-secondary">{{ __('Question') }} <span x-text="index + 1"></span> / {{ $questions->count() }}</p>
@@ -10,9 +11,10 @@
                 <span class="flex items-center gap-1 rounded-lg bg-background-tertiary-default px-2.5 py-1 text-body-semibold tabular-nums" :class="remaining < 60 ? 'text-text-error-primary' : 'text-text-primary'"><i class="ri-timer-line"></i><span x-text="clock"></span></span>
             </template>
         </div>
-        <div class="mb-5 h-1.5 w-full overflow-hidden rounded-full bg-border-button-default"><div class="h-full rounded-full bg-accent-500 transition-[width] duration-300" :style="`width: ${((index + 1) / total) * 100}%`"></div></div>
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-border-button-default"><div class="h-full rounded-full bg-accent-500 transition-[width] duration-300" :style="`width: ${((index + 1) / total) * 100}%`"></div></div>
+        </div>
 
-        <form method="POST" action="{{ route('quizzes.submit', $quiz) }}" x-ref="form" onsubmit="return this.dataset.confirmed === '1' || confirm(@js(__('Submit your answers?')))">
+        <form data-unsaved method="POST" action="{{ route('quizzes.submit', $quiz) }}" x-ref="form" onsubmit="return this.dataset.confirmed === '1' || confirm(@js(__('Submit your answers?')))">
             @csrf
             @if ($returnTo)<input type="hidden" name="return" value="{{ $returnTo }}">@endif
 

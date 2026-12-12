@@ -18,7 +18,7 @@
             },
             init() { this.refresh() }
          }">
-        <form x-ref="form" method="POST" action="{{ route('studio.emails.update', $template) }}" class="flex flex-col gap-5" @input.debounce.600ms="refresh()">
+        <form data-unsaved x-ref="form" method="POST" action="{{ route('studio.emails.update', $template) }}" class="flex flex-col gap-5" @input.debounce.600ms="refresh()">
             @csrf @method('PUT')
             <x-ui.card>
                 <div class="flex flex-col gap-4">

@@ -8,7 +8,7 @@
         <x-slot:breadcrumb><x-ui.breadcrumb :items="[__('Question Bank') => route('studio.questions.index'), ($question->exists ? __('Edit question') : __('New question')) => null]" /></x-slot:breadcrumb>
     </x-ui.page-header>
 
-    <form method="POST" action="{{ $question->exists ? route('studio.questions.update', $question) : route('studio.questions.store') }}" class="mt-6"
+    <form data-unsaved method="POST" action="{{ $question->exists ? route('studio.questions.update', $question) : route('studio.questions.store') }}" class="mt-6"
           x-data="{ type: @js($type), options: @js(array_values($initialOptions)),
                     add() { if (this.options.length < 10) this.options.push({ text: '', is_correct: false, explanation: '' }) },
                     remove(i) { this.options.splice(i, 1) },

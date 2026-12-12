@@ -9,7 +9,7 @@
         $withOptions = collect(\App\Enums\SignupFieldType::cases())->filter->hasOptions()->map->value->values();
         $noPlaceholder = ['consent', 'radio', 'checkboxes', 'date'];
     @endphp
-    <form method="POST" action="{{ $editing ? route('studio.signup-fields.update', $field) : route('studio.signup-fields.store') }}" class="mt-6"
+    <form data-unsaved method="POST" action="{{ $editing ? route('studio.signup-fields.update', $field) : route('studio.signup-fields.store') }}" class="mt-6"
           x-data="{ type: @js($type) }">
         @csrf
         @if ($editing) @method('PUT') @endif
