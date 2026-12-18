@@ -49,12 +49,19 @@ Route::middleware('throttle:20,1')->group(function () {
     Route::get('/invitation/{user}/{hash}', [Learn\InvitationController::class, 'show'])->name('invitation.show');
     Route::post('/invitation/{user}/{hash}', [Learn\InvitationController::class, 'store'])->name('invitation.store');
 });
+// Personal calendar feed for calendar apps, which cannot log in: the secret token is the key.
+Route::get('/calendar/{token}.ics', [Learn\CalendarController::class, 'feed'])
+    ->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:30,1')->name('calendar.feed');
 Route::match(['get', 'post'], '/email/unsubscribe/{id}', [Learn\EmailPreferenceController::class, 'unsubscribe'])
     ->whereNumber('id')->middleware(['signed', 'throttle:20,1'])->name('emails.unsubscribe');
 
 // Learner area. Unverified accounts (when verification is on) are sent to the "check your inbox" page.
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [Learn\DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/calendar', [Learn\CalendarController::class, 'index'])->name('calendar.index');
+    Route::post('/calendar/reset', [Learn\CalendarController::class, 'reset'])->middleware('throttle:10,1')->name('calendar.reset');
+    Route::get('/live-classes/{liveClass}/calendar.ics', [Learn\CalendarController::class, 'liveClass'])->name('calendar.live-class');
 
     Route::post('/courses/{course}/enroll', [Learn\CourseController::class, 'enroll'])->name('courses.enroll');
     Route::delete('/courses/{course}/enroll', [Learn\CourseController::class, 'unenroll'])->name('courses.unenroll');

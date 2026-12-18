@@ -21,7 +21,7 @@
                     <tr>
                         <td><div class="flex items-center gap-2"><x-ui.avatar :user="$s->user" size="sm" />{{ $s->user->name }}</div></td>
                         <td class="text-text-secondary">{{ $s->assignment->title }}</td>
-                        <td class="whitespace-nowrap text-text-secondary">{{ $s->updated_at->diffForHumans() }}</td>
+                        <td class="whitespace-nowrap text-text-secondary">{{ ($s->submitted_at ?? $s->updated_at)->diffForHumans() }} @if ($s->isLate())<x-ui.chip color="orange" class="ms-1">{{ __('Late') }}</x-ui.chip>@endif</td>
                         <td><x-ui.chip :color="$s->status->color()">{{ $s->status->label() }}</x-ui.chip></td>
                         <td class="text-end"><a href="{{ route('studio.assignment-submissions.show', $s) }}" class="text-body-medium text-accent-600 hover:underline">{{ $s->status->value === 'not_graded' ? __('Grade') : __('View') }}</a></td>
                     </tr>

@@ -140,6 +140,7 @@
                             </div>
                             <div class="flex shrink-0 gap-2">
                                 @if ($class->isUpcoming())
+                                    <x-ui.button :href="route('calendar.live-class', $class)" variant="ghost" size="small" icon="ri-calendar-event-line" icon-only>{{ __('Add to calendar') }}</x-ui.button>
                                     @if ($canManage && $class->start_url)<x-ui.button :href="$class->start_url" target="_blank" rel="noopener" variant="secondary" size="small">{{ __('Start') }}</x-ui.button>@endif
                                     @if ($class->join_url)<x-ui.button :href="$class->join_url" target="_blank" rel="noopener" size="small" icon="ri-vidicon-line">{{ __('Join') }}</x-ui.button>@endif
                                 @elseif ($class->recording_url)

@@ -26,7 +26,8 @@
                 <x-ui.switch name="grade_assignment" :checked="$assignment->grade_assignment" :label="__('Graded')" :description="__('Submissions need pass/fail grading.')" />
                 <x-ui.switch name="show_answer" :checked="$assignment->show_answer" :label="__('Show model answer')" />
                 <x-ui.input name="schedule_start" type="datetime-local" :label="__('Opens at')" :value="$assignment->schedule_start?->format('Y-m-d\TH:i')" />
-                <x-ui.input name="schedule_end" type="datetime-local" :label="__('Due at')" :value="$assignment->schedule_end?->format('Y-m-d\TH:i')" />
+                <x-ui.input name="due_at" type="datetime-local" :label="__('Due at')" :hint="__('Work handed in later is still accepted and marked late.')" :value="$assignment->due_at?->format('Y-m-d\TH:i')" />
+                <x-ui.input name="schedule_end" type="datetime-local" :label="__('Closes at')" :hint="__('No submissions are accepted after this time.')" :value="$assignment->schedule_end?->format('Y-m-d\TH:i')" />
             </div>
             <x-slot:footer>
                 @if ($assignment->exists)<button type="submit" form="delete-assignment" class="me-auto text-body-medium text-text-destructive hover:underline">{{ __('Delete') }}</button>@endif

@@ -23,7 +23,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $fillable = ['name', 'username', 'email', 'password', 'headline', 'bio', 'avatar', 'locale', 'is_active', 'email_opt_out', 'show_on_leaderboard'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'calendar_token'];
 
     protected $attributes = ['is_active' => true, 'show_on_leaderboard' => true];
 
@@ -82,6 +82,22 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return $candidate;
+    }
+
+    /** Secret token of the personal calendar feed, created on first use. */
+    public function calendarToken(): string
+    {
+        if (! $this->calendar_token) {
+            $this->resetCalendarToken();
+        }
+
+        return $this->calendar_token;
+    }
+
+    /** Issues a new feed token, so the previous feed link stops working. */
+    public function resetCalendarToken(): void
+    {
+        $this->forceFill(['calendar_token' => Str::random(48)])->save();
     }
 
     public function getRouteKeyName(): string

@@ -4,7 +4,10 @@
     </x-ui.page-header>
     <div class="mt-6 flex flex-col gap-5">
         <x-ui.card :title="__('Instructions')"><div class="prose-lms">{!! $submission->assignment->question_html !!}</div></x-ui.card>
-        <x-ui.card :title="__('Submission')" :description="$submission->updated_at->translatedFormat('d M Y H:i')">
+        <x-ui.card :title="__('Submission')" :description="($submission->submitted_at ?? $submission->updated_at)->translatedFormat('d M Y H:i')">
+            @if ($submission->isLate())
+                <x-slot:actions><x-ui.chip color="orange" icon="ri-time-line">{{ __('Late') }}</x-ui.chip></x-slot:actions>
+            @endif
             @if ($submission->answer)<div class="prose-lms">{!! $submission->answer_html !!}</div>@endif
             @if ($submission->url)<a href="{{ $submission->url }}" target="_blank" rel="noopener nofollow" class="break-all text-accent-600 hover:underline">{{ $submission->url }}</a>@endif
             @if ($submission->attachment_path)

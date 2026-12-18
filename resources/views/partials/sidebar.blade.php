@@ -13,6 +13,7 @@
         <nav class="flex flex-col gap-1 overflow-y-auto [scrollbar-width:none] *:shrink-0">
             @auth
                 @include('partials.nav-item', ['route' => 'dashboard', 'icon' => 'ri-home-5-line', 'label' => __('Dashboard')])
+                @include('partials.nav-item', ['route' => 'calendar.index', 'icon' => 'ri-calendar-line', 'label' => __('Calendar')])
             @endauth
             @include('partials.nav-item', ['route' => 'courses.index', 'pattern' => 'courses.*', 'icon' => 'ri-book-open-line', 'label' => __('Courses')])
             @if ($lmsSettings['show_batches'])

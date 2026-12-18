@@ -76,6 +76,7 @@ class AssignmentController extends Controller
             'status' => $assignment->grade_assignment ? AssignmentStatus::NotGraded : AssignmentStatus::NotApplicable,
             'answer' => $data['answer'] ?? null,
             'url' => $data['url'] ?? null,
+            'submitted_at' => now(),
         ];
 
         if ($request->hasFile('file')) {

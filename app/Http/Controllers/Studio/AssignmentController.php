@@ -77,6 +77,7 @@ class AssignmentController extends Controller
             'answer' => ['nullable', 'string', 'max:50000'],
             'schedule_start' => ['nullable', 'date'],
             'schedule_end' => ['nullable', 'date', 'after:schedule_start'],
+            'due_at' => ['nullable', 'date'],
         ]);
 
         if (! empty($data['course_id']) && ! $request->user()->can('update', Course::find($data['course_id']))) {
