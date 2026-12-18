@@ -22,17 +22,21 @@ class AssignmentController extends Controller
         if ($user->isModerator() || $assignment->isEditableBy($user)) {
             return true;
         }
-        if ($assignment->course_id && $user->enrollments()->where('course_id', $assignment->course_id)->exists()) {
-            return true;
-        }
-        if (Lesson::where('assignment_id', $assignment->id)->whereIn('course_id', $user->enrollments()->select('course_id'))->exists()) {
-            return true;
-        }
-
-        return BatchAssessment::query()
+        $inBatch = fn () => BatchAssessment::query()
             ->where('assessable_type', 'assignment')->where('assessable_id', $assignment->id)
             ->whereIn('batch_id', $user->batchEnrollments()->select('batch_id'))
             ->exists();
+
+        // Inside a lesson, the assignment opens when the lesson is released (drip release).
+        $lessons = Lesson::where('assignment_id', $assignment->id)->whereIn('course_id', $user->enrollments()->select('course_id'))->get();
+        if ($lessons->isNotEmpty()) {
+            return app(ProgressService::class)->anyReleased($user, $lessons) || $inBatch();
+        }
+        if ($assignment->course_id && $user->enrollments()->where('course_id', $assignment->course_id)->exists()) {
+            return true;
+        }
+
+        return $inBatch();
     }
 
     public function show(Request $request, Assignment $assignment)

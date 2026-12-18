@@ -38,6 +38,14 @@
                 </div>
             </div>
         </x-ui.card>
+        <x-ui.card :title="__('Prerequisites')" :description="__('Learners must complete these courses before they can enroll by themselves. Enrolling learners by hand or through a batch skips this check.')">
+            @php $pre = old('prerequisites', $course->prerequisites->pluck('id')->all()); @endphp
+            <select name="prerequisites[]" multiple size="6" aria-label="{{ __('Prerequisites') }}" class="w-full rounded-2lg border-0 bg-background-tertiary-default p-2 text-body-regular text-text-primary outline-none">
+                @foreach ($otherCourses as $id => $title)<option value="{{ $id }}" @selected(in_array($id, $pre))>{{ $title }}</option>@endforeach
+            </select>
+            @error('prerequisites.*')<x-ui.hint error>{{ $message }}</x-ui.hint>@enderror
+            <p class="mt-2 text-caption-1-regular text-text-tertiary">{{ __('Hold Ctrl/Cmd to select several.') }}</p>
+        </x-ui.card>
         <x-ui.card :title="__('Related courses')">
             @php $rel = old('related', $course->relatedCourses->pluck('id')->all()); @endphp
             <select name="related[]" multiple size="6" class="w-full rounded-2lg border-0 bg-background-tertiary-default p-2 text-body-regular text-text-primary outline-none">

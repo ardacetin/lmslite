@@ -23,6 +23,7 @@
                                 @php
                                     $done = $completed->contains($item->id);
                                     $current = $item->id === $lesson->id;
+                                    $itemOpensAt = $opensAt($item);
                                     $isLocked = $locked($item);
                                     $accessible = ! $isLocked && ($enrollment || $isInstructor || $item->include_in_preview);
                                 @endphp
@@ -33,9 +34,13 @@
                                            'cursor-not-allowed text-text-disabled' => ! $accessible])>
                                     <i @class(['text-[16px] leading-none shrink-0',
                                                'ri-checkbox-circle-fill text-state-success-base' => $done,
-                                               'ri-lock-line' => ! $done && ! $accessible,
+                                               'ri-time-line' => ! $done && $itemOpensAt,
+                                               'ri-lock-line' => ! $done && ! $itemOpensAt && ! $accessible,
                                                'ri-circle-line text-foreground-icon-quaternary' => ! $done && $accessible])></i>
-                                    <span class="truncate">{{ $item->title }}</span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate">{{ $item->title }}</span>
+                                        @if ($itemOpensAt)<x-release-label :at="$itemOpensAt" class="block truncate text-caption-1-regular" />@endif
+                                    </span>
                                 </a>
                             @endforeach
                         @endforeach
@@ -104,7 +109,11 @@
 
             {{-- Navigation & completion: stays at the bottom of the screen while the lesson is read --}}
             @if ($previous || $next || $enrollment)
-            @php $packageCompletes = (bool) $lesson->package?->auto_complete; @endphp
+            @php
+                $packageCompletes = (bool) $lesson->package?->auto_complete;
+                // A next lesson that is not released yet shows when it opens instead of a link.
+                $nextOpensAt = $next ? $opensAt($next) : null;
+            @endphp
             <div data-bottom-bar x-data="{ done: false }" @package-completed.window="done = true" class="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-button-default bg-background-primary-default/90 p-2 shadow-dropdown backdrop-blur">
                 <div>
                     @if ($previous)
@@ -123,12 +132,14 @@
                             <span x-show="! done" class="px-2 text-caption-1-regular text-text-tertiary">{{ __('Finish the interactive content to complete this lesson.') }}</span>
                         @elseif (! $lesson->quiz_id && ! $lesson->assignment_id)
                             <x-ui.confirm-form :action="route('lessons.complete', [$course, $lesson])">
-                                @if ($next)<input type="hidden" name="next" value="1">@endif
-                                <x-ui.button icon="ri-check-line">{{ $next ? __('Complete & continue') : __('Mark as complete') }}</x-ui.button>
+                                @if ($next && ! $nextOpensAt)<input type="hidden" name="next" value="1">@endif
+                                <x-ui.button icon="ri-check-line">{{ $next && ! $nextOpensAt ? __('Complete & continue') : __('Mark as complete') }}</x-ui.button>
                             </x-ui.confirm-form>
                         @endif
                     @endif
-                    @if ($next && ($isComplete || ! $enrollment || ! $course->enforce_lesson_completion))
+                    @if ($nextOpensAt)
+                        <x-ui.chip size="subtle" icon="ri-time-line">{{ __('Next lesson') }} · <x-release-label :at="$nextOpensAt" /></x-ui.chip>
+                    @elseif ($next && ($isComplete || ! $enrollment || ! $course->enforce_lesson_completion))
                         <x-ui.button :href="route('lessons.show', [$course, $next])" variant="secondary" iconRight="ri-arrow-right-line">{{ __('Next') }}</x-ui.button>
                     @elseif ($next && $packageCompletes)
                         <x-ui.button x-cloak x-show="done" :href="route('lessons.show', [$course, $next])" iconRight="ri-arrow-right-line">{{ __('Next') }}</x-ui.button>

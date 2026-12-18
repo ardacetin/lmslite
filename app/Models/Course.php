@@ -129,6 +129,12 @@ class Course extends Model
         return $this->belongsToMany(Course::class, 'related_courses', 'course_id', 'related_course_id');
     }
 
+    /** Courses a learner must complete before enrolling in this one by themselves. */
+    public function prerequisites(): BelongsToMany
+    {
+        return $this->belongsToMany(Course::class, 'course_prerequisites', 'course_id', 'prerequisite_id');
+    }
+
     public function quizzes(): HasMany
     {
         return $this->hasMany(Quiz::class);

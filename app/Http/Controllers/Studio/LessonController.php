@@ -105,7 +105,9 @@ class LessonController extends Controller
             'package' => ['nullable', 'file', 'extensions:zip,h5p', 'max:'.self::PACKAGE_MAX_KB],
             'remove_package' => ['nullable', 'boolean'],
             'package_auto_complete' => ['nullable', 'boolean'],
+            ...Lesson::releaseValidation(),
         ]);
+        $data = array_merge($data, Lesson::releaseAttributes($data));
 
         foreach (['quiz_id' => Quiz::class, 'assignment_id' => Assignment::class] as $field => $model) {
             if (! empty($data[$field]) && ! $model::find($data[$field])?->isEditableBy($request->user())) {
@@ -113,7 +115,7 @@ class LessonController extends Controller
             }
         }
 
-        unset($data['attachment'], $data['remove_attachment'], $data['package'], $data['remove_package'], $data['package_auto_complete']);
+        unset($data['attachment'], $data['remove_attachment'], $data['package'], $data['remove_package'], $data['package_auto_complete'], $data['release_mode']);
 
         return $data;
     }

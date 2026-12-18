@@ -8,6 +8,7 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\QuizSubmission;
 use App\Models\User;
+use App\Services\ProgressService;
 use App\Services\QuizGrader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -21,17 +22,21 @@ class QuizController extends Controller
         if ($user->isModerator() || $quiz->isEditableBy($user)) {
             return true;
         }
-        if ($quiz->course_id && $user->enrollments()->where('course_id', $quiz->course_id)->exists()) {
-            return true;
-        }
-        if ($quiz->lessons()->whereIn('course_id', $user->enrollments()->select('course_id'))->exists()) {
-            return true;
-        }
-
-        return BatchAssessment::query()
+        $inBatch = fn () => BatchAssessment::query()
             ->where('assessable_type', 'quiz')->where('assessable_id', $quiz->id)
             ->whereIn('batch_id', $user->batchEnrollments()->select('batch_id'))
             ->exists();
+
+        // Inside a lesson, the quiz opens when the lesson is released (drip release).
+        $lessons = $quiz->lessons()->whereIn('course_id', $user->enrollments()->select('course_id'))->get();
+        if ($lessons->isNotEmpty()) {
+            return app(ProgressService::class)->anyReleased($user, $lessons) || $inBatch();
+        }
+        if ($quiz->course_id && $user->enrollments()->where('course_id', $quiz->course_id)->exists()) {
+            return true;
+        }
+
+        return $inBatch();
     }
 
     public function show(Request $request, Quiz $quiz)

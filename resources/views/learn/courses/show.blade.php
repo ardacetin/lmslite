@@ -65,11 +65,22 @@
                         </button>
                         <ul x-show="open" x-collapse class="pb-2">
                             @foreach ($chapter->lessons as $lesson)
-                                @php $done = $completed->contains($lesson->id); $canOpen = $enrollment || $canEdit || $lesson->include_in_preview; @endphp
+                                @php
+                                    $done = $completed->contains($lesson->id);
+                                    $lessonOpensAt = $opensAt($lesson);
+                                    // Before enrolling, a "days after enrolling" rule has no date yet.
+                                    $releaseDays = ! $enrollment && $lessonOpensAt ? ($lesson->releaseRule()['days'] ?? null) : null;
+                                    $canOpen = ! $lessonOpensAt && ($enrollment || $canEdit || $lesson->include_in_preview);
+                                @endphp
                                 <li>
                                     <a @if($canOpen) href="{{ route('lessons.show', [$course, $lesson]) }}" @endif @class(['flex items-center gap-3 px-4 py-2 text-body-regular', 'text-text-primary hover:bg-background-secondary-hover' => $canOpen, 'text-text-tertiary cursor-default' => ! $canOpen])>
-                                        <i @class(['text-[18px] leading-none', 'ri-checkbox-circle-fill text-state-success-base' => $done, 'ri-play-circle-line text-foreground-icon-tertiary' => ! $done && $canOpen, 'ri-lock-line text-foreground-icon-quaternary' => ! $canOpen])></i>
+                                        <i @class(['text-[18px] leading-none', 'ri-checkbox-circle-fill text-state-success-base' => $done, 'ri-play-circle-line text-foreground-icon-tertiary' => ! $done && $canOpen, 'ri-time-line text-foreground-icon-quaternary' => ! $done && $lessonOpensAt, 'ri-lock-line text-foreground-icon-quaternary' => ! $done && ! $canOpen && ! $lessonOpensAt])></i>
                                         <span class="flex-1 truncate">{{ $lesson->title }}</span>
+                                        @if ($releaseDays)
+                                            <span class="shrink-0 text-caption-1-regular text-text-tertiary">{{ trans_choice(':count day after enrolling|:count days after enrolling', $releaseDays) }}</span>
+                                        @elseif ($lessonOpensAt)
+                                            <x-release-label :at="$lessonOpensAt" class="shrink-0 text-caption-1-regular text-text-tertiary" />
+                                        @endif
                                         @if ($lesson->quiz_id)<x-ui.chip color="purple">{{ __('Quiz') }}</x-ui.chip>@endif
                                         @if ($lesson->assignment_id)<x-ui.chip color="cyan">{{ __('Assignment') }}</x-ui.chip>@endif
                                         @if ($lesson->include_in_preview && ! $enrollment)<x-ui.chip color="green">{{ __('Preview') }}</x-ui.chip>@endif
@@ -197,6 +208,23 @@
                     </ul>
                 </div>
             </x-ui.card>
+
+            @if ($missingPrerequisites->isNotEmpty() && ! $course->upcoming && ! $course->disable_self_learning)
+                <x-ui.card :title="__('Complete these courses first')" :description="__('This course builds on them. You can enroll once you have completed them.')">
+                    <ul class="flex flex-col gap-3">
+                        @foreach ($missingPrerequisites as $prerequisite)
+                            <li class="flex flex-col gap-1.5">
+                                <a href="{{ route('courses.show', $prerequisite) }}" class="flex items-center gap-2 text-body-medium text-text-primary hover:underline"><i class="ri-book-open-line text-foreground-icon-tertiary" aria-hidden="true"></i><span class="truncate">{{ $prerequisite->title }}</span></a>
+                                @if ($prerequisiteProgress->has($prerequisite->id))
+                                    <x-ui.progress :value="$prerequisiteProgress[$prerequisite->id]" size="sm" show-value />
+                                @else
+                                    <span class="text-caption-1-regular text-text-tertiary">{{ __('Not started') }}</span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                </x-ui.card>
+            @endif
 
             @if ($certificate)
                 <x-ui.card>
