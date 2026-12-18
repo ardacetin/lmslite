@@ -113,20 +113,23 @@ Alpine.data('chart', (options) => ({
 Alpine.data('quizPlayer', (config) => ({
     index: 0,
     total: config.total,
-    remaining: config.durationSeconds || null,
+    // Seconds left, worked out by the server from the attempt's start time, so a reload keeps the clock.
+    remaining: config.remainingSeconds ?? null,
     timer: null,
     init() {
-        if (this.remaining) {
-            this.timer = setInterval(() => {
-                this.remaining--;
-                if (this.remaining <= 0) {
-                    clearInterval(this.timer);
-                    // requestSubmit (not submit) so the page knows it is leaving and does not warn about unsaved answers.
-                    this.$refs.form.dataset.confirmed = '1';
-                    this.$refs.form.requestSubmit();
-                }
-            }, 1000);
-        }
+        if (this.remaining === null) return;
+        const deadline = Date.now() + this.remaining * 1000;
+        const tick = () => {
+            this.remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+            if (this.remaining <= 0) {
+                clearInterval(this.timer);
+                // requestSubmit (not submit) so the page knows it is leaving and does not warn about unsaved answers.
+                this.$refs.form.dataset.confirmed = '1';
+                this.$refs.form.requestSubmit();
+            }
+        };
+        tick();
+        if (this.remaining > 0) this.timer = setInterval(tick, 1000);
     },
     get clock() {
         if (this.remaining === null) return '';

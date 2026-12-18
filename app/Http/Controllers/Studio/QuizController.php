@@ -35,7 +35,7 @@ class QuizController extends Controller
     public function store(Request $request)
     {
         $this->authorize('create', Quiz::class);
-        $quiz = Quiz::create($this->validated($request) + ['created_by' => $request->user()->id]);
+        $quiz = Quiz::create($this->validated($request, new Quiz) + ['created_by' => $request->user()->id]);
 
         return redirect()->route('studio.quizzes.edit', $quiz)->with('success', __('Quiz created. Now add questions.'));
     }
@@ -60,7 +60,7 @@ class QuizController extends Controller
     public function update(Request $request, Quiz $quiz)
     {
         $this->authorize('update', $quiz);
-        $quiz->update($this->validated($request));
+        $quiz->update($this->validated($request, $quiz));
 
         return back()->with('success', __('Quiz saved.'));
     }
@@ -113,15 +113,18 @@ class QuizController extends Controller
         return back()->with('success', __('Question removed from quiz.'));
     }
 
-    protected function validated(Request $request): array
+    protected function validated(Request $request, Quiz $quiz): array
     {
+        // The random draw cannot ask for more questions than the quiz has (a new quiz has none yet).
+        $questionCount = $quiz->exists ? $quiz->questions()->count() : 0;
+
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'course_id' => ['nullable', 'exists:courses,id'],
             'max_attempts' => ['required', 'integer', 'min:0', 'max:100'],
             'passing_percentage' => ['required', 'integer', 'min:0', 'max:100'],
             'duration_minutes' => ['nullable', 'integer', 'min:1', 'max:600'],
-            'limit_questions_to' => ['nullable', 'integer', 'min:1'],
+            'limit_questions_to' => ['nullable', 'integer', 'min:1', ...($questionCount ? ['max:'.$questionCount] : [])],
             'marks_to_cut' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'show_answers' => ['boolean'],
             'show_submission_history' => ['boolean'],
@@ -129,6 +132,8 @@ class QuizController extends Controller
             'negative_marking' => ['boolean'],
             'schedule_start' => ['nullable', 'date'],
             'schedule_end' => ['nullable', 'date', 'after:schedule_start'],
+        ], [
+            'limit_questions_to.max' => trans_choice('The quiz has only :count question.|The quiz has only :count questions.', $questionCount),
         ]);
 
         if (! empty($data['course_id']) && ! $request->user()->can('update', Course::find($data['course_id']))) {

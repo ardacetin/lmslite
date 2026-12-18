@@ -148,6 +148,8 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::post('quizzes/{quiz}/questions', [Studio\QuizController::class, 'attachQuestion'])->name('quizzes.questions.attach');
         Route::put('quizzes/{quiz}/questions', [Studio\QuizController::class, 'updateQuestions'])->name('quizzes.questions.update');
         Route::delete('quizzes/{quiz}/questions/{question}', [Studio\QuizController::class, 'detachQuestion'])->name('quizzes.questions.detach');
+        Route::post('quizzes/{quiz}/learners/{user}/extra-attempt', [Studio\QuizSubmissionController::class, 'grantAttempt'])->name('quizzes.attempts.grant');
+        Route::delete('quizzes/{quiz}/learners/{user}/attempts', [Studio\QuizSubmissionController::class, 'resetAttempts'])->name('quizzes.attempts.reset');
         Route::resource('assignments', Studio\AssignmentController::class)->except('show');
 
         // Batches
