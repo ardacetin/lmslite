@@ -1495,7 +1495,7 @@
     "Loading content…": "İçerik yükleniyor…",
     "No results yet": "Henüz sonuç yok",
     "Not started": "Başlanmadı",
-    "Packages run their own code on this site, so only administrators and moderators can upload them.": "Paketler bu sitede kendi kodlarını çalıştırdığı için yalnızca yöneticiler ve moderatörler paket yükleyebilir.",
+    "Packages run their own code on this site, so only instructors, moderators and administrators can upload them.": "Paketler bu sitede kendi kodlarını çalıştırdığı için yalnızca eğitmenler, moderatörler ve yöneticiler paket yükleyebilir.",
     "Remove the package (learner results are deleted too)": "Paketi kaldır (öğrenci sonuçları da silinir)",
     "Replace package": "Paketi değiştir",
     "Reset this learner's result? Their saved progress in the content is deleted.": "Bu öğrencinin sonucu sıfırlansın mı? İçerikteki kayıtlı ilerlemesi silinir.",
