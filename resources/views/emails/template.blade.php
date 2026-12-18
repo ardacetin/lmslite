@@ -29,7 +29,7 @@
             <tr><td style="padding:18px 8px 0;text-align:center;font-size:12px;line-height:1.6;color:#8a8a8a;">
                 {{ setting('site_name') }} · <a href="{{ url('/') }}" style="color:#8a8a8a;">{{ parse_url(url('/'), PHP_URL_HOST) }}</a>
                 @if ($unsubscribeUrl)
-                    <br><a href="{{ $unsubscribeUrl }}" style="color:#8a8a8a;">{{ __('Unsubscribe from reminder and announcement emails') }}</a>
+                    <br><a href="{{ $unsubscribeUrl }}" style="color:#8a8a8a;">{{ $unsubscribeLabel ?? __('Unsubscribe from reminder and announcement emails') }}</a>
                 @endif
             </td></tr>
         </table>

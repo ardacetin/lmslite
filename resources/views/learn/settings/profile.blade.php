@@ -28,6 +28,20 @@
             </form>
         </x-ui.card>
 
+        @if ($lmsSettings['newsletter_enabled'])
+            <x-ui.card :title="__('Newsletter')" :description="__('News from :site, such as new courses, sent to :email.', ['site' => $lmsSettings['site_name'], 'email' => $user->email])">
+                <form method="POST" action="{{ route('settings.newsletter') }}" class="flex flex-wrap items-center justify-between gap-3">
+                    @csrf @method('PUT')
+                    <input type="hidden" name="subscribe" value="{{ $newsletterSubscribed ? 0 : 1 }}">
+                    <span class="flex items-center gap-2 text-body-medium text-text-primary">
+                        <i class="{{ $newsletterSubscribed ? 'ri-checkbox-circle-fill text-status-lime-text' : 'ri-mail-line text-foreground-icon-tertiary' }} text-[18px]" aria-hidden="true"></i>
+                        {{ $newsletterSubscribed ? __('You are subscribed to the newsletter.') : __('You are not subscribed to the newsletter.') }}
+                    </span>
+                    <x-ui.button :variant="$newsletterSubscribed ? 'secondary' : 'primary'" size="small" :icon="$newsletterSubscribed ? 'ri-mail-close-line' : 'ri-mail-add-line'">{{ $newsletterSubscribed ? __('Unsubscribe') : __('Subscribe') }}</x-ui.button>
+                </form>
+            </x-ui.card>
+        @endif
+
         @if ($signupFields->isNotEmpty())
             <x-ui.card :title="__('Additional information')" :description="__('Answers you gave when signing up. Only administrators can see them.')">
                 <form method="POST" action="{{ route('settings.answers.update') }}" class="flex flex-col gap-4">

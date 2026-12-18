@@ -11,6 +11,9 @@
         @endforeach
         <x-ui.input name="password" type="password" :label="__('Password')" autocomplete="new-password" required />
         <x-ui.input name="password_confirmation" type="password" :label="__('Confirm password')" autocomplete="new-password" required />
+        @if ($lmsSettings['newsletter_enabled'])
+            <x-ui.checkbox name="newsletter" value="1" :label="__('Email me about new courses and news (newsletter)')" />
+        @endif
         <x-ui.button class="w-full">{{ __('Sign up') }}</x-ui.button>
         @php $legal = \App\Support\LegalPages::links(); @endphp
         @if ($legal)

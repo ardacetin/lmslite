@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Learn;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
+use App\Services\NewsletterService;
 use App\Support\SignupFields;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +28,7 @@ class SettingsController extends Controller
             'user' => $request->user(),
             'signupFields' => SignupFields::active(),
             'signupAnswers' => SignupFields::answersFor($request->user()),
+            'newsletterSubscribed' => (bool) app(NewsletterService::class)->forUser($request->user())?->isSubscribed(),
         ]);
     }
 

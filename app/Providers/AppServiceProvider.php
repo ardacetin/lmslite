@@ -14,6 +14,7 @@ use App\Models\Lesson;
 use App\Models\LiveClass;
 use App\Models\Quiz;
 use App\Models\User;
+use App\Services\NewsletterService;
 use App\Support\MailSettings;
 use App\Support\Settings;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -39,6 +40,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // A course going live prepares (or sends) the "new course" newsletter, once per course.
+        Course::saved(function (Course $course) {
+            if ($course->published && ($course->wasRecentlyCreated || $course->wasChanged('published'))) {
+                rescue(fn () => app(NewsletterService::class)->courseLaunched($course));
+            }
+        });
+
         Relation::enforceMorphMap([
             'user' => User::class,
             'course' => Course::class,
