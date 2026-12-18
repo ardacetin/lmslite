@@ -61,6 +61,10 @@
 
             <x-video-player :url="$lesson->video_url" :title="$lesson->title" />
 
+            @if ($package = $lesson->package)
+                @include('learn.lessons._package', ['package' => $package, 'attempt' => $packageAttempt, 'tracked' => (bool) auth()->user()])
+            @endif
+
             @if ($lesson->body)
                 <x-ui.card><div class="prose-lms">{!! $lesson->body_html !!}</div></x-ui.card>
             @endif
@@ -100,7 +104,8 @@
 
             {{-- Navigation & completion: stays at the bottom of the screen while the lesson is read --}}
             @if ($previous || $next || $enrollment)
-            <div data-bottom-bar class="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-button-default bg-background-primary-default/90 p-2 shadow-dropdown backdrop-blur">
+            @php $packageCompletes = (bool) $lesson->package?->auto_complete; @endphp
+            <div data-bottom-bar x-data="{ done: false }" @package-completed.window="done = true" class="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-button-default bg-background-primary-default/90 p-2 shadow-dropdown backdrop-blur">
                 <div>
                     @if ($previous)
                         <x-ui.button :href="route('lessons.show', [$course, $previous])" variant="secondary" icon="ri-arrow-left-line">{{ __('Previous') }}</x-ui.button>
@@ -113,6 +118,9 @@
                             <x-ui.confirm-form :action="route('lessons.incomplete', [$course, $lesson])" method="DELETE">
                                 <x-ui.button variant="ghost" size="small">{{ __('Mark as incomplete') }}</x-ui.button>
                             </x-ui.confirm-form>
+                        @elseif ($packageCompletes)
+                            <x-ui.chip x-cloak x-show="done" color="green" size="subtle" icon="ri-check-line">{{ __('Completed') }}</x-ui.chip>
+                            <span x-show="! done" class="px-2 text-caption-1-regular text-text-tertiary">{{ __('Finish the interactive content to complete this lesson.') }}</span>
                         @elseif (! $lesson->quiz_id && ! $lesson->assignment_id)
                             <x-ui.confirm-form :action="route('lessons.complete', [$course, $lesson])">
                                 @if ($next)<input type="hidden" name="next" value="1">@endif
@@ -122,6 +130,8 @@
                     @endif
                     @if ($next && ($isComplete || ! $enrollment || ! $course->enforce_lesson_completion))
                         <x-ui.button :href="route('lessons.show', [$course, $next])" variant="secondary" iconRight="ri-arrow-right-line">{{ __('Next') }}</x-ui.button>
+                    @elseif ($next && $packageCompletes)
+                        <x-ui.button x-cloak x-show="done" :href="route('lessons.show', [$course, $next])" iconRight="ri-arrow-right-line">{{ __('Next') }}</x-ui.button>
                     @endif
                 </div>
             </div>

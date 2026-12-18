@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 class Lesson extends Model
@@ -53,6 +54,12 @@ class Lesson extends Model
     public function assignment(): BelongsTo
     {
         return $this->belongsTo(Assignment::class);
+    }
+
+    /** SCORM or H5P package shown in the lesson. */
+    public function package(): HasOne
+    {
+        return $this->hasOne(ContentPackage::class);
     }
 
     public function progress(): HasMany

@@ -7,6 +7,8 @@ use App\Models\AssignmentSubmission;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\LessonNote;
+use App\Models\PackageAttempt;
+use App\Services\PackageTracker;
 use App\Services\ProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -55,7 +57,10 @@ class LessonController extends Controller
         }
 
         $index = $ordered->search(fn ($l) => $l->id === $lesson->id);
-        $lesson->load('quiz', 'assignment');
+        $lesson->load('quiz', 'assignment', 'package');
+        $packageAttempt = $user && $lesson->package
+            ? PackageAttempt::query()->where('content_package_id', $lesson->package->id)->where('user_id', $user->id)->first()
+            : null;
 
         return view('learn.lessons.show', [
             'course' => $course,
@@ -71,6 +76,8 @@ class LessonController extends Controller
             'assignmentSubmission' => $user && $lesson->assignment ? AssignmentSubmission::where('assignment_id', $lesson->assignment_id)->where('user_id', $user->id)->first() : null,
             'quizSubmissions' => $user && $lesson->quiz ? $lesson->quiz->submissions()->where('user_id', $user->id)->latest()->get() : collect(),
             'locked' => fn (Lesson $l) => $this->progress->isLocked($user, $l, $ordered, $completed),
+            'packageAttempt' => $packageAttempt,
+            'scormData' => $lesson->package?->isScorm() ? app(PackageTracker::class)->scormData($lesson->package, $user, $packageAttempt) : null,
         ]);
     }
 
@@ -93,6 +100,8 @@ class LessonController extends Controller
         abort_if($this->progress->isLocked($request->user(), $lesson), 403);
         // Quiz and assignment lessons are completed by submitting the quiz or the assignment.
         abort_if($lesson->quiz_id || $lesson->assignment_id, 403);
+        // So are lessons whose SCORM / H5P package reports completion.
+        abort_if($lesson->package?->auto_complete, 403);
 
         $this->progress->markComplete($request->user(), $lesson);
 

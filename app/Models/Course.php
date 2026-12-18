@@ -98,6 +98,12 @@ class Course extends Model
         return $this->hasMany(Chapter::class)->orderBy('position');
     }
 
+    protected static function booted(): void
+    {
+        // Lessons go with a cascading foreign key, which skips model events: remove their package files here.
+        static::deleting(fn (self $model) => ContentPackage::query()->whereIn('lesson_id', $model->lessons()->select('id'))->get()->each->delete());
+    }
+
     public function lessons(): HasMany
     {
         return $this->hasMany(Lesson::class);

@@ -4,6 +4,7 @@ import collapse from '@alpinejs/collapse';
 import sort from '@alpinejs/sort';
 import { registerA11y } from './a11y';
 import richEditor from './rich-editor';
+import { h5pPlayer, scormPlayer } from './packages';
 import { focusFirstError, registerFilePreviews, registerFormHelpers, registerStickySides } from './forms';
 
 Alpine.plugin(focus);
@@ -71,6 +72,12 @@ Alpine.store('toasts', {
  * Rich text editor (TipTap) — see rich-editor.js and components/ui/rich-editor.blade.php.
  * ------------------------------------------------------------------------- */
 Alpine.data('richEditor', richEditor);
+
+/* ---------------------------------------------------------------------------
+ * SCORM / H5P lesson packages — see packages.js. The H5P player loads on demand.
+ * ------------------------------------------------------------------------- */
+Alpine.data('scormPlayer', scormPlayer);
+Alpine.data('h5pPlayer', h5pPlayer);
 
 /* ---------------------------------------------------------------------------
  * Charts (ApexCharts) — lazy loaded.

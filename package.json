@@ -36,6 +36,7 @@
         "@tiptap/starter-kit": "^3.35.2",
         "alpinejs": "^3.17.6",
         "apexcharts": "^8.10.0",
+        "h5p-standalone": "^3.8.2",
         "plyr": "^3.8.5",
         "remixicon": "^4.9.1"
     }

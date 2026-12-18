@@ -53,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('access-studio', fn (User $user) => $user->isStaff());
         Gate::define('moderate', fn (User $user) => $user->isModerator());
+        // SCORM / H5P packages carry their own scripts that run on this site, so only moderators and admins add them.
+        Gate::define('upload-packages', fn (User $user) => $user->isModerator());
         Gate::define('teach', fn (User $user) => $user->isInstructor());
         Gate::define('evaluate', fn (User $user) => $user->isEvaluator());
         Gate::define('manage-settings', fn (User $user) => $user->isAdmin());

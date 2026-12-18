@@ -6,13 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\Chapter;
 use App\Models\Lesson;
+use App\Models\PackageAttempt;
 use App\Models\Quiz;
+use App\Services\PackageImporter;
 use App\Services\ProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class LessonController extends Controller
 {
+    /** Largest package accepted, in KB (the server's own upload limit may be lower). */
+    public const PACKAGE_MAX_KB = 512000;
+
     public function create(Request $request, Chapter $chapter)
     {
         $this->authorize('update', $chapter->course);
@@ -31,6 +37,13 @@ class LessonController extends Controller
         $lesson->position = (int) $chapter->lessons()->max('position') + 1;
         $this->handleAttachment($request, $lesson);
         $lesson->save();
+        try {
+            $this->handlePackage($request, $lesson);
+        } catch (ValidationException $e) {
+            // The package was rejected: do not leave a half-made lesson behind.
+            $lesson->delete();
+            throw $e;
+        }
         $course->refreshCounters();
         app(ProgressService::class)->recalculateCourse($course);
 
@@ -54,6 +67,7 @@ class LessonController extends Controller
         }
         $this->handleAttachment($request, $lesson);
         $lesson->save();
+        $this->handlePackage($request, $lesson);
 
         return back()->with('success', __('Lesson saved.'));
     }
@@ -65,6 +79,7 @@ class LessonController extends Controller
         if ($lesson->attachment_path) {
             Storage::disk($lesson->attachmentDisk())->delete($lesson->attachment_path);
         }
+        $lesson->package?->delete();
         $lesson->delete();
         $course->refreshCounters();
         app(ProgressService::class)->recalculateCourse($course);
@@ -84,6 +99,9 @@ class LessonController extends Controller
             'assignment_id' => ['nullable', 'exists:assignments,id'],
             'attachment' => ['nullable', 'file', 'max:51200'],
             'remove_attachment' => ['nullable', 'boolean'],
+            'package' => ['nullable', 'file', 'extensions:zip,h5p', 'max:'.self::PACKAGE_MAX_KB],
+            'remove_package' => ['nullable', 'boolean'],
+            'package_auto_complete' => ['nullable', 'boolean'],
         ]);
 
         foreach (['quiz_id' => Quiz::class, 'assignment_id' => Assignment::class] as $field => $model) {
@@ -92,9 +110,60 @@ class LessonController extends Controller
             }
         }
 
-        unset($data['attachment'], $data['remove_attachment']);
+        unset($data['attachment'], $data['remove_attachment'], $data['package'], $data['remove_package'], $data['package_auto_complete']);
 
         return $data;
+    }
+
+    /** Learners' results in the lesson's SCORM / H5P package. */
+    public function packageResults(Request $request, Lesson $lesson)
+    {
+        $this->authorize('update', $lesson->course);
+        $package = $lesson->package;
+        abort_unless($package, 404);
+
+        $search = trim((string) $request->query('q'));
+        $attempts = $package->attempts()->with('user')
+            ->when($search !== '', fn ($q) => $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
+            ->latest('updated_at')->paginate(25)->withQueryString();
+
+        $summary = $package->attempts()->selectRaw("count(*) as total, sum(case when status in ('completed', 'passed') then 1 else 0 end) as finished, avg(score) as average")->first();
+
+        return view('studio.lessons.package-results', ['lesson' => $lesson, 'course' => $lesson->course, 'package' => $package, 'attempts' => $attempts, 'summary' => $summary, 'search' => $search]);
+    }
+
+    /** Clears one learner's saved state so the package starts over for them (lesson completion is kept). */
+    public function resetAttempt(Lesson $lesson, PackageAttempt $attempt)
+    {
+        $this->authorize('update', $lesson->course);
+        abort_unless($lesson->package && $attempt->content_package_id === $lesson->package->id, 404);
+        $attempt->delete();
+
+        return back()->with('success', __('Result reset.'));
+    }
+
+    /** SCORM / H5P package: upload (replaces the old one and its results), remove, or change its options. */
+    protected function handlePackage(Request $request, Lesson $lesson): void
+    {
+        $autoComplete = $request->boolean('package_auto_complete', true);
+        $canUpload = $request->user()->can('upload-packages');
+
+        if ($request->hasFile('package')) {
+            abort_unless($canUpload, 403);
+            app(PackageImporter::class)->import($request->file('package'), $lesson, $request->user(), $autoComplete);
+
+            return;
+        }
+
+        $package = $lesson->package;
+        if (! $package) {
+            return;
+        }
+        if ($request->boolean('remove_package')) {
+            $package->delete();
+        } elseif ($request->has('package_auto_complete')) {
+            $package->update(['auto_complete' => $autoComplete]);
+        }
     }
 
     protected function handleAttachment(Request $request, Lesson $lesson): void
@@ -123,6 +192,26 @@ class LessonController extends Controller
             ->when(! $user->isModerator(), fn ($q) => $q->where(fn ($w) => $w->where('created_by', $user->id)->orWhere('course_id', $course->id)))
             ->orderBy('title')->pluck('title', 'id');
 
-        return compact('lesson', 'chapter', 'course', 'quizzes', 'assignments');
+        $lesson->loadMissing('package');
+        $packageLimit = min(self::PACKAGE_MAX_KB * 1024, $this->iniBytes(ini_get('upload_max_filesize')), $this->iniBytes(ini_get('post_max_size')));
+        $canUploadPackage = $user->can('upload-packages');
+
+        return compact('lesson', 'chapter', 'course', 'quizzes', 'assignments', 'packageLimit', 'canUploadPackage');
+    }
+
+    protected function iniBytes(string|false $value): int
+    {
+        $value = trim((string) $value);
+        if ($value === '' || $value === '0' || $value === '-1') {
+            return PHP_INT_MAX;
+        }
+        $number = (float) $value;
+
+        return (int) match (strtolower(substr($value, -1))) {
+            'g' => $number * 1024 ** 3,
+            'm' => $number * 1024 ** 2,
+            'k' => $number * 1024,
+            default => $number,
+        };
     }
 }
