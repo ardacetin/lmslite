@@ -37,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', AuthenticateSession::class);
         // One-click unsubscribe (RFC 8058) is POSTed by mail clients without a session;
         // the route is protected by its URL signature instead.
-        $middleware->validateCsrfTokens(except: ['email/unsubscribe/*']);
+        $middleware->validateCsrfTokens(except: ['email/unsubscribe/*', 'newsletter/unsubscribe/*']);
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'api.token' => AuthenticateApiToken::class,

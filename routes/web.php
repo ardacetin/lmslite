@@ -52,6 +52,11 @@ Route::middleware('throttle:20,1')->group(function () {
 // Personal calendar feed for calendar apps, which cannot log in: the secret token is the key.
 Route::get('/calendar/{token}.ics', [Learn\CalendarController::class, 'feed'])
     ->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:30,1')->name('calendar.feed');
+Route::post('/newsletter', [Learn\NewsletterController::class, 'subscribe'])->middleware('throttle:5,1')->name('newsletter.subscribe');
+Route::get('/newsletter/confirm/{token}', [Learn\NewsletterController::class, 'confirm'])
+    ->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:20,1')->name('newsletter.confirm');
+Route::match(['get', 'post'], '/newsletter/unsubscribe/{token}', [Learn\NewsletterController::class, 'unsubscribe'])
+    ->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:20,1')->name('newsletter.unsubscribe');
 Route::match(['get', 'post'], '/email/unsubscribe/{id}', [Learn\EmailPreferenceController::class, 'unsubscribe'])
     ->whereNumber('id')->middleware(['signed', 'throttle:20,1'])->name('emails.unsubscribe');
 
@@ -117,6 +122,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/settings/profile', [Learn\SettingsController::class, 'profile'])->name('settings.profile');
     Route::put('/settings/profile', [Learn\SettingsController::class, 'updateProfile'])->name('settings.profile.update');
+    Route::put('/settings/newsletter', [Learn\NewsletterController::class, 'toggle'])->name('settings.newsletter');
     Route::put('/settings/answers', [Learn\SettingsController::class, 'updateAnswers'])->name('settings.answers.update');
 });
 
@@ -245,6 +251,26 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::post('categories', [Studio\CategoryController::class, 'store'])->name('categories.store');
         Route::put('categories/{category}', [Studio\CategoryController::class, 'update'])->name('categories.update');
         Route::delete('categories/{category}', [Studio\CategoryController::class, 'destroy'])->name('categories.destroy');
+
+        Route::prefix('newsletter')->name('newsletter.')->controller(Studio\NewsletterController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('subscribers', 'subscribers')->name('subscribers');
+            Route::post('subscribers', 'addSubscribers')->name('subscribers.store');
+            Route::get('subscribers.xlsx', 'exportSubscribers')->name('subscribers.export');
+            Route::post('subscribers/{subscriber}/toggle', 'toggleSubscriber')->name('subscribers.toggle');
+            Route::delete('subscribers/{subscriber}', 'destroySubscriber')->name('subscribers.destroy');
+            Route::get('settings', 'settings')->name('settings');
+            Route::put('settings', 'updateSettings')->name('settings.update');
+            Route::post('preview', 'preview')->name('preview');
+            Route::get('campaigns/create', 'create')->name('create');
+            Route::post('campaigns', 'store')->name('store');
+            Route::get('campaigns/{campaign}', 'show')->name('show');
+            Route::get('campaigns/{campaign}/edit', 'edit')->name('edit');
+            Route::put('campaigns/{campaign}', 'update')->name('update');
+            Route::delete('campaigns/{campaign}', 'destroy')->name('destroy');
+            Route::post('campaigns/{campaign}/cancel', 'cancel')->name('cancel');
+            Route::post('campaigns/{campaign}/process', 'process')->middleware('throttle:20,1')->name('process');
+        });
     });
 
     // Administration

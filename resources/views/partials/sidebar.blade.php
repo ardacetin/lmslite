@@ -75,6 +75,7 @@
 
                 @can('moderate')
                     @include('partials.nav-item', ['route' => 'studio.posts.index', 'pattern' => 'studio.posts.*', 'icon' => 'ri-quill-pen-line', 'label' => __('Blog Posts')])
+                    @include('partials.nav-item', ['route' => 'studio.newsletter.index', 'pattern' => 'studio.newsletter.*', 'icon' => 'ri-mail-send-line', 'label' => __('Newsletter')])
                 @endcan
                 @can('manage-settings')
                     @include('partials.nav-item', ['route' => 'studio.pages.index', 'pattern' => 'studio.pages.*', 'icon' => 'ri-pages-line', 'label' => __('Pages')])

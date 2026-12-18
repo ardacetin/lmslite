@@ -81,7 +81,7 @@ class LifecycleMailer
     }
 
     /** URL generator rooted at the configured site address, never at the request's host headers. */
-    protected function siteUrls(): UrlGenerator
+    public function siteUrls(): UrlGenerator
     {
         $url = clone app('url');
         if ($root = setting('site_url')) {
@@ -390,7 +390,7 @@ class LifecycleMailer
     }
 
     /** Rich text HTML as escaped Markdown text that keeps its paragraphs and line breaks. */
-    protected function plainText(string $html): string
+    public function plainText(string $html): string
     {
         $html = preg_replace('#<br\s*/?>#i', "\n", $html);
         $html = preg_replace('#</(p|h[1-6]|li|blockquote|tr|div|figure)>#i', "$0\n\n", $html);
@@ -400,7 +400,7 @@ class LifecycleMailer
     }
 
     /** Neutralise Markdown/HTML in user-provided values (names, titles). */
-    protected function escape(string $value): string
+    public function escape(string $value): string
     {
         // ":" too, so a URL inside a name is not auto-linked.
         return preg_replace('/([\\\\`*_\[\]<>#|!:])/', '\\\\$1', $value);
