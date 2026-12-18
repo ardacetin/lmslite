@@ -20,15 +20,15 @@ class Course extends Model
         'title', 'slug', 'short_introduction', 'description', 'image', 'video_link', 'category_id', 'tags',
         'status', 'published', 'published_at', 'featured', 'upcoming', 'enforce_lesson_completion',
         'disable_self_learning', 'enable_certification', 'evaluation_required', 'evaluator_id', 'created_by',
-        'show_instructors', 'show_lesson_count', 'show_learner_count', 'show_rating', 'ratings_open', 'reviews_open', 'show_reviews',
+        'show_instructors', 'show_lesson_count', 'show_learner_count', 'show_rating', 'ratings_open', 'reviews_open', 'show_reviews', 'questions_open',
     ];
 
-    /** What the course page shows, and whether it takes star ratings and written reviews. Everything is on by default. */
-    public const DISPLAY_OPTIONS = ['show_instructors', 'show_lesson_count', 'show_learner_count', 'show_rating', 'ratings_open', 'reviews_open', 'show_reviews'];
+    /** What the course page shows, and whether it takes star ratings, written reviews and lesson questions. Everything is on by default. */
+    public const DISPLAY_OPTIONS = ['show_instructors', 'show_lesson_count', 'show_learner_count', 'show_rating', 'ratings_open', 'reviews_open', 'show_reviews', 'questions_open'];
 
     protected $attributes = [
         'show_instructors' => true, 'show_lesson_count' => true, 'show_learner_count' => true,
-        'show_rating' => true, 'ratings_open' => true, 'reviews_open' => true, 'show_reviews' => true,
+        'show_rating' => true, 'ratings_open' => true, 'reviews_open' => true, 'show_reviews' => true, 'questions_open' => true,
     ];
 
     protected function casts(): array
@@ -122,6 +122,16 @@ class Course extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(CourseReview::class)->latest();
+    }
+
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(CourseAnnouncement::class)->latest()->latest('id');
+    }
+
+    public function lessonQuestions(): HasMany
+    {
+        return $this->hasMany(LessonQuestion::class);
     }
 
     public function relatedCourses(): BelongsToMany

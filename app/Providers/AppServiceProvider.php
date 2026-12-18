@@ -7,6 +7,7 @@ use App\Models\Assignment;
 use App\Models\Batch;
 use App\Models\Certificate;
 use App\Models\Course;
+use App\Models\CourseAnnouncement;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LiveClass;
@@ -44,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
             'live_class' => LiveClass::class,
             'certificate' => Certificate::class,
             'enrollment' => Enrollment::class,
+            'course_announcement' => CourseAnnouncement::class,
         ]);
 
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());

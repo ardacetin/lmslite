@@ -6,6 +6,7 @@ use App\Enums\EmailTemplateKey;
 use App\Mail\TemplateMail;
 use App\Models\Certificate;
 use App\Models\Course;
+use App\Models\CourseAnnouncement;
 use App\Models\EmailLog;
 use App\Models\EmailTemplate;
 use App\Models\Enrollment;
@@ -105,6 +106,36 @@ class LifecycleMailer
             'course_url' => route('courses.show', $enrollment->course),
             'certificate_url' => $certificate ? '['.__('View your certificate').']('.route('certificates.show', $certificate).')' : '',
         ], $enrollment);
+    }
+
+    /**
+     * Email a new announcement to the course's learners, except those who unsubscribed and the author.
+     * Returns the number of emails sent.
+     */
+    public function courseAnnouncement(CourseAnnouncement $announcement): int
+    {
+        if (! setting('mail_enabled') || ! $this->template(EmailTemplateKey::CourseAnnouncement)->enabled) {
+            return 0;
+        }
+        $announcement->loadMissing('course');
+        $vars = [
+            'course' => $announcement->course->title,
+            'announcement_title' => $this->escape($announcement->title),
+            'announcement' => $this->plainText($announcement->body),
+            'announcement_url' => $announcement->url(),
+        ];
+        $sent = 0;
+
+        $announcement->course->students()
+            ->where('users.is_active', true)->where('users.email_opt_out', false)
+            ->when($announcement->user_id, fn ($q, $author) => $q->whereKeyNot($author))
+            ->chunkById(100, function ($users) use ($announcement, $vars, &$sent) {
+                foreach ($users as $user) {
+                    $sent += (int) $this->send(EmailTemplateKey::CourseAnnouncement, $user, $vars, $announcement);
+                }
+            });
+
+        return $sent;
     }
 
     /** Run the time-based emails. Returns the number of emails sent. */
@@ -242,6 +273,9 @@ class LifecycleMailer
             'certificate_url' => '',
             'email' => $this->escape($user->email),
             'set_password_url' => '',
+            'announcement_title' => '',
+            'announcement' => '',
+            'announcement_url' => '',
         ], array_map(fn ($v) => (string) $v, $vars));
         if (isset($vars['course'])) {
             $values['course'] = $this->escape($vars['course']);
@@ -278,6 +312,16 @@ class LifecycleMailer
         return Course::published()->where('upcoming', false)->orderByDesc('enrollments_count')->take(3)->get()
             ->map(fn ($c) => '- ['.$this->escape($c->title).']('.route('courses.show', $c).')')
             ->implode("\n");
+    }
+
+    /** Rich text HTML as escaped Markdown text that keeps its paragraphs and line breaks. */
+    protected function plainText(string $html): string
+    {
+        $html = preg_replace('#<br\s*/?>#i', "\n", $html);
+        $html = preg_replace('#</(p|h[1-6]|li|blockquote|tr|div|figure)>#i', "$0\n\n", $html);
+        $lines = explode("\n", html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5));
+
+        return trim(preg_replace("/\n{3,}/", "\n\n", implode("\n", array_map(fn ($line) => $this->escape(trim($line)), $lines))));
     }
 
     /** Neutralise Markdown/HTML in user-provided values (names, titles). */

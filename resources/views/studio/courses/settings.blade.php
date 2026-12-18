@@ -7,6 +7,7 @@
                 <x-ui.switch name="enforce_lesson_completion" :checked="$course->enforce_lesson_completion" :label="__('Enforce lesson order')" :description="__('Learners must complete lessons in sequence.')" />
                 <x-ui.switch name="disable_self_learning" :checked="$course->disable_self_learning" :label="__('Disable self enrollment')" :description="__('Learners can only join through a batch or be added by an instructor.')" />
                 <x-ui.switch name="upcoming" :checked="$course->upcoming" :label="__('Upcoming')" :description="__('Show the course as coming soon; enrollment is closed.')" />
+                <x-ui.switch name="questions_open" :checked="$course->questions_open" :label="__('Enable lesson Q&A')" :description="__('Enrolled learners can ask questions under each lesson and reply to each other.')" />
                 @if (auth()->user()->isModerator())
                     <x-ui.switch name="featured" :checked="$course->featured" :label="__('Featured')" :description="__('Highlight this course in listings.')" />
                 @endif

@@ -83,6 +83,7 @@ class CourseController extends Controller
             'prerequisiteProgress' => $user && $missingPrerequisites->isNotEmpty()
                 ? $user->enrollments()->whereIn('course_id', $missingPrerequisites->pluck('id'))->pluck('progress', 'course_id')
                 : collect(),
+            'announcements' => $user?->can('viewAnnouncements', $course) ? $course->announcements()->with('author')->take(3)->get() : null,
         ]);
     }
 

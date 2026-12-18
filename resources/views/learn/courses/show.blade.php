@@ -50,6 +50,28 @@
                 <img src="{{ $course->image_url }}" alt="" class="aspect-video w-full rounded-2xl border border-border-button-default object-cover">
             @endif
 
+            {{-- Only the course team and enrolled learners get $announcements. --}}
+            @if ($announcements && ($announcements->isNotEmpty() || $canEdit))
+                <x-ui.card :title="__('Announcements')">
+                    <x-slot:actions>
+                        @if ($canEdit)<x-ui.button :href="route('studio.courses.announcements.create', $course)" variant="secondary" size="small" icon="ri-add-line">{{ __('New announcement') }}</x-ui.button>@endif
+                        @if ($announcements->isNotEmpty())<x-ui.button :href="route('courses.announcements', $course)" variant="ghost" size="small" iconRight="ri-arrow-right-line">{{ __('View all') }}</x-ui.button>@endif
+                    </x-slot:actions>
+                    @forelse ($announcements as $announcement)
+                        <a href="{{ $announcement->url() }}" class="-mx-2 flex items-start gap-3 rounded-lg px-2 py-2 hover:bg-background-secondary-hover">
+                            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-status-yellow-background text-status-yellow-text"><i class="ri-megaphone-line"></i></span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body-medium text-text-primary">{{ $announcement->title }}</span>
+                                <span class="line-clamp-2 text-body-2-regular text-text-secondary">{{ \Illuminate\Support\Str::limit(\App\Support\RichText::text($announcement->body), 180) }}</span>
+                                <span class="text-caption-1-regular text-text-tertiary">{{ $announcement->created_at->translatedFormat('d M Y') }}</span>
+                            </span>
+                        </a>
+                    @empty
+                        <p class="text-body-regular text-text-tertiary">{{ __('No announcements yet.') }}</p>
+                    @endforelse
+                </x-ui.card>
+            @endif
+
             @if ($course->description)
                 <x-ui.card :title="__('About this course')">
                     <div class="prose-lms">{!! Markdown::render($course->description) !!}</div>

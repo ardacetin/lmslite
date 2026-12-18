@@ -47,6 +47,12 @@ class EmailDefaults
                 'delay_days' => null,
                 'max_sends' => null,
             ],
+            EmailTemplateKey::CourseAnnouncement->value => [
+                'subject' => '{{course}}: {{announcement_title}}',
+                'body' => "Merhaba **{{name}}**,\n\n**{{course}}** eğitiminde yeni bir duyuru var.\n\n### {{announcement_title}}\n\n{{announcement}}\n\n[Duyuruyu görüntüle]({{announcement_url}})",
+                'delay_days' => null,
+                'max_sends' => null,
+            ],
         ];
     }
 

@@ -29,5 +29,8 @@
         ['label' => __('Curriculum'), 'href' => route('studio.courses.curriculum', $course), 'active' => $active === 'curriculum'],
         ['label' => __('Settings'), 'href' => route('studio.courses.settings', $course), 'active' => $active === 'settings'],
         ['label' => __('Students'), 'href' => route('studio.courses.students', $course), 'active' => $active === 'students', 'count' => $course->enrollments_count],
+        ['label' => __('Announcements'), 'href' => route('studio.courses.announcements.index', $course), 'active' => $active === 'announcements'],
+        ['label' => __('Q&A'), 'href' => route('studio.courses.questions', $course), 'active' => $active === 'questions',
+            'count' => ($unanswered = $course->lessonQuestions()->unanswered()->count()) ? $unanswered : null],
     ]" />
 @endif

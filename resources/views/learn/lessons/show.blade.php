@@ -157,6 +157,10 @@
                     </form>
                 </x-ui.card>
             @endif
+
+            @if ($canDiscuss)
+                @include('learn.lessons._questions')
+            @endif
         </article>
     </div>
 </x-layouts.app>

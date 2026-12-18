@@ -7,6 +7,7 @@ use App\Models\AssignmentSubmission;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\LessonNote;
+use App\Models\LessonQuestion;
 use App\Models\PackageAttempt;
 use App\Services\PackageTracker;
 use App\Services\ProgressService;
@@ -68,6 +69,8 @@ class LessonController extends Controller
             ? PackageAttempt::query()->where('content_package_id', $lesson->package->id)->where('user_id', $user->id)->first()
             : null;
 
+        $canDiscuss = $user?->can('discuss', $course) ?? false;
+
         return view('learn.lessons.show', [
             'course' => $course,
             'lesson' => $lesson,
@@ -85,6 +88,10 @@ class LessonController extends Controller
             'opensAt' => fn (Lesson $l) => $this->progress->availableAt($user, $l, $enrollment ?? false),
             'packageAttempt' => $packageAttempt,
             'scormData' => $lesson->package?->isScorm() ? app(PackageTracker::class)->scormData($lesson->package, $user, $packageAttempt) : null,
+            'canDiscuss' => $canDiscuss,
+            'questions' => $canDiscuss
+                ? LessonQuestion::query()->where('lesson_id', $lesson->id)->with('user', 'replies.user')->latest()->latest('id')->paginate(15, pageName: 'questions')
+                : null,
         ]);
     }
 

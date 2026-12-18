@@ -19,6 +19,7 @@ Route::post('/locale', [Learn\SettingsController::class, 'locale'])->name('local
 
 Route::get('/courses', [Learn\CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course}', [Learn\CourseController::class, 'show'])->name('courses.show');
+Route::get('/courses/{course}/announcements', [Learn\AnnouncementController::class, 'index'])->middleware(['auth', 'verified'])->name('courses.announcements');
 Route::get('/courses/{course}/learn', [Learn\LessonController::class, 'resume'])->name('courses.learn');
 Route::get('/courses/{course}/learn/{lesson:slug}', [Learn\LessonController::class, 'show'])->scopeBindings()->name('lessons.show');
 Route::get('/courses/{course}/learn/{lesson:slug}/attachment', [Learn\LessonController::class, 'attachment'])->scopeBindings()->name('lessons.attachment');
@@ -65,7 +66,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/courses/{course}/learn/{lesson:slug}/note', [Learn\LessonController::class, 'note'])->name('lessons.note');
         Route::post('/courses/{course}/learn/{lesson:slug}/package-progress', [Learn\PackageController::class, 'track'])
             ->middleware('throttle:120,1')->name('lessons.package.track');
+        Route::post('/courses/{course}/learn/{lesson:slug}/questions', [Learn\LessonQuestionController::class, 'store'])
+            ->middleware('throttle:10,1,lesson-questions')->name('lessons.questions.store');
     });
+
+    // Lesson questions and answers
+    Route::put('/questions/{question}', [Learn\LessonQuestionController::class, 'update'])->name('questions.update');
+    Route::delete('/questions/{question}', [Learn\LessonQuestionController::class, 'destroy'])->name('questions.destroy');
+    Route::post('/questions/{question}/resolve', [Learn\LessonQuestionController::class, 'resolve'])->name('questions.resolve');
+    Route::post('/questions/{question}/replies', [Learn\LessonQuestionController::class, 'reply'])->middleware('throttle:10,1,lesson-questions')->name('questions.replies.store');
+    Route::put('/question-replies/{reply}', [Learn\LessonQuestionController::class, 'updateReply'])->name('question-replies.update');
+    Route::delete('/question-replies/{reply}', [Learn\LessonQuestionController::class, 'destroyReply'])->name('question-replies.destroy');
 
     Route::get('/quizzes/{quiz}', [Learn\QuizController::class, 'show'])->name('quizzes.show');
     Route::get('/quizzes/{quiz}/attempt', [Learn\QuizController::class, 'attempt'])->name('quizzes.attempt');
@@ -128,6 +139,13 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::get('courses/{course}/students/export', [Studio\ExportController::class, 'courseStudents'])->name('courses.students.export');
         Route::get('courses/{course}/report.xlsx', [Studio\ExportController::class, 'courseReportExcel'])->name('courses.report.excel');
         Route::get('courses/{course}/report.pdf', [Studio\ExportController::class, 'courseReportPdf'])->name('courses.report.pdf');
+        Route::get('courses/{course}/announcements', [Studio\AnnouncementController::class, 'index'])->name('courses.announcements.index');
+        Route::get('courses/{course}/announcements/create', [Studio\AnnouncementController::class, 'create'])->name('courses.announcements.create');
+        Route::post('courses/{course}/announcements', [Studio\AnnouncementController::class, 'store'])->name('courses.announcements.store');
+        Route::get('announcements/{announcement}/edit', [Studio\AnnouncementController::class, 'edit'])->name('announcements.edit');
+        Route::put('announcements/{announcement}', [Studio\AnnouncementController::class, 'update'])->name('announcements.update');
+        Route::delete('announcements/{announcement}', [Studio\AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+        Route::get('courses/{course}/questions', [Studio\LessonQuestionController::class, 'index'])->name('courses.questions');
 
         Route::post('courses/{course}/chapters', [Studio\ChapterController::class, 'store'])->name('chapters.store');
         Route::put('chapters/{chapter}', [Studio\ChapterController::class, 'update'])->name('chapters.update');

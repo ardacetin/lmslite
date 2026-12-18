@@ -12,6 +12,7 @@ enum EmailTemplateKey: string
     case EnrollNudge = 'enroll_nudge';
     case CourseReminder = 'course_reminder';
     case CourseCompleted = 'course_completed';
+    case CourseAnnouncement = 'course_announcement';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum EmailTemplateKey: string
             self::EnrollNudge => __('Course enrollment nudge'),
             self::CourseReminder => __('Unfinished course reminder'),
             self::CourseCompleted => __('Congratulations on completion'),
+            self::CourseAnnouncement => __('Course announcement'),
         };
     }
 
@@ -34,6 +36,7 @@ enum EmailTemplateKey: string
             self::EnrollNudge => 'purple',
             self::CourseReminder => 'orange',
             self::CourseCompleted => 'green',
+            self::CourseAnnouncement => 'yellow',
         };
     }
 
@@ -46,13 +49,14 @@ enum EmailTemplateKey: string
             self::EnrollNudge => __('Sent when a learner has not enrolled in any course a few days after signing up.'),
             self::CourseReminder => __('Sent when a learner has not made progress in a started course for a while.'),
             self::CourseCompleted => __('Sent when a learner completes a course.'),
+            self::CourseAnnouncement => __('Sent to the learners of a course when the course team posts an announcement and chooses to email it.'),
         };
     }
 
-    /** Marketing-style emails honour the learner's unsubscribe choice. */
+    /** Marketing-style emails and announcements honour the learner's unsubscribe choice. */
     public function respectsOptOut(): bool
     {
-        return in_array($this, [self::EnrollNudge, self::CourseReminder], true);
+        return in_array($this, [self::EnrollNudge, self::CourseReminder, self::CourseAnnouncement], true);
     }
 
     /** Account emails that must always go out; they have no on/off switch. */
@@ -63,7 +67,7 @@ enum EmailTemplateKey: string
 
     public function isScheduled(): bool
     {
-        return $this->respectsOptOut();
+        return in_array($this, [self::EnrollNudge, self::CourseReminder], true);
     }
 
     /** @return array<string, string> placeholder => description */
@@ -78,6 +82,7 @@ enum EmailTemplateKey: string
             self::EnrollNudge => $base + ['popular_courses' => __('List of popular courses')],
             self::CourseReminder => $base + ['course' => __('Course title'), 'course_url' => __('Continue link'), 'progress' => __('Progress (%)')],
             self::CourseCompleted => $base + ['course' => __('Course title'), 'course_url' => __('Course link'), 'certificate_url' => __('Certificate link (empty if none)')],
+            self::CourseAnnouncement => $base + ['course' => __('Course title'), 'announcement_title' => __('Announcement title'), 'announcement' => __('Announcement text'), 'announcement_url' => __('Announcement link')],
         };
     }
 }

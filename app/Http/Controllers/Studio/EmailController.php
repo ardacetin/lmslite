@@ -182,6 +182,7 @@ class EmailController extends Controller
             EmailTemplateKey::Invitation => ['set_password_url' => route('login')],
             EmailTemplateKey::CourseReminder => ['course' => 'Laravel ile Modern Web Geliştirme', 'course_url' => route('courses.index'), 'progress' => '42'],
             EmailTemplateKey::CourseCompleted => ['course' => 'Laravel ile Modern Web Geliştirme', 'course_url' => route('courses.index'), 'certificate_url' => '['.__('View your certificate').'](#)'],
+            EmailTemplateKey::CourseAnnouncement => ['course' => 'Laravel ile Modern Web Geliştirme', 'announcement_title' => __('Live session on Friday'), 'announcement' => __('We will go over the questions from this week in a live session on Friday at 20:00.'), 'announcement_url' => route('courses.index')],
             default => [],
         };
     }
