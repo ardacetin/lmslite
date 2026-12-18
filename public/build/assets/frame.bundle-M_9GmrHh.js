@@ -1,0 +1,1 @@
+var e=`/build/assets/frame.bundle-BAjrXJmo.js`;export{e as default};

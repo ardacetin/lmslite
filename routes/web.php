@@ -22,6 +22,8 @@ Route::get('/courses/{course}', [Learn\CourseController::class, 'show'])->name('
 Route::get('/courses/{course}/learn', [Learn\LessonController::class, 'resume'])->name('courses.learn');
 Route::get('/courses/{course}/learn/{lesson:slug}', [Learn\LessonController::class, 'show'])->scopeBindings()->name('lessons.show');
 Route::get('/courses/{course}/learn/{lesson:slug}/attachment', [Learn\LessonController::class, 'attachment'])->scopeBindings()->name('lessons.attachment');
+Route::get('/courses/{course}/learn/{lesson:slug}/package/{path}', [Learn\PackageController::class, 'file'])
+    ->where('path', '.*')->scopeBindings()->name('lessons.package.file');
 
 Route::get('/batches', [Learn\BatchController::class, 'index'])->name('batches.index');
 Route::get('/batches/{batch}', [Learn\BatchController::class, 'show'])->name('batches.show');
@@ -61,6 +63,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/courses/{course}/learn/{lesson:slug}/complete', [Learn\LessonController::class, 'complete'])->name('lessons.complete');
         Route::delete('/courses/{course}/learn/{lesson:slug}/complete', [Learn\LessonController::class, 'incomplete'])->name('lessons.incomplete');
         Route::put('/courses/{course}/learn/{lesson:slug}/note', [Learn\LessonController::class, 'note'])->name('lessons.note');
+        Route::post('/courses/{course}/learn/{lesson:slug}/package-progress', [Learn\PackageController::class, 'track'])
+            ->middleware('throttle:120,1')->name('lessons.package.track');
     });
 
     Route::get('/quizzes/{quiz}', [Learn\QuizController::class, 'show'])->name('quizzes.show');
@@ -131,6 +135,8 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::get('lessons/{lesson}/edit', [Studio\LessonController::class, 'edit'])->name('lessons.edit');
         Route::put('lessons/{lesson}', [Studio\LessonController::class, 'update'])->name('lessons.update');
         Route::delete('lessons/{lesson}', [Studio\LessonController::class, 'destroy'])->name('lessons.destroy');
+        Route::get('lessons/{lesson}/package-results', [Studio\LessonController::class, 'packageResults'])->name('lessons.package-results');
+        Route::delete('lessons/{lesson}/package-results/{attempt}', [Studio\LessonController::class, 'resetAttempt'])->name('lessons.package-results.reset');
 
         // Assessments
         Route::resource('questions', Studio\QuestionController::class)->except('show');

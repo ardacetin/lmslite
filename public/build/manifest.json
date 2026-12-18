@@ -1,4 +1,8 @@
 {
+  "/home/runner/work/lmslite/lmslite/node_modules/h5p-standalone/dist/styles/h5p.css": {
+    "file": "assets/h5p-DQRAnC76.css",
+    "src": "/home/runner/work/lmslite/lmslite/node_modules/h5p-standalone/dist/styles/h5p.css"
+  },
   "node_modules/@fontsource-variable/inter/files/inter-cyrillic-ext-wght-normal.woff2": {
     "file": "assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
     "src": "node_modules/@fontsource-variable/inter/files/inter-cyrillic-ext-wght-normal.woff2"
@@ -60,13 +64,16 @@
     "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-700-normal.woff2"
   },
   "node_modules/@tiptap/core/dist/index.js": {
-    "file": "assets/dist-CA8I8pKY.js",
+    "file": "assets/dist-Dbv_GJpg.js",
     "name": "dist",
     "src": "node_modules/@tiptap/core/dist/index.js",
-    "isDynamicEntry": true
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
   },
   "node_modules/@tiptap/extension-highlight/dist/index.js": {
-    "file": "assets/dist-DyxD2iD1.js",
+    "file": "assets/dist-BBzHzwk7.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-highlight/dist/index.js",
     "isDynamicEntry": true,
@@ -75,7 +82,7 @@
     ]
   },
   "node_modules/@tiptap/extension-image/dist/index.js": {
-    "file": "assets/dist-CSGAtB5f.js",
+    "file": "assets/dist-DYQdWif3.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-image/dist/index.js",
     "isDynamicEntry": true,
@@ -84,7 +91,7 @@
     ]
   },
   "node_modules/@tiptap/extension-link/dist/index.js": {
-    "file": "assets/dist-D9VBGkoP.js",
+    "file": "assets/dist-B7b5fNh1.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-link/dist/index.js",
     "isDynamicEntry": true,
@@ -93,7 +100,7 @@
     ]
   },
   "node_modules/@tiptap/extension-list/dist/index.js": {
-    "file": "assets/dist-DnlPwn8o.js",
+    "file": "assets/dist-Dp50zIeu.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-list/dist/index.js",
     "isDynamicEntry": true,
@@ -102,7 +109,7 @@
     ]
   },
   "node_modules/@tiptap/extension-table/dist/index.js": {
-    "file": "assets/dist-Bhtg6qoK.js",
+    "file": "assets/dist-CcrBXQ95.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-table/dist/index.js",
     "isDynamicEntry": true,
@@ -111,7 +118,7 @@
     ]
   },
   "node_modules/@tiptap/extension-text-align/dist/index.js": {
-    "file": "assets/dist-CFDiClCM.js",
+    "file": "assets/dist-nTgUTIR5.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-text-align/dist/index.js",
     "isDynamicEntry": true,
@@ -120,7 +127,7 @@
     ]
   },
   "node_modules/@tiptap/extension-youtube/dist/index.js": {
-    "file": "assets/dist-DO6RNUwu.js",
+    "file": "assets/dist-BvpyHaxI.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-youtube/dist/index.js",
     "isDynamicEntry": true,
@@ -129,7 +136,7 @@
     ]
   },
   "node_modules/@tiptap/extensions/dist/index.js": {
-    "file": "assets/dist-D4Pa9Bvt.js",
+    "file": "assets/dist-rB1OWC3N.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extensions/dist/index.js",
     "isDynamicEntry": true,
@@ -138,7 +145,7 @@
     ]
   },
   "node_modules/@tiptap/markdown/dist/index.js": {
-    "file": "assets/dist-V8lT8aiy.js",
+    "file": "assets/dist-CahqmhmY.js",
     "name": "dist",
     "src": "node_modules/@tiptap/markdown/dist/index.js",
     "isDynamicEntry": true,
@@ -147,7 +154,7 @@
     ]
   },
   "node_modules/@tiptap/starter-kit/dist/index.js": {
-    "file": "assets/dist-BL0XEcAB.js",
+    "file": "assets/dist-CTXN-uQ9.js",
     "name": "dist",
     "src": "node_modules/@tiptap/starter-kit/dist/index.js",
     "isDynamicEntry": true,
@@ -163,6 +170,117 @@
     "name": "apexcharts.esm",
     "src": "node_modules/apexcharts/dist/apexcharts.esm.js",
     "isDynamicEntry": true
+  },
+  "node_modules/h5p-standalone/dist/fonts/h5p-core-30.woff2": {
+    "file": "assets/h5p-core-30-Cl5JtCVq.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/h5p-core-30.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/h5p-hub-publish.woff2": {
+    "file": "assets/h5p-hub-publish-BH-gW3NT.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/h5p-hub-publish.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/h5p-theme.woff2": {
+    "file": "assets/h5p-theme-o19GuGl0.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/h5p-theme.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/inter/Inter-ExtraBold.woff2": {
+    "file": "assets/Inter-ExtraBold-BUaDDWMS.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/inter/Inter-ExtraBold.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/inter/Inter-ExtraBoldItalic.woff2": {
+    "file": "assets/Inter-ExtraBoldItalic-efVpd_pq.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/inter/Inter-ExtraBoldItalic.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/inter/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-600.woff2": {
+    "file": "assets/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-600-Clf04idU.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/inter/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-600.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/inter/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-600italic.woff2": {
+    "file": "assets/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-600italic-BtynJln7.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/inter/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-600italic.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/inter/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-italic.woff2": {
+    "file": "assets/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-italic-5mwP5AK5.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/inter/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-italic.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/inter/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-regular.woff2": {
+    "file": "assets/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-regular-LoLcqtbS.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/inter/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-regular.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-600.woff2": {
+    "file": "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-600-ByAOrinK.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-600.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-600italic.woff2": {
+    "file": "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-600italic-mtxktkzu.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-600italic.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-700.woff2": {
+    "file": "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-700-DJi0sRFB.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-700.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-700italic.woff2": {
+    "file": "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-700italic-Bcmi8yOS.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-700italic.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-italic.woff2": {
+    "file": "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-italic-DgHl0pfN.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-italic.woff2"
+  },
+  "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-regular.woff2": {
+    "file": "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-regular-CRAQsh2Q.woff2",
+    "src": "node_modules/h5p-standalone/dist/fonts/open-sans/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-regular.woff2"
+  },
+  "node_modules/h5p-standalone/dist/frame.bundle.js": {
+    "file": "assets/frame.bundle-BAjrXJmo.js",
+    "src": "node_modules/h5p-standalone/dist/frame.bundle.js"
+  },
+  "node_modules/h5p-standalone/dist/frame.bundle.js?url": {
+    "file": "assets/frame.bundle-M_9GmrHh.js",
+    "name": "frame.bundle",
+    "src": "node_modules/h5p-standalone/dist/frame.bundle.js?url",
+    "isDynamicEntry": true,
+    "assets": [
+      "assets/frame.bundle-BAjrXJmo.js"
+    ]
+  },
+  "node_modules/h5p-standalone/dist/images/throbber.gif": {
+    "file": "assets/throbber-h3-aH4D1.gif",
+    "src": "node_modules/h5p-standalone/dist/images/throbber.gif"
+  },
+  "node_modules/h5p-standalone/dist/main.bundle.js": {
+    "file": "assets/main.bundle-CNaU53ZU.js",
+    "name": "main.bundle",
+    "src": "node_modules/h5p-standalone/dist/main.bundle.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "node_modules/h5p-standalone/dist/styles/h5p.css?url": {
+    "file": "assets/h5p-Euic-xMF.js",
+    "name": "h5p",
+    "src": "node_modules/h5p-standalone/dist/styles/h5p.css?url",
+    "isDynamicEntry": true,
+    "assets": [
+      "assets/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-regular-LoLcqtbS.woff2",
+      "assets/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-italic-5mwP5AK5.woff2",
+      "assets/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-600-Clf04idU.woff2",
+      "assets/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-600italic-BtynJln7.woff2",
+      "assets/Inter-ExtraBold-BUaDDWMS.woff2",
+      "assets/Inter-ExtraBoldItalic-efVpd_pq.woff2",
+      "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-regular-CRAQsh2Q.woff2",
+      "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-italic-DgHl0pfN.woff2",
+      "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-600-ByAOrinK.woff2",
+      "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-600italic-mtxktkzu.woff2",
+      "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-700-DJi0sRFB.woff2",
+      "assets/open-sans-v40-cyrillic_cyrillic-ext_greek_greek-ext_hebrew_latin_latin-ext_math_symbols_vietnamese-700italic-Bcmi8yOS.woff2",
+      "assets/h5p-core-30-Cl5JtCVq.woff2",
+      "assets/h5p-hub-publish-BH-gW3NT.woff2",
+      "assets/h5p-theme-o19GuGl0.woff2",
+      "assets/throbber-h3-aH4D1.gif",
+      "assets/h5p-DQRAnC76.css"
+    ]
   },
   "node_modules/plyr/dist/plyr.css": {
     "file": "assets/plyr-BdfKE-Bp.css",
@@ -208,7 +326,7 @@
     "src": "node_modules/remixicon/fonts/remixicon.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-90d7IpFH.css",
+    "file": "assets/app-RBld1q7H.css",
     "name": "app",
     "names": [
       "app.css"
@@ -239,7 +357,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-D5GO8QOo.js",
+    "file": "assets/app-B-B0I9dU.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -255,12 +373,15 @@
       "node_modules/@tiptap/extension-text-align/dist/index.js",
       "node_modules/@tiptap/extension-highlight/dist/index.js",
       "node_modules/@tiptap/extension-youtube/dist/index.js",
+      "node_modules/h5p-standalone/dist/main.bundle.js",
+      "node_modules/h5p-standalone/dist/frame.bundle.js?url",
+      "node_modules/h5p-standalone/dist/styles/h5p.css?url",
       "node_modules/apexcharts/dist/apexcharts.esm.js",
       "resources/js/video-player.js"
     ]
   },
   "resources/js/video-player.js": {
-    "file": "assets/video-player-DW1Ane4u.js",
+    "file": "assets/video-player-nymKNBEJ.js",
     "name": "video-player",
     "src": "resources/js/video-player.js",
     "isDynamicEntry": true,
