@@ -49,9 +49,16 @@ class Settings
         'privacy_policy_updated_at' => null,
         'terms_of_service' => null,
         'terms_of_service_updated_at' => null,
+        'points_enabled' => true,
+        'points_lesson_completed' => 10,
+        'points_quiz_passed' => 20,
+        'points_quiz_high_score' => 10,
+        'points_assignment_passed' => 20,
+        'points_course_completed' => 100,
+        'points_backfilled' => false,
     ];
 
-    public const BOOLEANS = ['logo_show_name', 'allow_signup', 'allow_guest_access', 'require_email_verification', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'accessibility_widget', 'home_initialized', 'home_show_proof', 'mail_enabled'];
+    public const BOOLEANS = ['logo_show_name', 'allow_signup', 'allow_guest_access', 'require_email_verification', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'accessibility_widget', 'home_initialized', 'home_show_proof', 'mail_enabled', 'points_enabled', 'points_backfilled'];
 
     protected ?array $values = null;
 

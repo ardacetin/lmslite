@@ -20,6 +20,10 @@
                 </div>
                 <x-ui.input name="headline" :label="__('Headline')" :value="$user->headline" :placeholder="__('e.g. Software developer')" />
                 <x-ui.textarea name="bio" :label="__('Bio')" rows="4" :value="$user->bio" />
+                @if ($lmsSettings['points_enabled'])
+                    <x-ui.switch name="show_on_leaderboard" :checked="$user->show_on_leaderboard" :label="__('Show me on leaderboards')"
+                        :description="__('Others see your name, photo and points. You always see your own points.')" />
+                @endif
                 <div><x-ui.button icon="ri-save-line">{{ __('Save') }}</x-ui.button></div>
             </form>
         </x-ui.card>

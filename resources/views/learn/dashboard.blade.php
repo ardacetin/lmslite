@@ -1,11 +1,14 @@
 <x-layouts.app :title="__('Dashboard')">
     <x-ui.page-header :title="__('Hi, :name', ['name' => \Illuminate\Support\Str::before(auth()->user()->name, ' ')])" :description="__('Pick up where you left off.')" />
 
-    <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div @class(['mt-6 grid grid-cols-2 gap-3', 'lg:grid-cols-4' => $points === null, 'sm:grid-cols-3 lg:grid-cols-5' => $points !== null])>
         <x-ui.stat-card :label="__('In progress')" :value="$inProgress->count()" icon="ri-play-circle-line" />
         <x-ui.stat-card :label="__('Completed')" :value="$completed->count()" icon="ri-checkbox-circle-line" />
         <x-ui.stat-card :label="__('Certificates')" :value="$certificatesCount" icon="ri-award-line" />
         <x-ui.stat-card :label="__('Badges')" :value="$badges->count()" icon="ri-medal-line" />
+        @if ($points !== null)
+            <x-ui.stat-card :label="__('Your points')" :value="$points" icon="ri-star-line" />
+        @endif
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -66,6 +69,25 @@
                     @endforelse
                 </div>
             </x-ui.card>
+
+            @if ($points !== null)
+                <x-ui.card :title="__('Recent points')">
+                    <x-slot:actions><a href="{{ route('leaderboard') }}" class="text-body-2-medium text-accent-600 hover:underline">{{ __('Leaderboard') }}</a></x-slot:actions>
+                    <div class="flex flex-col gap-3">
+                        @forelse ($pointActivity as $activity)
+                            <div class="flex items-start gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-body-medium text-text-primary">{{ $activity->label() }}</p>
+                                    <p class="truncate text-caption-1-regular text-text-tertiary">@if ($activity->subject){{ $activity->subject->title }} · @endif{{ $activity->created_at->diffForHumans() }}</p>
+                                </div>
+                                <span class="shrink-0 text-body-medium text-status-lime-text tabular-nums">+{{ $activity->points }}</span>
+                            </div>
+                        @empty
+                            <p class="text-body-regular text-text-tertiary">{{ __('Complete lessons, quizzes and assignments to earn points.') }}</p>
+                        @endforelse
+                    </div>
+                </x-ui.card>
+            @endif
 
             @if ($badges->isNotEmpty())
                 <x-ui.card :title="__('Recent badges')">

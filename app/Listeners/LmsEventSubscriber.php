@@ -16,6 +16,7 @@ use App\Models\QuizSubmission;
 use App\Services\BadgeService;
 use App\Services\CertificateService;
 use App\Services\LifecycleMailer;
+use App\Services\PointsService;
 use App\Services\ProgressService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
@@ -27,10 +28,13 @@ class LmsEventSubscriber
         protected BadgeService $badges,
         protected CertificateService $certificates,
         protected ProgressService $progress,
+        protected PointsService $points,
     ) {}
 
     public function onLessonCompleted(LessonCompleted $event): void
     {
+        $this->points->lessonCompleted($event->user, $event->lesson);
+
         $count = LessonProgress::query()->where('user_id', $event->user->id)->count();
         $this->badges->handle(BadgeTrigger::LessonsCompleted, $event->user, $event->lesson, $count);
     }
@@ -55,6 +59,7 @@ class LmsEventSubscriber
     public function onCourseCompleted(CourseCompleted $event): void
     {
         $enrollment = $event->enrollment->loadMissing('course', 'user');
+        $this->points->courseCompleted($enrollment);
         $this->certificates->issueOnCompletion($enrollment);
         defer(fn () => app(LifecycleMailer::class)->courseCompleted($enrollment->fresh()));
 
@@ -71,6 +76,8 @@ class LmsEventSubscriber
             $this->progress->markComplete($submission->user, $lesson);
         }
 
+        $this->points->quizSubmitted($submission);
+
         if ($submission->passed) {
             $count = QuizSubmission::query()->where('user_id', $submission->user_id)->where('passed', true)->distinct()->count('quiz_id');
             $this->badges->handle(BadgeTrigger::QuizPassed, $submission->user, $submission->quiz, $count);
@@ -80,6 +87,7 @@ class LmsEventSubscriber
     public function onAssignmentGraded(AssignmentGraded $event): void
     {
         $submission = $event->submission->loadMissing('user', 'assignment');
+        $this->points->assignmentGraded($submission);
         if ($submission->status === AssignmentStatus::Pass) {
             $this->badges->handle(BadgeTrigger::AssignmentPassed, $submission->user, $submission->assignment);
         }

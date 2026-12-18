@@ -21,7 +21,7 @@ class PostDeploy extends Command
 {
     protected $signature = 'lms:post-deploy {--force : Run even when LMS_AUTO_DEPLOY is not set}';
 
-    protected $description = 'Migrate, seed roles (and demo data once) and rebuild caches after a deployment';
+    protected $description = 'Migrate, seed roles (and demo data once), backfill points once and rebuild caches after a deployment';
 
     public function handle(): int
     {
@@ -52,6 +52,9 @@ class PostDeploy extends Command
             $this->artisan('db:seed', '--class=BlogDemoSeeder', '--force');
             file_put_contents($blogMarker, now()->toIso8601String());
         }
+
+        // Points for progress made before points existed, on the first deployment with points on.
+        $this->artisan('lms:backfill-points', '--once');
 
         $this->artisan('cache:clear');
         $this->artisan('storage:link');
