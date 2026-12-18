@@ -1495,7 +1495,7 @@
     "Loading content…": "Loading content…",
     "No results yet": "No results yet",
     "Not started": "Not started",
-    "Packages run their own code on this site, so only administrators and moderators can upload them.": "Packages run their own code on this site, so only administrators and moderators can upload them.",
+    "Packages run their own code on this site, so only instructors, moderators and administrators can upload them.": "Packages run their own code on this site, so only instructors, moderators and administrators can upload them.",
     "Remove the package (learner results are deleted too)": "Remove the package (learner results are deleted too)",
     "Replace package": "Replace package",
     "Reset this learner's result? Their saved progress in the content is deleted.": "Reset this learner's result? Their saved progress in the content is deleted.",

@@ -38,7 +38,7 @@
                                    class="mt-1 block w-full text-body-2-regular text-text-secondary file:me-3 file:rounded-lg file:border-0 file:bg-background-tertiary-default file:px-3 file:py-1.5 file:text-body-medium file:text-text-primary">
                         </x-ui.field>
                     @elseif (! $package)
-                        <x-ui.notification type="info">{{ __('Packages run their own code on this site, so only administrators and moderators can upload them.') }}</x-ui.notification>
+                        <x-ui.notification type="info">{{ __('Packages run their own code on this site, so only instructors, moderators and administrators can upload them.') }}</x-ui.notification>
                     @endif
                     @if ($package || $canUploadPackage)
                         <x-ui.switch name="package_auto_complete" :checked="$package?->auto_complete ?? true" :label="__('Complete the lesson automatically')"

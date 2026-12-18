@@ -130,13 +130,22 @@ it('skips server-side scripts and config files inside a package', function () {
     Storage::disk('local')->assertMissing($dir.'/b/run.phtml');
 });
 
-it('lets only administrators and moderators upload packages', function () {
+it('lets instructors of the course upload packages, but not other users', function () {
     $instructor = userWithRole('instructor');
     $this->course->instructors()->attach($instructor);
 
-    $this->actingAs($instructor)->get(route('studio.lessons.edit', $this->lesson))->assertOk()->assertDontSee('name="package"', false);
-    uploadPackage(packageUpload(['imsmanifest.xml' => scorm12Manifest(), 'index.html' => 'x']), $this->lesson, $instructor)->assertForbidden();
-    expect($this->lesson->fresh()->package)->toBeNull();
+    $this->actingAs($instructor)->get(route('studio.lessons.edit', $this->lesson))->assertOk()->assertSee('name="package"', false);
+    uploadPackage(packageUpload(['imsmanifest.xml' => scorm12Manifest(), 'index.html' => 'x']), $this->lesson, $instructor)->assertSessionHasNoErrors();
+    expect($this->lesson->fresh()->package)->not->toBeNull()
+        ->and($this->lesson->fresh()->package->uploaded_by)->toBe($instructor->id);
+
+    // An instructor of another course cannot touch this lesson.
+    $other = userWithRole('instructor');
+    uploadPackage(packageUpload(h5pFiles(), 'quiz.h5p'), $this->lesson, $other)->assertForbidden();
+
+    // Neither can a learner.
+    uploadPackage(packageUpload(h5pFiles(), 'quiz.h5p'), $this->lesson, userWithRole())->assertForbidden();
+    expect($this->lesson->fresh()->package->type)->toBe(ContentPackage::SCORM_12);
 
     $this->actingAs(userWithRole('moderator'))->get(route('studio.lessons.edit', $this->lesson))->assertOk()->assertSee('name="package"', false);
 });
