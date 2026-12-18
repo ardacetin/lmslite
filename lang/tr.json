@@ -1518,5 +1518,8 @@
     "This is not a SCORM or H5P package: imsmanifest.xml or h5p.json was not found.": "Bu bir SCORM veya H5P paketi değil: imsmanifest.xml ya da h5p.json bulunamadı.",
     "Time spent": "Harcanan süre",
     "Upload package": "Paket yükle",
-    "Your result could not be saved. Check your connection and try again.": "Sonucunuz kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."
+    "Your result could not be saved. Check your connection and try again.": "Sonucunuz kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "Sessions": "Oturum",
+    "Completed at": "Tamamlanma tarihi",
+    "Started at": "Başlama tarihi"
 }

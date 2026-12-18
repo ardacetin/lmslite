@@ -136,6 +136,7 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::put('lessons/{lesson}', [Studio\LessonController::class, 'update'])->name('lessons.update');
         Route::delete('lessons/{lesson}', [Studio\LessonController::class, 'destroy'])->name('lessons.destroy');
         Route::get('lessons/{lesson}/package-results', [Studio\LessonController::class, 'packageResults'])->name('lessons.package-results');
+        Route::get('lessons/{lesson}/package-results.xlsx', [Studio\LessonController::class, 'packageResultsExport'])->name('lessons.package-results.export');
         Route::delete('lessons/{lesson}/package-results/{attempt}', [Studio\LessonController::class, 'resetAttempt'])->name('lessons.package-results.reset');
 
         // Assessments

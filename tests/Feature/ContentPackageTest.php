@@ -6,6 +6,7 @@ use App\Models\PackageAttempt;
 use App\Services\PackageTracker;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use OpenSpout\Reader\XLSX\Reader;
 
 /** Builds a zip from [path => contents] and wraps it as an upload. */
 function packageUpload(array $files, string $name = 'package.zip'): UploadedFile
@@ -298,4 +299,52 @@ it('deletes package files and results with the package, the lesson or the course
     $this->course->delete();
     expect(ContentPackage::count())->toBe(0);
     Storage::disk('local')->assertMissing($third->directory().'/index.html');
+});
+
+it('exports package results to Excel for the course team only', function () {
+    uploadPackage(packageUpload(h5pFiles(), 'quiz.h5p'), $this->lesson, $this->admin);
+    $url = route('lessons.package.track', [$this->course, $this->lesson]);
+    foreach ([['Zeynep Yılmaz', 3], ['Mert Kaya', 4]] as [$name, $raw]) {
+        $student = userWithRole();
+        $student->update(['name' => $name]);
+        $student->enrollments()->create(['course_id' => $this->course->id]);
+        $this->actingAs($student)->postJson($url, ['completed' => true, 'success' => $raw === 4, 'raw' => $raw, 'max' => 4, 'seconds' => 90]);
+    }
+
+    $this->actingAs($this->admin)->get(route('studio.lessons.package-results', $this->lesson))
+        ->assertSee(route('studio.lessons.package-results.export', $this->lesson), false);
+
+    $response = $this->actingAs($this->admin)->get(route('studio.lessons.package-results.export', $this->lesson))->assertOk()->assertDownload();
+    expect($response->headers->get('content-type'))->toContain('spreadsheetml');
+
+    $reader = new Reader;
+    $reader->open($response->baseResponse->getFile()->getPathname());
+    $rows = [];
+    foreach ($reader->getSheetIterator() as $sheet) {
+        foreach ($sheet->getRowIterator() as $row) {
+            $rows[] = $row->toArray();
+        }
+    }
+    $reader->close();
+
+    expect($rows)->toHaveCount(3)
+        ->and($rows[0][0])->toBe(__('Learner'))
+        ->and(collect($rows)->pluck(0)->all())->toContain('Zeynep Yılmaz', 'Mert Kaya');
+    $mert = collect($rows)->firstWhere(0, 'Mert Kaya');
+    expect($mert[2])->toBe(__('Passed'))->and((float) $mert[3])->toBe(100.0)->and($mert[4])->toBe('1:30');
+
+    // The search filter carries over to the file.
+    $filtered = $this->actingAs($this->admin)->get(route('studio.lessons.package-results.export', [$this->lesson, 'q' => 'Zeynep']))->assertOk();
+    $reader = new Reader;
+    $reader->open($filtered->baseResponse->getFile()->getPathname());
+    $count = 0;
+    foreach ($reader->getSheetIterator() as $sheet) {
+        foreach ($sheet->getRowIterator() as $row) {
+            $count++;
+        }
+    }
+    $reader->close();
+    expect($count)->toBe(2);
+
+    $this->actingAs(userWithRole('instructor'))->get(route('studio.lessons.package-results.export', $this->lesson))->assertForbidden();
 });
