@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Listeners\LmsEventSubscriber;
+use App\Listeners\WebhookEventSubscriber;
 use App\Models\Assignment;
 use App\Models\Batch;
 use App\Models\Certificate;
@@ -16,12 +17,15 @@ use App\Models\User;
 use App\Support\MailSettings;
 use App\Support\Settings;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use Illuminate\Mail\MailManager;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -63,6 +67,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
 
         Event::subscribe(LmsEventSubscriber::class);
+        Event::subscribe(WebhookEventSubscriber::class);
+
+        // REST API: 120 requests a minute per token. The per-address limit slows down token guessing.
+        RateLimiter::for('api-token', fn (Request $request) => [
+            Limit::perMinute(120)->by('api-token:'.hash('sha256', (string) $request->bearerToken())),
+            Limit::perMinute(600)->by('api-ip:'.$request->ip()),
+        ]);
 
         // Resend is reached through its HTTP API with our own transport (no SDK needed).
         $this->callAfterResolving('mail.manager', fn (MailManager $mail) => $mail->extend('resend', fn () => MailSettings::resendTransport()));

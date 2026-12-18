@@ -313,6 +313,17 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::get('legal/{page}/edit', [Studio\LegalPageController::class, 'edit'])->whereIn('page', ['privacy', 'terms'])->name('legal.edit');
         Route::put('legal/{page}', [Studio\LegalPageController::class, 'update'])->whereIn('page', ['privacy', 'terms'])->name('legal.update');
 
+        Route::get('integrations', [Studio\IntegrationController::class, 'index'])->name('integrations.index');
+        Route::get('integrations/docs', [Studio\IntegrationController::class, 'docs'])->name('integrations.docs');
+        Route::post('integrations/tokens', [Studio\IntegrationController::class, 'storeToken'])->name('integrations.tokens.store');
+        Route::delete('integrations/tokens/{token}', [Studio\IntegrationController::class, 'revokeToken'])->name('integrations.tokens.revoke');
+        Route::get('integrations/webhooks/create', [Studio\WebhookController::class, 'create'])->name('integrations.webhooks.create');
+        Route::post('integrations/webhooks', [Studio\WebhookController::class, 'store'])->name('integrations.webhooks.store');
+        Route::get('integrations/webhooks/{webhook}/edit', [Studio\WebhookController::class, 'edit'])->name('integrations.webhooks.edit');
+        Route::put('integrations/webhooks/{webhook}', [Studio\WebhookController::class, 'update'])->name('integrations.webhooks.update');
+        Route::delete('integrations/webhooks/{webhook}', [Studio\WebhookController::class, 'destroy'])->name('integrations.webhooks.destroy');
+        Route::post('integrations/webhooks/{webhook}/test', [Studio\WebhookController::class, 'test'])->middleware('throttle:10,1')->name('integrations.webhooks.test');
+
         Route::get('settings', [Studio\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [Studio\SettingsController::class, 'update'])->name('settings.update');
     });
