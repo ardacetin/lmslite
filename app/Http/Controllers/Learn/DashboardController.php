@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Learn;
 
 use App\Http\Controllers\Controller;
 use App\Models\LiveClass;
+use App\Services\PointsService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, PointsService $points)
     {
         $user = $request->user();
 
@@ -27,6 +28,8 @@ class DashboardController extends Controller
             'batches' => $user->batches()->where('end_date', '>=', today())->orderBy('start_date')->get(),
             'certificatesCount' => $user->certificates()->count(),
             'badges' => $user->badgeAssignments()->with('badge')->latest('issued_at')->take(6)->get(),
+            'points' => PointsService::enabled() ? $points->total($user) : null,
+            'pointActivity' => PointsService::enabled() ? $points->recent($user) : collect(),
         ]);
     }
 }

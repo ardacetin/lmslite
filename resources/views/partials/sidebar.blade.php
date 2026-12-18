@@ -31,6 +31,9 @@
                 @if ($lmsSettings['show_certificates'])
                     @include('partials.nav-item', ['route' => 'certificates.index', 'pattern' => 'certificates.*', 'icon' => 'ri-award-line', 'label' => __('My Certificates')])
                 @endif
+                @if ($lmsSettings['points_enabled'])
+                    @include('partials.nav-item', ['route' => 'leaderboard', 'icon' => 'ri-trophy-line', 'label' => __('Leaderboard')])
+                @endif
                 @include('partials.nav-item', ['route' => 'notifications.index', 'pattern' => 'notifications.*', 'icon' => 'ri-notification-3-line', 'label' => __('Notifications'), 'badge' => $u->unreadNotifications()->count() ?: null])
             @endauth
 

@@ -118,6 +118,20 @@
             <x-ui.switch name="accessibility_widget" :checked="$values['accessibility_widget']" :label="__('Accessibility tool')"
                 :description="__('Shows a button in the bottom corner of every page. Visitors can enlarge text, raise contrast, underline links, add text spacing, stop animations, highlight focus and enlarge the cursor. Their choices are remembered on their device.')" />
         </x-ui.card>
+        <x-ui.card :title="__('Points')" :description="__('Learners earn points for their progress and compete on leaderboards. Each action pays once.')">
+            <div class="flex flex-col gap-4">
+                <x-ui.switch name="points_enabled" :checked="$values['points_enabled']" :label="__('Enable points and leaderboard')"
+                    :description="__('When off, points are not awarded and the leaderboard is hidden.')" />
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-ui.input type="number" min="0" max="10000" name="points_lesson_completed" :label="__('Lesson completed')" :value="$values['points_lesson_completed']" required />
+                    <x-ui.input type="number" min="0" max="10000" name="points_quiz_passed" :label="__('Quiz passed')" :value="$values['points_quiz_passed']" required />
+                    <x-ui.input type="number" min="0" max="10000" name="points_quiz_high_score" :label="__('Quiz score of 90% or more (bonus)')" :value="$values['points_quiz_high_score']" required />
+                    <x-ui.input type="number" min="0" max="10000" name="points_assignment_passed" :label="__('Assignment passed')" :value="$values['points_assignment_passed']" required />
+                    <x-ui.input type="number" min="0" max="10000" name="points_course_completed" :label="__('Course completed')" :value="$values['points_course_completed']" required />
+                </div>
+                <x-ui.hint>{{ __('New values apply to points earned from now on.') }}</x-ui.hint>
+            </div>
+        </x-ui.card>
         <x-ui.card :title="__('Certificates')">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-ui.input name="certificate_signatory" :label="__('Signatory name')" :value="$values['certificate_signatory']" />

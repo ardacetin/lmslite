@@ -21,11 +21,11 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
 
-    protected $fillable = ['name', 'username', 'email', 'password', 'headline', 'bio', 'avatar', 'locale', 'is_active', 'email_opt_out'];
+    protected $fillable = ['name', 'username', 'email', 'password', 'headline', 'bio', 'avatar', 'locale', 'is_active', 'email_opt_out', 'show_on_leaderboard'];
 
     protected $hidden = ['password', 'remember_token'];
 
-    protected $attributes = ['is_active' => true];
+    protected $attributes = ['is_active' => true, 'show_on_leaderboard' => true];
 
     protected function casts(): array
     {
@@ -34,6 +34,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'is_active' => 'boolean',
             'email_opt_out' => 'boolean',
+            'show_on_leaderboard' => 'boolean',
         ];
     }
 
@@ -171,6 +172,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function lessonProgress(): HasMany
     {
         return $this->hasMany(LessonProgress::class);
+    }
+
+    public function pointTransactions(): HasMany
+    {
+        return $this->hasMany(PointTransaction::class);
     }
 
     public function quizSubmissions(): HasMany
