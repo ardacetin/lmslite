@@ -13,6 +13,7 @@ enum EmailTemplateKey: string
     case CourseReminder = 'course_reminder';
     case CourseCompleted = 'course_completed';
     case CourseAnnouncement = 'course_announcement';
+    case WeeklySummary = 'weekly_summary';
 
     public function label(): string
     {
@@ -24,6 +25,7 @@ enum EmailTemplateKey: string
             self::CourseReminder => __('Unfinished course reminder'),
             self::CourseCompleted => __('Congratulations on completion'),
             self::CourseAnnouncement => __('Course announcement'),
+            self::WeeklySummary => __('Weekly summary for instructors'),
         };
     }
 
@@ -37,6 +39,7 @@ enum EmailTemplateKey: string
             self::CourseReminder => 'orange',
             self::CourseCompleted => 'green',
             self::CourseAnnouncement => 'yellow',
+            self::WeeklySummary => 'yellow',
         };
     }
 
@@ -50,13 +53,14 @@ enum EmailTemplateKey: string
             self::CourseReminder => __('Sent when a learner has not made progress in a started course for a while.'),
             self::CourseCompleted => __('Sent when a learner completes a course.'),
             self::CourseAnnouncement => __('Sent to the learners of a course when the course team posts an announcement and chooses to email it.'),
+            self::WeeklySummary => __('Sent every Monday morning to instructors of published courses, with the last 7 days of each course.'),
         };
     }
 
-    /** Marketing-style emails and announcements honour the learner's unsubscribe choice. */
+    /** Marketing-style emails, announcements and digests honour the recipient's unsubscribe choice. */
     public function respectsOptOut(): bool
     {
-        return in_array($this, [self::EnrollNudge, self::CourseReminder, self::CourseAnnouncement], true);
+        return in_array($this, [self::EnrollNudge, self::CourseReminder, self::CourseAnnouncement, self::WeeklySummary], true);
     }
 
     /** Account emails that must always go out; they have no on/off switch. */
@@ -65,6 +69,7 @@ enum EmailTemplateKey: string
         return in_array($this, [self::VerifyEmail, self::Invitation], true);
     }
 
+    /** Emails sent a set number of days after an event (the delay is editable). */
     public function isScheduled(): bool
     {
         return in_array($this, [self::EnrollNudge, self::CourseReminder], true);
@@ -83,6 +88,7 @@ enum EmailTemplateKey: string
             self::CourseReminder => $base + ['course' => __('Course title'), 'course_url' => __('Continue link'), 'progress' => __('Progress (%)')],
             self::CourseCompleted => $base + ['course' => __('Course title'), 'course_url' => __('Course link'), 'certificate_url' => __('Certificate link (empty if none)')],
             self::CourseAnnouncement => $base + ['course' => __('Course title'), 'announcement_title' => __('Announcement title'), 'announcement' => __('Announcement text'), 'announcement_url' => __('Announcement link')],
+            self::WeeklySummary => ['name' => __('Instructor name')] + $base + ['period' => __('Dates covered'), 'summary' => __('Summary of each course'), 'reports_url' => __('Link to your courses')],
         };
     }
 }

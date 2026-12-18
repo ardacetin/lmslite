@@ -32,5 +32,6 @@
         ['label' => __('Announcements'), 'href' => route('studio.courses.announcements.index', $course), 'active' => $active === 'announcements'],
         ['label' => __('Q&A'), 'href' => route('studio.courses.questions', $course), 'active' => $active === 'questions',
             'count' => ($unanswered = $course->lessonQuestions()->unanswered()->count()) ? $unanswered : null],
+        ['label' => __('Reports'), 'href' => route('studio.courses.reports', $course), 'active' => $active === 'reports'],
     ]" />
 @endif

@@ -10,13 +10,13 @@ use App\Models\CourseAnnouncement;
 use App\Models\EmailLog;
 use App\Models\EmailTemplate;
 use App\Models\Enrollment;
-use App\Models\LessonProgress;
 use App\Models\User;
 use App\Support\EmailDefaults;
 use App\Support\MailSettings;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\UrlGenerator;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -151,7 +151,7 @@ class LifecycleMailer
         }
         EmailDefaults::ensure();
 
-        return $this->sendEnrollNudges() + $this->sendCourseReminders();
+        return $this->sendEnrollNudges() + $this->sendCourseReminders() + $this->sendWeeklySummaries();
     }
 
     public function sendEnrollNudges(): int
@@ -199,8 +199,8 @@ class LifecycleMailer
             ->with('user', 'course')
             ->chunkById(100, function ($enrollments) use ($cutoff, $max, &$sent) {
                 foreach ($enrollments as $enrollment) {
-                    $lastActivity = LessonProgress::query()->where('user_id', $enrollment->user_id)->where('course_id', $enrollment->course_id)->max('completed_at');
-                    $lastActivity = $lastActivity ? Carbon::parse($lastActivity) : $enrollment->created_at;
+                    $this->activity[$enrollment->course_id] ??= (new CourseReport($enrollment->course))->lastActivity();
+                    $lastActivity = $this->activity[$enrollment->course_id][$enrollment->user_id] ?? $enrollment->created_at;
                     if ($lastActivity->gt($cutoff)) {
                         continue;
                     }
@@ -212,15 +212,90 @@ class LifecycleMailer
                         continue;
                     }
 
-                    $sent += (int) $this->send(EmailTemplateKey::CourseReminder, $enrollment->user, [
-                        'course' => $enrollment->course->title,
-                        'course_url' => route('courses.learn', $enrollment->course),
-                        'progress' => (string) round($enrollment->progress),
-                    ], $enrollment);
+                    $sent += (int) $this->courseReminder($enrollment);
                 }
             });
 
         return $sent;
+    }
+
+    /** "Continue your course" email, from the schedule or sent by the course team. */
+    public function courseReminder(Enrollment $enrollment): bool
+    {
+        $enrollment->loadMissing('user', 'course');
+
+        return $this->send(EmailTemplateKey::CourseReminder, $enrollment->user, [
+            'course' => $enrollment->course->title,
+            'course_url' => route('courses.learn', $enrollment->course),
+            'progress' => (string) round($enrollment->progress),
+        ], $enrollment);
+    }
+
+    /** @var array<int, Collection> last activity per course, for one run */
+    protected array $activity = [];
+
+    /** Weekly summaries go out from this hour on Monday (app timezone). */
+    public const WEEKLY_SUMMARY_HOUR = 7;
+
+    /**
+     * Monday-morning summary for each instructor of a published course. Sent at most once per ISO
+     * week; Tuesday is a catch-up for sites whose web cron saw no visit on Monday.
+     */
+    public function sendWeeklySummaries(): int
+    {
+        $template = $this->template(EmailTemplateKey::WeeklySummary);
+        $week = now()->startOfWeek(CarbonInterface::MONDAY);
+        if (! $template->enabled || now()->lt($week->copy()->addHours(self::WEEKLY_SUMMARY_HOUR)) || now()->gte($week->copy()->addDays(2))) {
+            return 0;
+        }
+        $sent = 0;
+
+        User::query()
+            ->where('is_active', true)->where('email_opt_out', false)
+            ->whereHas('instructedCourses', fn ($q) => $q->published())
+            ->whereNotIn('id', EmailLog::query()->where('template', EmailTemplateKey::WeeklySummary->value)->where('status', 'sent')
+                ->where('created_at', '>=', $week)->whereNotNull('user_id')->select('user_id'))
+            ->with(['instructedCourses' => fn ($q) => $q->published()->orderBy('title')])
+            ->chunkById(50, function ($users) use (&$sent) {
+                foreach ($users as $user) {
+                    $sent += (int) $this->send(EmailTemplateKey::WeeklySummary, $user, $this->weeklySummaryVars(
+                        $user->instructedCourses->map(fn (Course $course) => [
+                            'title' => $course->title, 'url' => route('studio.courses.reports', $course),
+                        ] + (new CourseReport($course))->weekly())->all(),
+                    ));
+                }
+            });
+
+        return $sent;
+    }
+
+    /**
+     * Placeholders of the weekly summary.
+     *
+     * @param  array<int, array<string, mixed>>  $rows  one per course: title, url, new_enrollments, completions, active, inactive, pending_assignments, pending_quizzes
+     */
+    public function weeklySummaryVars(array $rows): array
+    {
+        $summary = collect($rows)->map(function (array $row) {
+            $lines = [
+                __('New enrollments') => $row['new_enrollments'],
+                __('Completions') => $row['completions'],
+                __('Active learners') => $row['active'],
+                __('Inactive for 14+ days') => $row['inactive'],
+                __('Assignments to grade') => $row['pending_assignments'],
+                __('Quiz answers to review') => $row['pending_quizzes'],
+            ];
+
+            return '**'.$this->escape($row['title'])."**\n\n"
+                .collect($lines)->map(fn ($value, $label) => '- '.$label.': **'.$value.'**')->implode("\n")
+                ."\n\n[".__('Open the report').']('.$row['url'].')';
+        })->implode("\n\n");
+
+        return [
+            'summary' => $summary,
+            'period' => now()->subDays(7)->translatedFormat('j M').' – '.now()->translatedFormat('j M Y'),
+            'reports_url' => route('studio.courses.index'),
+        ];
     }
 
     /**

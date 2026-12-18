@@ -3,10 +3,14 @@
 namespace App\Services;
 
 use App\Enums\AssignmentStatus;
+use App\Enums\QuizSubmissionStatus;
 use App\Models\AssignmentSubmission;
 use App\Models\Certificate;
+use App\Models\ContentPackage;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\LessonProgress;
+use App\Models\PackageAttempt;
 use App\Models\QuizSubmission;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -50,7 +54,8 @@ class CourseReport
     {
         $lessonCount = $this->course->lessons()->count();
         $done = LessonProgress::query()->where('course_id', $this->course->id)
-            ->selectRaw('user_id, count(*) as done, max(completed_at) as last_at')->groupBy('user_id')->get()->keyBy('user_id');
+            ->selectRaw('user_id, count(*) as done')->groupBy('user_id')->get()->keyBy('user_id');
+        $lastActivity = $this->lastActivity();
         $certified = Certificate::where('course_id', $this->course->id)->pluck('user_id')->flip();
         $bestQuiz = QuizSubmission::query()->whereIn('quiz_id', $this->course->quizzes()->select('id'))
             ->selectRaw('user_id, avg(percentage) as avg_score')->groupBy('user_id')->pluck('avg_score', 'user_id');
@@ -69,7 +74,7 @@ class CourseReport
                 'quiz_average' => isset($bestQuiz[$e->user_id]) ? round((float) $bestQuiz[$e->user_id], 1) : null,
                 'completed_at' => $e->completed_at,
                 'certificate' => isset($certified[$e->user_id]),
-                'last_activity' => isset($done[$e->user_id]) && $done[$e->user_id]->last_at ? Carbon::parse($done[$e->user_id]->last_at) : null,
+                'last_activity' => $lastActivity[$e->user_id] ?? null,
             ]);
     }
 
@@ -102,5 +107,136 @@ class CourseReport
                 'pass_rate' => ($n = (clone $subs)->count()) ? round((clone $subs)->where('passed', true)->count() / $n * 100, 1) : 0,
             ];
         });
+    }
+
+    /**
+     * Latest activity of each learner in this course (user_id => time): the latest of opening a
+     * lesson, completing one, submitting a quiz or an assignment, and using a SCORM / H5P package.
+     * Logins are not tracked, so they do not count.
+     *
+     * @return Collection<int, Carbon>
+     */
+    public function lastActivity(): Collection
+    {
+        $courseId = $this->course->id;
+        $lessonIds = $this->course->lessons()->select('id');
+        $sources = [
+            Enrollment::query()->where('course_id', $courseId)->whereNotNull('last_activity_at')->pluck('last_activity_at', 'user_id'),
+            LessonProgress::query()->where('course_id', $courseId)->groupBy('user_id')->selectRaw('user_id, max(completed_at) as at')->pluck('at', 'user_id'),
+            QuizSubmission::query()->whereIn('quiz_id', $this->course->quizzes()->select('id'))->groupBy('user_id')->selectRaw('user_id, max(created_at) as at')->pluck('at', 'user_id'),
+            AssignmentSubmission::query()
+                ->where(fn ($q) => $q->whereIn('assignment_id', $this->course->assignments()->select('id'))->orWhereIn('lesson_id', $lessonIds))
+                ->groupBy('user_id')->selectRaw('user_id, max(created_at) as at')->pluck('at', 'user_id'),
+            PackageAttempt::query()->whereIn('content_package_id', ContentPackage::query()->whereIn('lesson_id', $lessonIds)->select('id'))
+                ->groupBy('user_id')->selectRaw('user_id, max(updated_at) as at')->pluck('at', 'user_id'),
+        ];
+
+        $latest = collect();
+        foreach ($sources as $source) {
+            foreach ($source as $userId => $at) {
+                $at = $at ? Carbon::parse($at) : null;
+                if ($at && (! isset($latest[$userId]) || $at->gt($latest[$userId]))) {
+                    $latest[$userId] = $at;
+                }
+            }
+        }
+
+        return $latest;
+    }
+
+    /**
+     * Enrolled learners who have not completed the course and have done nothing for $days days
+     * (counted from enrolment when they never did anything), least recently active first.
+     */
+    public function inactive(int $days): Collection
+    {
+        $cutoff = now()->subDays($days);
+        $lastActivity = $this->lastActivity();
+
+        return $this->course->enrollments()->whereNull('completed_at')->with('user', 'currentLesson')->get()
+            ->map(fn (Enrollment $e) => [
+                'enrollment' => $e,
+                'last_activity' => $lastActivity[$e->user_id] ?? null,
+                'idle_since' => $lastActivity[$e->user_id] ?? $e->created_at,
+            ])
+            ->filter(fn ($row) => $row['idle_since']->lt($cutoff))
+            ->sortBy(fn ($row) => $row['idle_since']->getTimestamp())
+            ->values();
+    }
+
+    /**
+     * Learners reaching and completing each lesson in curriculum order. A learner reached a lesson
+     * when they opened it, completed it, completed the lesson before it, or got further.
+     * drop_off is the share of learners who reached the previous step (enrolment for the first
+     * lesson) but not this lesson. The three biggest drop-offs are flagged.
+     */
+    public function dropOff(): array
+    {
+        $lessons = $this->course->orderedLessons();
+        $position = $lessons->pluck('id')->flip();
+        $enrollments = $this->course->enrollments()->get(['user_id', 'current_lesson_id']);
+        $completed = LessonProgress::query()->where('course_id', $this->course->id)
+            ->whereIn('user_id', $this->course->enrollments()->select('user_id'))->get(['user_id', 'lesson_id'])->groupBy('user_id');
+
+        // Furthest lesson position each learner reached (-1: not even the first lesson).
+        $furthest = $enrollments->map(function ($e) use ($position, $completed) {
+            $reached = $position[$e->current_lesson_id] ?? -1;
+            foreach ($completed[$e->user_id] ?? [] as $p) {
+                if (isset($position[$p->lesson_id])) {
+                    $reached = max($reached, min($position[$p->lesson_id] + 1, $position->count() - 1));
+                }
+            }
+
+            return $reached;
+        });
+        $completions = $completed->flatten(1)->countBy('lesson_id');
+
+        $previous = $enrollments->count();
+        $rows = $lessons->load('chapter')->values()->map(function ($lesson, $i) use ($furthest, $completions, &$previous) {
+            $reached = $furthest->filter(fn ($f) => $f >= $i)->count();
+            $row = [
+                'lesson' => $lesson,
+                'reached' => $reached,
+                'completed' => (int) ($completions[$lesson->id] ?? 0),
+                'drop_off' => $previous ? round(max(0, $previous - $reached) / $previous * 100, 1) : 0.0,
+                'top' => false,
+            ];
+            $previous = $reached;
+
+            return $row;
+        });
+
+        foreach ($rows->filter(fn ($r) => $r['drop_off'] > 0)->sortByDesc('drop_off')->take(3)->keys() as $key) {
+            $rows[$key] = ['top' => true] + $rows[$key];
+        }
+
+        return ['enrolled' => $enrollments->count(), 'lessons' => $rows];
+    }
+
+    /** Average days from enrolment to completion, over the learners who completed the course. */
+    public function completionTime(): array
+    {
+        $durations = $this->course->enrollments()->whereNotNull('completed_at')->get(['created_at', 'completed_at'])
+            ->map(fn ($e) => max(0, $e->created_at->diffInSeconds($e->completed_at)) / 86400);
+
+        return ['average_days' => $durations->isEmpty() ? null : round($durations->avg(), 1), 'learners' => $durations->count()];
+    }
+
+    /** Figures for the instructors' weekly email: the last 7 days, plus what is waiting for them. */
+    public function weekly(): array
+    {
+        $since = now()->subDays(7);
+        $enrollments = $this->course->enrollments();
+
+        return [
+            'new_enrollments' => (clone $enrollments)->where('created_at', '>=', $since)->count(),
+            'completions' => (clone $enrollments)->where('completed_at', '>=', $since)->count(),
+            'active' => $this->lastActivity()->only((clone $enrollments)->pluck('user_id')->all())->filter(fn ($at) => $at->gte($since))->count(),
+            'inactive' => $this->inactive(14)->count(),
+            'pending_assignments' => AssignmentSubmission::query()->whereIn('assignment_id', $this->course->assignments()->select('id'))
+                ->where('status', AssignmentStatus::NotGraded)->count(),
+            'pending_quizzes' => QuizSubmission::query()->whereIn('quiz_id', $this->course->quizzes()->select('id'))
+                ->where('status', QuizSubmissionStatus::PendingReview)->count(),
+        ];
     }
 }

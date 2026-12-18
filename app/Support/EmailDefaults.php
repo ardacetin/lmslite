@@ -53,6 +53,12 @@ class EmailDefaults
                 'delay_days' => null,
                 'max_sends' => null,
             ],
+            EmailTemplateKey::WeeklySummary->value => [
+                'subject' => 'Haftalık özet: {{period}}',
+                'body' => "Merhaba **{{name}}**,\n\nEğitimlerinde son 7 günde olanların özeti:\n\n{{summary}}\n\n[Tüm eğitimlerini gör]({{reports_url}})",
+                'delay_days' => null,
+                'max_sends' => null,
+            ],
         ];
     }
 

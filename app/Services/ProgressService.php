@@ -181,7 +181,12 @@ class ProgressService
 
     public function setCurrentLesson(User $user, Lesson $lesson): void
     {
-        Enrollment::query()->where('user_id', $user->id)->where('course_id', $lesson->course_id)->update(['current_lesson_id' => $lesson->id]);
+        $enrollment = Enrollment::query()->where('user_id', $user->id)->where('course_id', $lesson->course_id);
+        (clone $enrollment)->update(['current_lesson_id' => $lesson->id]);
+
+        // Opening a lesson counts as activity; written at most once an hour per enrollment.
+        $enrollment->where(fn ($q) => $q->whereNull('last_activity_at')->orWhere('last_activity_at', '<', now()->subHour()))
+            ->toBase()->update(['last_activity_at' => now()]);
     }
 
     /** The lesson a learner should continue from. */

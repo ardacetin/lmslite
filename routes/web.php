@@ -153,6 +153,9 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::put('announcements/{announcement}', [Studio\AnnouncementController::class, 'update'])->name('announcements.update');
         Route::delete('announcements/{announcement}', [Studio\AnnouncementController::class, 'destroy'])->name('announcements.destroy');
         Route::get('courses/{course}/questions', [Studio\LessonQuestionController::class, 'index'])->name('courses.questions');
+        Route::get('courses/{course}/reports', [Studio\CourseReportController::class, 'show'])->name('courses.reports');
+        Route::post('courses/{course}/reports/remind', [Studio\CourseReportController::class, 'remind'])->middleware('throttle:20,1')->name('courses.reports.remind');
+        Route::get('courses/{course}/reports/inactive.xlsx', [Studio\ExportController::class, 'courseInactive'])->name('courses.reports.inactive');
 
         Route::post('courses/{course}/chapters', [Studio\ChapterController::class, 'store'])->name('chapters.store');
         Route::put('chapters/{chapter}', [Studio\ChapterController::class, 'update'])->name('chapters.update');
