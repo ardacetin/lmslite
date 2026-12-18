@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Studio;
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\Chapter;
+use App\Models\ContentPackage;
 use App\Models\Lesson;
 use App\Models\PackageAttempt;
 use App\Models\Quiz;
 use App\Services\PackageImporter;
 use App\Services\ProgressService;
+use App\Support\Spreadsheet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LessonController extends Controller
@@ -123,13 +126,48 @@ class LessonController extends Controller
         abort_unless($package, 404);
 
         $search = trim((string) $request->query('q'));
-        $attempts = $package->attempts()->with('user')
-            ->when($search !== '', fn ($q) => $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
-            ->latest('updated_at')->paginate(25)->withQueryString();
+        $attempts = $this->attemptsQuery($package, $search)->paginate(25)->withQueryString();
 
         $summary = $package->attempts()->selectRaw("count(*) as total, sum(case when status in ('completed', 'passed') then 1 else 0 end) as finished, avg(score) as average")->first();
 
         return view('studio.lessons.package-results', ['lesson' => $lesson, 'course' => $lesson->course, 'package' => $package, 'attempts' => $attempts, 'summary' => $summary, 'search' => $search]);
+    }
+
+    /** The same results as .xlsx (the search filter applies). */
+    public function packageResultsExport(Request $request, Lesson $lesson)
+    {
+        $this->authorize('update', $lesson->course);
+        $package = $lesson->package;
+        abort_unless($package, 404);
+
+        $rows = $this->attemptsQuery($package, trim((string) $request->query('q')))->get()->map(fn (PackageAttempt $a) => [
+            $a->user->name,
+            $a->user->email,
+            $a->statusLabel(),
+            $a->score !== null ? round((float) $a->score, 2) : null,
+            $a->timeSpent(),
+            $a->sessions,
+            $a->completed_at,
+            $a->created_at,
+            $a->updated_at,
+        ]);
+
+        $name = Str::limit($lesson->course->slug, 40, '').'-'.Str::limit($lesson->slug, 40, '').'-sonuclar-'.now()->format('Y-m-d').'.xlsx';
+
+        return Spreadsheet::download($name, [
+            __('Results') => [
+                'headers' => [__('Learner'), __('Email'), __('Status'), __('Score').' (%)', __('Time spent'), __('Sessions'), __('Completed at'), __('Started at'), __('Last activity')],
+                'widths' => [28, 32, 14, 12, 14, 10, 18, 18, 18],
+                'rows' => $rows,
+            ],
+        ]);
+    }
+
+    protected function attemptsQuery(ContentPackage $package, string $search)
+    {
+        return $package->attempts()->with('user')
+            ->when($search !== '', fn ($q) => $q->whereHas('user', fn ($u) => $u->where(fn ($w) => $w->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))))
+            ->latest('updated_at');
     }
 
     /** Clears one learner's saved state so the package starts over for them (lesson completion is kept). */

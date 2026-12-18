@@ -1,7 +1,12 @@
 <x-layouts.app :title="__('Results').' · '.$lesson->title">
     <x-ui.page-header :title="__('Results')" :description="$lesson->title.' · '.$package->typeLabel()">
         <x-slot:breadcrumb><x-ui.breadcrumb :items="[__('Manage Courses') => route('studio.courses.index'), $course->title => route('studio.courses.curriculum', $course), $lesson->title => route('studio.lessons.edit', $lesson), __('Results') => null]" /></x-slot:breadcrumb>
-        <x-slot:actions><x-ui.button :href="route('studio.lessons.edit', $lesson)" variant="secondary" icon="ri-arrow-left-line">{{ __('Back to lesson') }}</x-ui.button></x-slot:actions>
+        <x-slot:actions>
+            <x-ui.button :href="route('studio.lessons.edit', $lesson)" variant="secondary" icon="ri-arrow-left-line">{{ __('Back to lesson') }}</x-ui.button>
+            @if ($attempts->total())
+                <x-ui.button :href="route('studio.lessons.package-results.export', array_filter([$lesson, 'q' => $search]))" icon="ri-file-excel-2-line">{{ __('Export to Excel') }}</x-ui.button>
+            @endif
+        </x-slot:actions>
     </x-ui.page-header>
 
     <div class="mt-6 grid gap-4 sm:grid-cols-3">
