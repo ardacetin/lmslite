@@ -64,7 +64,7 @@
     "src": "node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-700-normal.woff2"
   },
   "node_modules/@tiptap/core/dist/index.js": {
-    "file": "assets/dist-Dbv_GJpg.js",
+    "file": "assets/dist-BhFn8AlS.js",
     "name": "dist",
     "src": "node_modules/@tiptap/core/dist/index.js",
     "isDynamicEntry": true,
@@ -73,7 +73,7 @@
     ]
   },
   "node_modules/@tiptap/extension-highlight/dist/index.js": {
-    "file": "assets/dist-BBzHzwk7.js",
+    "file": "assets/dist-Cek2HTTv.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-highlight/dist/index.js",
     "isDynamicEntry": true,
@@ -82,7 +82,7 @@
     ]
   },
   "node_modules/@tiptap/extension-image/dist/index.js": {
-    "file": "assets/dist-DYQdWif3.js",
+    "file": "assets/dist-QpbqYkHn.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-image/dist/index.js",
     "isDynamicEntry": true,
@@ -91,7 +91,7 @@
     ]
   },
   "node_modules/@tiptap/extension-link/dist/index.js": {
-    "file": "assets/dist-B7b5fNh1.js",
+    "file": "assets/dist-Binfhl07.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-link/dist/index.js",
     "isDynamicEntry": true,
@@ -100,7 +100,7 @@
     ]
   },
   "node_modules/@tiptap/extension-list/dist/index.js": {
-    "file": "assets/dist-Dp50zIeu.js",
+    "file": "assets/dist-B4Ka_dky.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-list/dist/index.js",
     "isDynamicEntry": true,
@@ -109,7 +109,7 @@
     ]
   },
   "node_modules/@tiptap/extension-table/dist/index.js": {
-    "file": "assets/dist-CcrBXQ95.js",
+    "file": "assets/dist-BwXMiy85.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-table/dist/index.js",
     "isDynamicEntry": true,
@@ -118,7 +118,7 @@
     ]
   },
   "node_modules/@tiptap/extension-text-align/dist/index.js": {
-    "file": "assets/dist-nTgUTIR5.js",
+    "file": "assets/dist-OzE9SlZV.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-text-align/dist/index.js",
     "isDynamicEntry": true,
@@ -127,7 +127,7 @@
     ]
   },
   "node_modules/@tiptap/extension-youtube/dist/index.js": {
-    "file": "assets/dist-BvpyHaxI.js",
+    "file": "assets/dist-G4_sItwt.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extension-youtube/dist/index.js",
     "isDynamicEntry": true,
@@ -136,7 +136,7 @@
     ]
   },
   "node_modules/@tiptap/extensions/dist/index.js": {
-    "file": "assets/dist-rB1OWC3N.js",
+    "file": "assets/dist-BzEfnlFF.js",
     "name": "dist",
     "src": "node_modules/@tiptap/extensions/dist/index.js",
     "isDynamicEntry": true,
@@ -145,7 +145,7 @@
     ]
   },
   "node_modules/@tiptap/markdown/dist/index.js": {
-    "file": "assets/dist-CahqmhmY.js",
+    "file": "assets/dist-CEdc3MWh.js",
     "name": "dist",
     "src": "node_modules/@tiptap/markdown/dist/index.js",
     "isDynamicEntry": true,
@@ -154,7 +154,7 @@
     ]
   },
   "node_modules/@tiptap/starter-kit/dist/index.js": {
-    "file": "assets/dist-CTXN-uQ9.js",
+    "file": "assets/dist-BpEupvRE.js",
     "name": "dist",
     "src": "node_modules/@tiptap/starter-kit/dist/index.js",
     "isDynamicEntry": true,
@@ -249,7 +249,7 @@
     "src": "node_modules/h5p-standalone/dist/images/throbber.gif"
   },
   "node_modules/h5p-standalone/dist/main.bundle.js": {
-    "file": "assets/main.bundle-CNaU53ZU.js",
+    "file": "assets/main.bundle-CB_hpKFi.js",
     "name": "main.bundle",
     "src": "node_modules/h5p-standalone/dist/main.bundle.js",
     "isDynamicEntry": true,
@@ -326,7 +326,7 @@
     "src": "node_modules/remixicon/fonts/remixicon.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-D-Vj3ml0.css",
+    "file": "assets/app-DmULdM8e.css",
     "name": "app",
     "names": [
       "app.css"
@@ -357,7 +357,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-B-B0I9dU.js",
+    "file": "assets/app-B7cSU4rT.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -381,7 +381,7 @@
     ]
   },
   "resources/js/video-player.js": {
-    "file": "assets/video-player-nymKNBEJ.js",
+    "file": "assets/video-player-Cs5ryf0n.js",
     "name": "video-player",
     "src": "resources/js/video-player.js",
     "isDynamicEntry": true,

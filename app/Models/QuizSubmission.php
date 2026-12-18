@@ -41,6 +41,6 @@ class QuizSubmission extends Model
 
     public function answers(): HasMany
     {
-        return $this->hasMany(QuizAnswer::class);
+        return $this->hasMany(QuizAnswer::class)->orderBy('id');
     }
 }

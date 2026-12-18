@@ -7,6 +7,7 @@ use App\Models\AssignmentSubmission;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\LessonNote;
+use App\Models\LessonQuestion;
 use App\Models\PackageAttempt;
 use App\Services\PackageTracker;
 use App\Services\ProgressService;
@@ -40,18 +41,24 @@ class LessonController extends Controller
         }
 
         $course->load('chapters.lessons', 'instructors');
-        // The sidebar checks the lock per lesson; give each lesson this course so that does not query.
-        $course->chapters->each(fn ($chapter) => $chapter->lessons->each->setRelation('course', $course));
-        $ordered = $course->orderedLessons();
+        // The sidebar checks the lock per lesson; give each lesson its course and chapter so that does not query.
+        $course->chapters->each(fn ($chapter) => $chapter->lessons->each(fn ($l) => $l->setRelation('course', $course)->setRelation('chapter', $chapter)));
+        $chapters = $course->chapters->keyBy('id');
+        $ordered = $course->orderedLessons()->each(fn ($l) => $l->setRelation('course', $course)->setRelation('chapter', $chapters[$l->chapter_id]));
         $completed = $this->progress->completedLessonIds($user, $course);
+        $enrollment = $user?->enrollmentFor($course);
 
-        if ($this->progress->isLocked($user, $lesson, $ordered, $completed)) {
+        // Not released yet: say when it opens instead of refusing.
+        if ($opensAt = $this->progress->availableAt($user, $lesson, $enrollment ?? false)) {
+            return response()->view('learn.lessons.scheduled', ['course' => $course, 'lesson' => $lesson, 'opensAt' => $opensAt]);
+        }
+
+        if ($this->progress->isLocked($user, $lesson, $ordered, $completed, $enrollment ?? false)) {
             $next = $ordered->first(fn ($l) => ! $completed->contains($l->id));
 
             return redirect()->route('lessons.show', [$course, $next])->with('error', __('Complete the previous lessons first.'));
         }
 
-        $enrollment = $user?->enrollmentFor($course);
         if ($enrollment) {
             $this->progress->setCurrentLesson($user, $lesson);
         }
@@ -61,6 +68,8 @@ class LessonController extends Controller
         $packageAttempt = $user && $lesson->package
             ? PackageAttempt::query()->where('content_package_id', $lesson->package->id)->where('user_id', $user->id)->first()
             : null;
+
+        $canDiscuss = $user?->can('discuss', $course) ?? false;
 
         return view('learn.lessons.show', [
             'course' => $course,
@@ -75,9 +84,14 @@ class LessonController extends Controller
             'note' => $user ? LessonNote::where('user_id', $user->id)->where('lesson_id', $lesson->id)->value('note') : null,
             'assignmentSubmission' => $user && $lesson->assignment ? AssignmentSubmission::where('assignment_id', $lesson->assignment_id)->where('user_id', $user->id)->first() : null,
             'quizSubmissions' => $user && $lesson->quiz ? $lesson->quiz->submissions()->where('user_id', $user->id)->latest()->get() : collect(),
-            'locked' => fn (Lesson $l) => $this->progress->isLocked($user, $l, $ordered, $completed),
+            'locked' => fn (Lesson $l) => $this->progress->isLocked($user, $l, $ordered, $completed, $enrollment ?? false),
+            'opensAt' => fn (Lesson $l) => $this->progress->availableAt($user, $l, $enrollment ?? false),
             'packageAttempt' => $packageAttempt,
             'scormData' => $lesson->package?->isScorm() ? app(PackageTracker::class)->scormData($lesson->package, $user, $packageAttempt) : null,
+            'canDiscuss' => $canDiscuss,
+            'questions' => $canDiscuss
+                ? LessonQuestion::query()->where('lesson_id', $lesson->id)->with('user', 'replies.user')->latest()->latest('id')->paginate(15, pageName: 'questions')
+                : null,
         ]);
     }
 
@@ -109,7 +123,7 @@ class LessonController extends Controller
         $index = $ordered->search(fn ($l) => $l->id === $lesson->id);
         $next = $ordered[$index + 1] ?? null;
 
-        if ($request->boolean('next') && $next) {
+        if ($request->boolean('next') && $next && ! $this->progress->isLocked($request->user(), $next, $ordered)) {
             return redirect()->route('lessons.show', [$course, $next]);
         }
 

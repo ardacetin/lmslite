@@ -62,10 +62,10 @@
                     <x-ui.select name="course_id" :label="__('Course')" :options="$courses" :value="$quiz->course_id" :placeholder="__('None')" />
                     <div class="grid grid-cols-2 gap-3">
                         <x-ui.input name="passing_percentage" type="number" min="0" max="100" :label="__('Passing %')" :value="$quiz->passing_percentage" required />
-                        <x-ui.input name="max_attempts" type="number" min="0" :label="__('Max attempts')" :value="$quiz->max_attempts" :hint="__('0 = unlimited')" required />
-                        <x-ui.input name="duration_minutes" type="number" min="1" :label="__('Time limit (min)')" :value="$quiz->duration_minutes" />
-                        <x-ui.input name="limit_questions_to" type="number" min="1" :label="__('Questions per attempt')" :value="$quiz->limit_questions_to" />
+                        <x-ui.input name="max_attempts" type="number" min="0" max="100" :label="__('Max attempts')" :value="$quiz->max_attempts" :hint="__('0 = unlimited')" required />
                     </div>
+                    <x-ui.input name="duration_minutes" type="number" min="1" max="600" :label="__('Time limit (min)')" :value="$quiz->duration_minutes" :hint="__('Leave empty for no limit. The clock keeps running if the learner leaves, and answers are submitted when time is up.')" />
+                    <x-ui.input name="limit_questions_to" type="number" min="1" :max="$quiz->exists ? $quiz->questions->count() : null" :label="__('Random questions per attempt')" :value="$quiz->limit_questions_to" :hint="__('Leave empty to use all questions. Otherwise each attempt draws this many at random from the questions of this quiz.')" />
                     <x-ui.switch name="shuffle_questions" :checked="$quiz->shuffle_questions" :label="__('Shuffle questions')" />
                     <x-ui.switch name="show_answers" :checked="$quiz->show_answers" :label="__('Show answers after submission')" />
                     <x-ui.switch name="show_submission_history" :checked="$quiz->show_submission_history" :label="__('Show all attempts to learner')" />

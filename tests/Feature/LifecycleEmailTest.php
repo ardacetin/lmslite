@@ -123,7 +123,7 @@ it('unsubscribes with a signed link only', function () {
     $this->post(route('emails.unsubscribe', ['id' => $user->id]))->assertForbidden();
 
     // Opening the link (or a mail scanner prefetching it) only asks for confirmation.
-    $this->get(URL::signedRoute('emails.unsubscribe', ['id' => $user->id]))->assertOk()->assertSee(__('Unsubscribe from reminder emails'));
+    $this->get(URL::signedRoute('emails.unsubscribe', ['id' => $user->id]))->assertOk()->assertSee(__('Unsubscribe from reminder and announcement emails'));
     expect($user->fresh()->email_opt_out)->toBeFalse();
 
     // One-click unsubscribe from the mail client: a POST without a session or CSRF token.

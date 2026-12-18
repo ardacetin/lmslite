@@ -10,11 +10,11 @@ class Enrollment extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'course_id', 'batch_id', 'member_type', 'current_lesson_id', 'progress', 'completed_at'];
+    protected $fillable = ['user_id', 'course_id', 'batch_id', 'member_type', 'current_lesson_id', 'progress', 'completed_at', 'last_activity_at', 'reminded_at'];
 
     protected function casts(): array
     {
-        return ['progress' => 'float', 'completed_at' => 'datetime'];
+        return ['progress' => 'float', 'completed_at' => 'datetime', 'last_activity_at' => 'datetime', 'reminded_at' => 'datetime'];
     }
 
     public function user(): BelongsTo

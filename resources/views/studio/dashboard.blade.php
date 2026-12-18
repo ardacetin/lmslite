@@ -46,7 +46,7 @@
                 <x-slot:head><th>{{ __('Course') }}</th><th>{{ __('Enrollments') }}</th><th>{{ __('Completion rate') }}</th></x-slot:head>
                 @foreach ($topCourses as $row)
                     <tr>
-                        <td><a href="{{ route('studio.courses.students', $row['course']) }}" class="text-body-medium text-text-primary hover:underline">{{ $row['course']->title }}</a></td>
+                        <td><a href="{{ route('studio.courses.reports', $row['course']) }}" class="text-body-medium text-text-primary hover:underline">{{ $row['course']->title }}</a></td>
                         <td class="tabular-nums">{{ $row['course']->enrollments_count }}</td>
                         <td class="w-56"><x-ui.progress :value="$row['rate']" size="sm" show-value /></td>
                     </tr>

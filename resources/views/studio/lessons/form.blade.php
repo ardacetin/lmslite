@@ -54,6 +54,9 @@
             <x-ui.card>
                 <div class="flex flex-col gap-4">
                     <x-ui.switch name="include_in_preview" :checked="$lesson->include_in_preview" :label="__('Free preview')" :description="__('Visible without enrolling.')" />
+                    @php $inherited = $chapter->releaseSummary() ? __('Uses the chapter setting: :rule.', ['rule' => $chapter->releaseSummary()]) : null; @endphp
+                    @include('studio.partials.release-fields', ['model' => $lesson, 'idPrefix' => 'lesson_', 'inherited' => $inherited])
+                    <x-ui.hint>{{ __('Free preview lessons are always available, whatever the release setting.') }}</x-ui.hint>
                     <x-ui.select name="quiz_id" :label="__('Quiz')" :options="$quizzes" :value="$lesson->quiz_id" :placeholder="__('None')" />
                     <x-ui.select name="assignment_id" :label="__('Assignment')" :options="$assignments" :value="$lesson->assignment_id" :placeholder="__('None')" />
                     <x-ui.field :label="__('Attachment')" name="attachment" :hint="__('PDF, slides or any resource (max 50 MB).')">

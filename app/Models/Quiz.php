@@ -54,6 +54,16 @@ class Quiz extends Model
         return $this->hasMany(QuizSubmission::class);
     }
 
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function attemptGrants(): HasMany
+    {
+        return $this->hasMany(QuizAttemptGrant::class);
+    }
+
     public function lessons(): HasMany
     {
         return $this->hasMany(Lesson::class);
@@ -77,14 +87,39 @@ class Quiz extends Model
             && (! $this->schedule_end || $now->lte($this->schedule_end));
     }
 
-    public function attemptsBy(User $user): int
+    public function grantFor(User $user): ?QuizAttemptGrant
     {
-        return $this->submissions()->where('user_id', $user->id)->count();
+        return $this->attemptGrants()->where('user_id', $user->id)->first();
+    }
+
+    /** Attempts that count against the limit: submissions made since the instructor last reset them. */
+    public function attemptsBy(User $user, ?QuizAttemptGrant $grant = null): int
+    {
+        $grant ??= $this->grantFor($user);
+
+        return max(0, $this->submissions()->where('user_id', $user->id)->count() - ($grant?->forgiven_attempts ?? 0));
+    }
+
+    /** The learner's attempt limit including extra attempts; 0 means unlimited. */
+    public function allowedAttempts(User $user, ?QuizAttemptGrant $grant = null): int
+    {
+        if ($this->max_attempts === 0) {
+            return 0;
+        }
+        $grant ??= $this->grantFor($user);
+
+        return $this->max_attempts + ($grant?->extra_attempts ?? 0);
     }
 
     public function canAttempt(User $user): bool
     {
-        return $this->isOpen() && ($this->max_attempts === 0 || $this->attemptsBy($user) < $this->max_attempts);
+        if (! $this->isOpen()) {
+            return false;
+        }
+        $grant = $this->grantFor($user);
+        $allowed = $this->allowedAttempts($user, $grant);
+
+        return $allowed === 0 || $this->attemptsBy($user, $grant) < $allowed;
     }
 
     public function isEditableBy(User $user): bool

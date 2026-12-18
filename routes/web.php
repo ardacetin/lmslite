@@ -19,6 +19,7 @@ Route::post('/locale', [Learn\SettingsController::class, 'locale'])->name('local
 
 Route::get('/courses', [Learn\CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course}', [Learn\CourseController::class, 'show'])->name('courses.show');
+Route::get('/courses/{course}/announcements', [Learn\AnnouncementController::class, 'index'])->middleware(['auth', 'verified'])->name('courses.announcements');
 Route::get('/courses/{course}/learn', [Learn\LessonController::class, 'resume'])->name('courses.learn');
 Route::get('/courses/{course}/learn/{lesson:slug}', [Learn\LessonController::class, 'show'])->scopeBindings()->name('lessons.show');
 Route::get('/courses/{course}/learn/{lesson:slug}/attachment', [Learn\LessonController::class, 'attachment'])->scopeBindings()->name('lessons.attachment');
@@ -48,12 +49,19 @@ Route::middleware('throttle:20,1')->group(function () {
     Route::get('/invitation/{user}/{hash}', [Learn\InvitationController::class, 'show'])->name('invitation.show');
     Route::post('/invitation/{user}/{hash}', [Learn\InvitationController::class, 'store'])->name('invitation.store');
 });
+// Personal calendar feed for calendar apps, which cannot log in: the secret token is the key.
+Route::get('/calendar/{token}.ics', [Learn\CalendarController::class, 'feed'])
+    ->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:30,1')->name('calendar.feed');
 Route::match(['get', 'post'], '/email/unsubscribe/{id}', [Learn\EmailPreferenceController::class, 'unsubscribe'])
     ->whereNumber('id')->middleware(['signed', 'throttle:20,1'])->name('emails.unsubscribe');
 
 // Learner area. Unverified accounts (when verification is on) are sent to the "check your inbox" page.
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [Learn\DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/calendar', [Learn\CalendarController::class, 'index'])->name('calendar.index');
+    Route::post('/calendar/reset', [Learn\CalendarController::class, 'reset'])->middleware('throttle:10,1')->name('calendar.reset');
+    Route::get('/live-classes/{liveClass}/calendar.ics', [Learn\CalendarController::class, 'liveClass'])->name('calendar.live-class');
 
     Route::post('/courses/{course}/enroll', [Learn\CourseController::class, 'enroll'])->name('courses.enroll');
     Route::delete('/courses/{course}/enroll', [Learn\CourseController::class, 'unenroll'])->name('courses.unenroll');
@@ -65,7 +73,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/courses/{course}/learn/{lesson:slug}/note', [Learn\LessonController::class, 'note'])->name('lessons.note');
         Route::post('/courses/{course}/learn/{lesson:slug}/package-progress', [Learn\PackageController::class, 'track'])
             ->middleware('throttle:120,1')->name('lessons.package.track');
+        Route::post('/courses/{course}/learn/{lesson:slug}/questions', [Learn\LessonQuestionController::class, 'store'])
+            ->middleware('throttle:10,1,lesson-questions')->name('lessons.questions.store');
     });
+
+    // Lesson questions and answers
+    Route::put('/questions/{question}', [Learn\LessonQuestionController::class, 'update'])->name('questions.update');
+    Route::delete('/questions/{question}', [Learn\LessonQuestionController::class, 'destroy'])->name('questions.destroy');
+    Route::post('/questions/{question}/resolve', [Learn\LessonQuestionController::class, 'resolve'])->name('questions.resolve');
+    Route::post('/questions/{question}/replies', [Learn\LessonQuestionController::class, 'reply'])->middleware('throttle:10,1,lesson-questions')->name('questions.replies.store');
+    Route::put('/question-replies/{reply}', [Learn\LessonQuestionController::class, 'updateReply'])->name('question-replies.update');
+    Route::delete('/question-replies/{reply}', [Learn\LessonQuestionController::class, 'destroyReply'])->name('question-replies.destroy');
 
     Route::get('/quizzes/{quiz}', [Learn\QuizController::class, 'show'])->name('quizzes.show');
     Route::get('/quizzes/{quiz}/attempt', [Learn\QuizController::class, 'attempt'])->name('quizzes.attempt');
@@ -128,6 +146,16 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::get('courses/{course}/students/export', [Studio\ExportController::class, 'courseStudents'])->name('courses.students.export');
         Route::get('courses/{course}/report.xlsx', [Studio\ExportController::class, 'courseReportExcel'])->name('courses.report.excel');
         Route::get('courses/{course}/report.pdf', [Studio\ExportController::class, 'courseReportPdf'])->name('courses.report.pdf');
+        Route::get('courses/{course}/announcements', [Studio\AnnouncementController::class, 'index'])->name('courses.announcements.index');
+        Route::get('courses/{course}/announcements/create', [Studio\AnnouncementController::class, 'create'])->name('courses.announcements.create');
+        Route::post('courses/{course}/announcements', [Studio\AnnouncementController::class, 'store'])->name('courses.announcements.store');
+        Route::get('announcements/{announcement}/edit', [Studio\AnnouncementController::class, 'edit'])->name('announcements.edit');
+        Route::put('announcements/{announcement}', [Studio\AnnouncementController::class, 'update'])->name('announcements.update');
+        Route::delete('announcements/{announcement}', [Studio\AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+        Route::get('courses/{course}/questions', [Studio\LessonQuestionController::class, 'index'])->name('courses.questions');
+        Route::get('courses/{course}/reports', [Studio\CourseReportController::class, 'show'])->name('courses.reports');
+        Route::post('courses/{course}/reports/remind', [Studio\CourseReportController::class, 'remind'])->middleware('throttle:20,1')->name('courses.reports.remind');
+        Route::get('courses/{course}/reports/inactive.xlsx', [Studio\ExportController::class, 'courseInactive'])->name('courses.reports.inactive');
 
         Route::post('courses/{course}/chapters', [Studio\ChapterController::class, 'store'])->name('chapters.store');
         Route::put('chapters/{chapter}', [Studio\ChapterController::class, 'update'])->name('chapters.update');
@@ -148,6 +176,8 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::post('quizzes/{quiz}/questions', [Studio\QuizController::class, 'attachQuestion'])->name('quizzes.questions.attach');
         Route::put('quizzes/{quiz}/questions', [Studio\QuizController::class, 'updateQuestions'])->name('quizzes.questions.update');
         Route::delete('quizzes/{quiz}/questions/{question}', [Studio\QuizController::class, 'detachQuestion'])->name('quizzes.questions.detach');
+        Route::post('quizzes/{quiz}/learners/{user}/extra-attempt', [Studio\QuizSubmissionController::class, 'grantAttempt'])->name('quizzes.attempts.grant');
+        Route::delete('quizzes/{quiz}/learners/{user}/attempts', [Studio\QuizSubmissionController::class, 'resetAttempts'])->name('quizzes.attempts.reset');
         Route::resource('assignments', Studio\AssignmentController::class)->except('show');
 
         // Batches
@@ -282,6 +312,17 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'verified', 'can:a
         Route::get('legal', [Studio\LegalPageController::class, 'index'])->name('legal.index');
         Route::get('legal/{page}/edit', [Studio\LegalPageController::class, 'edit'])->whereIn('page', ['privacy', 'terms'])->name('legal.edit');
         Route::put('legal/{page}', [Studio\LegalPageController::class, 'update'])->whereIn('page', ['privacy', 'terms'])->name('legal.update');
+
+        Route::get('integrations', [Studio\IntegrationController::class, 'index'])->name('integrations.index');
+        Route::get('integrations/docs', [Studio\IntegrationController::class, 'docs'])->name('integrations.docs');
+        Route::post('integrations/tokens', [Studio\IntegrationController::class, 'storeToken'])->name('integrations.tokens.store');
+        Route::delete('integrations/tokens/{token}', [Studio\IntegrationController::class, 'revokeToken'])->name('integrations.tokens.revoke');
+        Route::get('integrations/webhooks/create', [Studio\WebhookController::class, 'create'])->name('integrations.webhooks.create');
+        Route::post('integrations/webhooks', [Studio\WebhookController::class, 'store'])->name('integrations.webhooks.store');
+        Route::get('integrations/webhooks/{webhook}/edit', [Studio\WebhookController::class, 'edit'])->name('integrations.webhooks.edit');
+        Route::put('integrations/webhooks/{webhook}', [Studio\WebhookController::class, 'update'])->name('integrations.webhooks.update');
+        Route::delete('integrations/webhooks/{webhook}', [Studio\WebhookController::class, 'destroy'])->name('integrations.webhooks.destroy');
+        Route::post('integrations/webhooks/{webhook}/test', [Studio\WebhookController::class, 'test'])->middleware('throttle:10,1')->name('integrations.webhooks.test');
 
         Route::get('settings', [Studio\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [Studio\SettingsController::class, 'update'])->name('settings.update');

@@ -3,5 +3,5 @@
 --
 {{ setting('site_name') }} · {{ url('/') }}
 @if ($unsubscribeUrl)
-{{ __('Unsubscribe from reminder emails') }}: {{ $unsubscribeUrl }}
+{{ __('Unsubscribe from reminder and announcement emails') }}: {{ $unsubscribeUrl }}
 @endif

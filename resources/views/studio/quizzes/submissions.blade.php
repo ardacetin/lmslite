@@ -36,4 +36,28 @@
         @endif
     </x-ui.card>
     {{ $submissions->links() }}
+
+    @if ($learners->isNotEmpty())
+        <x-ui.card :title="__('Attempts per learner')" :description="__('Grant one extra attempt, or reset the count so the learner can start over. Past attempts stay on record.')" :padding="false" class="mt-5">
+            <x-ui.table>
+                <x-slot:head><th>{{ __('Learner') }}</th><th>{{ __('Attempts') }}</th><th></th></x-slot:head>
+                @foreach ($learners as $row)
+                    <tr>
+                        <td><div class="flex items-center gap-2"><x-ui.avatar :user="$row->user" size="sm" />{{ $row->user->name }}</div></td>
+                        <td class="tabular-nums">{{ __(':used of :max', ['used' => $row->used, 'max' => $row->allowed]) }}</td>
+                        <td>
+                            <div class="flex justify-end gap-2">
+                                <x-ui.confirm-form :action="route('studio.quizzes.attempts.grant', [$quiz, $row->user])">
+                                    <x-ui.button size="small" variant="secondary" icon="ri-add-line">{{ __('Extra attempt') }}</x-ui.button>
+                                </x-ui.confirm-form>
+                                <x-ui.confirm-form :action="route('studio.quizzes.attempts.reset', [$quiz, $row->user])" method="DELETE" :confirm="__('Reset the attempts of :name?', ['name' => $row->user->name])">
+                                    <x-ui.button size="small" variant="ghost" icon="ri-restart-line">{{ __('Reset attempts') }}</x-ui.button>
+                                </x-ui.confirm-form>
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-ui.table>
+        </x-ui.card>
+    @endif
 </x-layouts.app>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasReleaseRule;
 use App\Models\Concerns\HasSlug;
 use App\Support\Markdown;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,16 +14,16 @@ use Illuminate\Support\Facades\Storage;
 
 class Lesson extends Model
 {
-    use HasFactory, HasSlug;
+    use HasFactory, HasReleaseRule, HasSlug;
 
     protected $fillable = [
         'course_id', 'chapter_id', 'title', 'slug', 'body', 'instructor_notes', 'video_url',
-        'attachment_path', 'attachment_name', 'include_in_preview', 'quiz_id', 'assignment_id', 'position',
+        'attachment_path', 'attachment_name', 'include_in_preview', 'quiz_id', 'assignment_id', 'position', 'release_at', 'release_after_days',
     ];
 
     protected function casts(): array
     {
-        return ['include_in_preview' => 'boolean'];
+        return ['include_in_preview' => 'boolean', 'release_at' => 'datetime', 'release_after_days' => 'integer'];
     }
 
     /** Lessons are addressed by id in the studio; learner URLs bind `{lesson:slug}` explicitly. */
@@ -87,6 +88,12 @@ class Lesson extends Model
     {
         return $this->attachment_path && ! Storage::disk('local')->exists($this->attachment_path)
             && Storage::disk('public')->exists($this->attachment_path) ? 'public' : 'local';
+    }
+
+    /** The drip rule that applies: the lesson's own, otherwise its chapter's. */
+    public function releaseRule(): ?array
+    {
+        return $this->ownReleaseRule() ?? $this->chapter?->ownReleaseRule();
     }
 
     public function isCompletedBy(?User $user): bool

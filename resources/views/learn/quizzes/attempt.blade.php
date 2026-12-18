@@ -1,11 +1,11 @@
 @php use App\Enums\QuestionType; @endphp
 <x-layouts.app :title="$quiz->title" width="max-w-3xl">
-    <div x-data="quizPlayer({ total: {{ $questions->count() }}, durationSeconds: {{ $quiz->duration_minutes ? $quiz->duration_minutes * 60 : 'null' }} })">
+    <div x-data="quizPlayer({ total: {{ $questions->count() }}, remainingSeconds: {{ $attempt->remainingSeconds() ?? 'null' }} })">
         <div class="sticky top-14 z-20 -mx-4 mb-5 bg-background-full/90 px-4 pt-2 pb-3 backdrop-blur">
         <div class="mb-3 flex items-center justify-between gap-3">
             <div>
                 <h1 class="text-title-3-semibold text-text-primary">{{ $quiz->title }}</h1>
-                <p class="text-body-regular text-text-secondary">{{ __('Question') }} <span x-text="index + 1"></span> / {{ $questions->count() }}</p>
+                <p class="text-body-regular text-text-secondary">{{ __('Question') }} <span x-text="index + 1"></span> / {{ $questions->count() }}@if ($attemptsAllowed) · {{ __('Attempt :number of :max', ['number' => $attemptNumber, 'max' => $attemptsAllowed]) }}@endif</p>
             </div>
             <template x-if="remaining !== null">
                 <span class="flex items-center gap-1 rounded-lg bg-background-tertiary-default px-2.5 py-1 text-body-semibold tabular-nums" :class="remaining < 60 ? 'text-text-error-primary' : 'text-text-primary'"><i class="ri-timer-line"></i><span x-text="clock"></span></span>

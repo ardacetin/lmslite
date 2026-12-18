@@ -13,10 +13,18 @@
                 <div><p class="text-caption-1-medium text-text-tertiary">{{ __('Questions') }}</p><p class="text-headline-semibold text-text-primary">{{ $quiz->limit_questions_to ? min($quiz->limit_questions_to, $quiz->questions_count) : $quiz->questions_count }}</p></div>
                 <div><p class="text-caption-1-medium text-text-tertiary">{{ __('Passing score') }}</p><p class="text-headline-semibold text-text-primary">%{{ $quiz->passing_percentage }}</p></div>
                 <div><p class="text-caption-1-medium text-text-tertiary">{{ __('Time limit') }}</p><p class="text-headline-semibold text-text-primary">{{ $quiz->duration_minutes ? __(':min min', ['min' => $quiz->duration_minutes]) : __('None') }}</p></div>
-                <div><p class="text-caption-1-medium text-text-tertiary">{{ __('Attempts') }}</p><p class="text-headline-semibold text-text-primary">{{ $submissions->count() }} / {{ $quiz->max_attempts ?: '∞' }}</p></div>
+                <div><p class="text-caption-1-medium text-text-tertiary">{{ __('Attempts') }}</p><p class="text-headline-semibold text-text-primary">{{ $attemptsAllowed ? __(':used of :max', ['used' => $attemptsUsed, 'max' => $attemptsAllowed]) : $attemptsUsed.' / ∞' }}</p></div>
             </div>
             @if ($quiz->negative_marking)
                 <x-ui.notification type="info" class="mt-4">{{ __('Negative marking: :marks mark(s) are deducted for each wrong answer.', ['marks' => $quiz->marks_to_cut]) }}</x-ui.notification>
+            @endif
+            @if ($quiz->limit_questions_to && $quiz->limit_questions_to < $quiz->questions_count)
+                <x-ui.notification type="info" class="mt-4">{{ __('Each attempt draws :count random questions from a pool of :total.', ['count' => $quiz->limit_questions_to, 'total' => $quiz->questions_count]) }}</x-ui.notification>
+            @endif
+            @if ($resuming)
+                <x-ui.notification type="info" class="mt-4">{{ __('You have an attempt in progress. Resume it to see the same questions.') }}@if ($quiz->duration_minutes) {{ __('The clock keeps running while you are away.') }}@endif</x-ui.notification>
+            @elseif ($quiz->duration_minutes && $canAttempt)
+                <x-ui.notification type="info" class="mt-4">{{ __('The clock starts when you start the quiz and keeps running if you leave the page. Your answers are submitted when time is up.') }}</x-ui.notification>
             @endif
             @if (! $quiz->isOpen())
                 <x-ui.notification type="error" class="mt-4">{{ __('This quiz is not open right now.') }}
@@ -26,7 +34,7 @@
             @endif
             <x-slot:footer>
                 @if ($canAttempt)
-                    <x-ui.button :href="route('quizzes.attempt', ['quiz' => $quiz, 'return' => $returnTo])" icon="ri-play-fill">{{ $submissions->isEmpty() ? __('Start quiz') : __('Try again') }}</x-ui.button>
+                    <x-ui.button :href="route('quizzes.attempt', ['quiz' => $quiz, 'return' => $returnTo])" icon="ri-play-fill">{{ $resuming ? __('Resume quiz') : ($submissions->isEmpty() ? __('Start quiz') : __('Try again')) }}</x-ui.button>
                 @else
                     <span class="text-body-medium text-text-tertiary">{{ __('No attempts left.') }}</span>
                 @endif

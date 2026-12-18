@@ -9,6 +9,7 @@ use App\Models\Enrollment;
 use App\Models\Program;
 use App\Models\User;
 use App\Notifications\LmsNotification;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -19,7 +20,25 @@ class EnrollmentService
         return $user !== null
             && $course->published
             && ! $course->upcoming
-            && ! $course->disable_self_learning;
+            && ! $course->disable_self_learning
+            && $this->missingPrerequisites($user, $course)->isEmpty();
+    }
+
+    /**
+     * Prerequisite courses the user has not completed yet. Unpublished ones are left out, as learners
+     * could not take them. Staff enrolling learners (by hand, in batches) do not go through this check.
+     */
+    public function missingPrerequisites(?User $user, Course $course): Collection
+    {
+        $prerequisites = $course->prerequisites->where('published', true);
+        if ($prerequisites->isEmpty() || ! $user) {
+            return $prerequisites->values();
+        }
+
+        $completed = Enrollment::query()->where('user_id', $user->id)->whereIn('course_id', $prerequisites->pluck('id'))
+            ->whereNotNull('completed_at')->pluck('course_id');
+
+        return $prerequisites->reject(fn (Course $prerequisite) => $completed->contains($prerequisite->id))->values();
     }
 
     public function enroll(User $user, Course $course, ?Batch $batch = null, string $memberType = 'student'): Enrollment

@@ -78,7 +78,7 @@ class EmailController extends Controller
     public function preview(Request $request, EmailTemplate $template, LifecycleMailer $mailer)
     {
         $template->fill($request->only('subject', 'body'));
-        [$subject, $body] = $mailer->render($template, $request->user(), $this->sampleVars($template->key));
+        [$subject, $body] = $mailer->render($template, $request->user(), $this->sampleVars($template->key, $mailer));
 
         return response(view('emails.template', [
             'html' => '<p style="margin:0 0 16px;font-size:12px;color:#8a8a8a;">'.e(__('Subject')).': <strong style="color:#171717;">'.e($subject).'</strong></p>'.Markdown::render($body),
@@ -89,7 +89,7 @@ class EmailController extends Controller
     public function test(Request $request, EmailTemplate $template, LifecycleMailer $mailer)
     {
         MailSettings::refresh();
-        [$subject, $body] = $mailer->render($template, $request->user(), $this->sampleVars($template->key));
+        [$subject, $body] = $mailer->render($template, $request->user(), $this->sampleVars($template->key, $mailer));
 
         try {
             Mail::to($request->user()->email)->send(new TemplateMail('[TEST] '.$subject, $body));
@@ -174,7 +174,7 @@ class EmailController extends Controller
         ]);
     }
 
-    protected function sampleVars(EmailTemplateKey $key): array
+    protected function sampleVars(EmailTemplateKey $key, LifecycleMailer $mailer): array
     {
         return match ($key) {
             EmailTemplateKey::EnrollNudge => ['popular_courses' => "- [Laravel ile Modern Web Geliştirme](#)\n- [Python'a Giriş](#)"],
@@ -182,7 +182,17 @@ class EmailController extends Controller
             EmailTemplateKey::Invitation => ['set_password_url' => route('login')],
             EmailTemplateKey::CourseReminder => ['course' => 'Laravel ile Modern Web Geliştirme', 'course_url' => route('courses.index'), 'progress' => '42'],
             EmailTemplateKey::CourseCompleted => ['course' => 'Laravel ile Modern Web Geliştirme', 'course_url' => route('courses.index'), 'certificate_url' => '['.__('View your certificate').'](#)'],
+            EmailTemplateKey::CourseAnnouncement => ['course' => 'Laravel ile Modern Web Geliştirme', 'announcement_title' => __('Live session on Friday'), 'announcement' => __('We will go over the questions from this week in a live session on Friday at 20:00.'), 'announcement_url' => route('courses.index')],
+            EmailTemplateKey::WeeklySummary => $this->sampleWeeklySummary($mailer),
             default => [],
         };
+    }
+
+    protected function sampleWeeklySummary(LifecycleMailer $mailer): array
+    {
+        return $mailer->weeklySummaryVars([[
+            'title' => 'Laravel ile Modern Web Geliştirme', 'url' => route('studio.courses.index'), 'new_enrollments' => 12, 'completions' => 3, 'active' => 41,
+            'inactive' => 7, 'pending_assignments' => 2, 'pending_quizzes' => 1,
+        ]]);
     }
 }

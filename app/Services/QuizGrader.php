@@ -7,6 +7,7 @@ use App\Enums\QuizSubmissionStatus;
 use App\Events\QuizSubmitted;
 use App\Models\Question;
 use App\Models\Quiz;
+use App\Models\QuizAttempt;
 use App\Models\QuizSubmission;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -16,19 +17,56 @@ use Illuminate\Support\Str;
 
 class QuizGrader
 {
-    /** Pick the questions for an attempt (shuffle + limit), keeping pivot marks. */
+    /**
+     * Draw the questions for a new attempt, keeping pivot marks. With "questions per attempt" set, a random subset
+     * is drawn; it keeps the quiz order unless the questions are shuffled too.
+     */
     public function questionsFor(Quiz $quiz): Collection
     {
         $questions = $quiz->questions()->with('options')->get();
 
+        if ($quiz->limit_questions_to && $quiz->limit_questions_to < $questions->count()) {
+            $drawn = $questions->random($quiz->limit_questions_to)->pluck('id');
+            $questions = $questions->whereIn('id', $drawn);
+        }
         if ($quiz->shuffle_questions) {
             $questions = $questions->shuffle();
         }
-        if ($quiz->limit_questions_to) {
-            $questions = $questions->take($quiz->limit_questions_to);
-        }
 
         return $questions->values();
+    }
+
+    /** Start an attempt: draw its questions and record the server-side start time. */
+    public function start(Quiz $quiz, User $user): ?QuizAttempt
+    {
+        $questions = $this->questionsFor($quiz);
+        if ($questions->isEmpty()) {
+            return null;
+        }
+
+        return $quiz->attempts()->create([
+            'user_id' => $user->id,
+            'question_ids' => $questions->pluck('id')->all(),
+            'started_at' => now(),
+            'expires_at' => $quiz->duration_minutes ? now()->addMinutes($quiz->duration_minutes) : null,
+        ]);
+    }
+
+    /** The questions of an attempt, in the order they were shown. */
+    public function questionsOf(QuizAttempt $attempt): Collection
+    {
+        return $this->orderedQuestions($attempt->quiz, $attempt->question_ids);
+    }
+
+    /** Grade an attempt and close it. Late answers (past the time limit and its grace period) are not counted. */
+    public function submitAttempt(QuizAttempt $attempt, array $answers): QuizSubmission
+    {
+        return DB::transaction(function () use ($attempt, $answers) {
+            $submission = $this->grade($attempt->quiz, $attempt->user, $attempt->isLate() ? [] : $answers, $attempt->question_ids, $attempt->started_at);
+            $attempt->update(['quiz_submission_id' => $submission->id]);
+
+            return $submission;
+        });
     }
 
     /**
@@ -39,7 +77,7 @@ class QuizGrader
      */
     public function grade(Quiz $quiz, User $user, array $answers, array $questionIds, ?CarbonInterface $startedAt = null): QuizSubmission
     {
-        $questions = $quiz->questions()->with('options')->whereIn('questions.id', $questionIds)->get();
+        $questions = $this->orderedQuestions($quiz, $questionIds);
 
         return DB::transaction(function () use ($quiz, $user, $answers, $questions, $startedAt) {
             $submission = QuizSubmission::query()->create([
@@ -68,6 +106,15 @@ class QuizGrader
 
             return $submission;
         });
+    }
+
+    /** @param  array<int>  $questionIds */
+    protected function orderedQuestions(Quiz $quiz, array $questionIds): Collection
+    {
+        $position = array_flip(array_values($questionIds));
+
+        return $quiz->questions()->with('options')->whereIn('questions.id', $questionIds)->get()
+            ->sortBy(fn (Question $question) => $position[$question->id])->values();
     }
 
     /** @return array{0: ?bool, 1: float, 2: array} */

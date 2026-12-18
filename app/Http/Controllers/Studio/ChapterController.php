@@ -22,7 +22,8 @@ class ChapterController extends Controller
     public function update(Request $request, Chapter $chapter)
     {
         $this->authorize('update', $chapter->course);
-        $chapter->update($request->validate(['title' => ['required', 'string', 'max:255']]));
+        $data = $request->validate(['title' => ['required', 'string', 'max:255'], ...Chapter::releaseValidation()]);
+        $chapter->update(['title' => $data['title'], ...Chapter::releaseAttributes($data)]);
 
         return back()->with('success', __('Chapter saved.'));
     }
