@@ -1518,5 +1518,8 @@
     "This is not a SCORM or H5P package: imsmanifest.xml or h5p.json was not found.": "This is not a SCORM or H5P package: imsmanifest.xml or h5p.json was not found.",
     "Time spent": "Time spent",
     "Upload package": "Upload package",
-    "Your result could not be saved. Check your connection and try again.": "Your result could not be saved. Check your connection and try again."
+    "Your result could not be saved. Check your connection and try again.": "Your result could not be saved. Check your connection and try again.",
+    "Sessions": "Sessions",
+    "Completed at": "Completed at",
+    "Started at": "Started at"
 }
