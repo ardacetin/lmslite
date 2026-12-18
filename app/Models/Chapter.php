@@ -18,6 +18,12 @@ class Chapter extends Model
         return $this->belongsTo(Course::class);
     }
 
+    protected static function booted(): void
+    {
+        // Lessons go with a cascading foreign key, which skips model events: remove their package files here.
+        static::deleting(fn (self $model) => ContentPackage::query()->whereIn('lesson_id', $model->lessons()->select('id'))->get()->each->delete());
+    }
+
     public function lessons(): HasMany
     {
         return $this->hasMany(Lesson::class)->orderBy('position')->orderBy('id');

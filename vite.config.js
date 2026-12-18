@@ -10,6 +10,10 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    css: {
+        // h5p-standalone's stylesheet still carries old IE hacks (*width); drop them instead of failing the build.
+        lightningcss: { errorRecovery: true },
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

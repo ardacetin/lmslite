@@ -126,6 +126,16 @@ function formatSize(bytes) {
 }
 
 export function registerFilePreviews() {
+    // data-max-bytes: refuse a file the server would reject before the whole upload is sent.
+    document.addEventListener('change', (event) => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.dataset.maxBytes) return;
+        const max = Number(input.dataset.maxBytes);
+        const file = input.files?.[0];
+        input.setCustomValidity(file && max > 0 && file.size > max ? input.dataset.maxMessage || `${file.name}: ${formatSize(file.size)} > ${formatSize(max)}` : '');
+        input.reportValidity();
+    });
+
     document.addEventListener('change', (event) => {
         const input = event.target;
         if (!(input instanceof HTMLInputElement) || input.type !== 'file' || input.hasAttribute('data-no-preview')) return;
