@@ -5,6 +5,20 @@
         <div class="lg:col-span-2">
             @include('partials.logo')
             <p class="mt-3 max-w-sm text-body-regular text-pretty text-text-secondary">{{ __($lmsSettings['site_tagline']) }}</p>
+            @if ($lmsSettings['newsletter_enabled'])
+                <form method="POST" action="{{ route('newsletter.subscribe') }}" class="mt-5 max-w-sm" id="newsletter">
+                    @csrf
+                    <label for="newsletter_email" class="text-body-medium text-text-primary">{{ __('Get an email when a new course opens') }}</label>
+                    <div class="mt-2 flex gap-2">
+                        <input type="email" name="email" id="newsletter_email" required maxlength="191" autocomplete="email" placeholder="{{ __('Your email address') }}"
+                            class="h-10 min-w-0 flex-1 rounded-2lg bg-background-tertiary-default px-3 text-body-regular text-text-primary ring-2 ring-inset ring-transparent outline-none placeholder:text-text-tertiary hover:ring-border-button-hover focus:ring-border-button-active">
+                        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+                        <x-ui.button icon="ri-mail-add-line">{{ __('Subscribe') }}</x-ui.button>
+                    </div>
+                    @error('email', 'newsletter')<x-ui.hint error>{{ $message }}</x-ui.hint>@enderror
+                    <p class="mt-2 text-caption-1-regular text-text-tertiary">{{ __('No spam. Unsubscribe with one click.') }}</p>
+                </form>
+            @endif
             @if ($lmsSettings['contact_email'])
                 <a href="mailto:{{ $lmsSettings['contact_email'] }}" class="mt-4 inline-flex items-center gap-1.5 text-body-medium text-text-secondary hover:text-text-primary">
                     <i class="ri-mail-line text-[16px]"></i>{{ $lmsSettings['contact_email'] }}

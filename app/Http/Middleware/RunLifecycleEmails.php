@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\LifecycleMailer;
+use App\Services\NewsletterService;
 use App\Support\Settings;
 use Closure;
 use Illuminate\Http\Request;
@@ -29,6 +30,16 @@ class RunLifecycleEmails
         if (! app()->runningUnitTests() && setting('mail_enabled') && Cache::add(LifecycleMailer::HOURLY_LOCK, true, now()->addHour())) {
             // always: also after error responses, otherwise the hour's lock is taken and nothing is sent.
             defer(fn () => app(LifecycleMailer::class)->runScheduled(), always: true);
+        }
+
+        // Newsletter campaigns go out in small batches, checked at most once a minute.
+        if (! app()->runningUnitTests() && setting('mail_enabled') && Cache::add(NewsletterService::TICK, true, now()->addMinute())) {
+            defer(function () {
+                $newsletter = app(NewsletterService::class);
+                if ($newsletter->hasWork()) {
+                    $newsletter->processBatch();
+                }
+            }, always: true);
         }
 
         return $response;

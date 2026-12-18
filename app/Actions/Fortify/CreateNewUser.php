@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Services\NewsletterService;
 use App\Support\SignupFields;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -67,6 +68,10 @@ class CreateNewUser implements CreatesNewUsers
         SignupFields::save($user, (array) ($input['extra'] ?? []), $fields);
 
         $user->assignRole(Role::Student->value);
+
+        if (! empty($input['newsletter']) && setting('newsletter_enabled')) {
+            rescue(fn () => app(NewsletterService::class)->subscribe($user->email, $user->name, $user, 'signup'));
+        }
 
         return $user;
     }

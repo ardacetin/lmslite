@@ -56,9 +56,15 @@ class Settings
         'points_assignment_passed' => 20,
         'points_course_completed' => 100,
         'points_backfilled' => false,
+        'newsletter_enabled' => true,
+        'newsletter_double_opt_in' => true,
+        'newsletter_batch_size' => 20,
+        'newsletter_new_course' => 'draft',
+        'newsletter_new_course_subject' => 'Yeni eğitim: {{course}}',
+        'newsletter_new_course_body' => "Merhaba {{name}},\n\n**{{site_name}}** kataloğuna yeni bir eğitim eklendi.\n\n### {{course}}\n\n{{course_summary}}\n\n[Eğitimi incele]({{course_url}})\n\nTüm eğitimlere göz atmak için: [Eğitimler]({{courses_url}})",
     ];
 
-    public const BOOLEANS = ['logo_show_name', 'allow_signup', 'allow_guest_access', 'require_email_verification', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'accessibility_widget', 'home_initialized', 'home_show_proof', 'mail_enabled', 'points_enabled', 'points_backfilled'];
+    public const BOOLEANS = ['logo_show_name', 'allow_signup', 'allow_guest_access', 'require_email_verification', 'show_batches', 'show_programs', 'show_certificates', 'show_blog', 'accessibility_widget', 'home_initialized', 'home_show_proof', 'mail_enabled', 'points_enabled', 'points_backfilled', 'newsletter_enabled', 'newsletter_double_opt_in'];
 
     protected ?array $values = null;
 

@@ -15,6 +15,7 @@ class TemplateMail extends Mailable
         public string $subjectLine,
         public string $bodyMarkdown,
         public ?string $unsubscribeUrl = null,
+        public ?string $unsubscribeLabel = null,
     ) {}
 
     public function envelope(): Envelope
@@ -31,6 +32,7 @@ class TemplateMail extends Mailable
                 'html' => Markdown::render($this->bodyMarkdown),
                 'text' => $this->bodyMarkdown,
                 'unsubscribeUrl' => $this->unsubscribeUrl,
+                'unsubscribeLabel' => $this->unsubscribeLabel,
             ],
         );
     }

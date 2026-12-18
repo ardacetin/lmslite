@@ -39,3 +39,4 @@ Artisan::command('lms:admin {email} {--name=Admin} {--password=}', function (str
 })->purpose('Create (or promote) an administrator account');
 
 Schedule::command('lms:send-lifecycle-emails')->hourly()->withoutOverlapping();
+Schedule::command('lms:send-newsletters')->everyMinute()->withoutOverlapping();
