@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Learn;
 use App\Http\Controllers\Controller;
 use App\Models\BatchAssessment;
 use App\Models\Quiz;
+use App\Models\QuizAttempt;
 use App\Models\QuizSubmission;
 use App\Models\User;
+use App\Services\ProgressService;
 use App\Services\QuizGrader;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 class QuizController extends Controller
@@ -21,28 +22,37 @@ class QuizController extends Controller
         if ($user->isModerator() || $quiz->isEditableBy($user)) {
             return true;
         }
-        if ($quiz->course_id && $user->enrollments()->where('course_id', $quiz->course_id)->exists()) {
-            return true;
-        }
-        if ($quiz->lessons()->whereIn('course_id', $user->enrollments()->select('course_id'))->exists()) {
-            return true;
-        }
-
-        return BatchAssessment::query()
+        $inBatch = fn () => BatchAssessment::query()
             ->where('assessable_type', 'quiz')->where('assessable_id', $quiz->id)
             ->whereIn('batch_id', $user->batchEnrollments()->select('batch_id'))
             ->exists();
+
+        // Inside a lesson, the quiz opens when the lesson is released (drip release).
+        $lessons = $quiz->lessons()->whereIn('course_id', $user->enrollments()->select('course_id'))->get();
+        if ($lessons->isNotEmpty()) {
+            return app(ProgressService::class)->anyReleased($user, $lessons) || $inBatch();
+        }
+        if ($quiz->course_id && $user->enrollments()->where('course_id', $quiz->course_id)->exists()) {
+            return true;
+        }
+
+        return $inBatch();
     }
 
     public function show(Request $request, Quiz $quiz)
     {
-        abort_unless(self::canTake($request->user(), $quiz), 403);
+        $user = $request->user();
+        abort_unless(self::canTake($user, $quiz), 403);
+        $openAttempt = Cache::lock($this->lockKey($quiz, $user), 30)->block(10, fn () => $this->openAttempt($quiz, $user));
+        $grant = $quiz->grantFor($user);
 
         return view('learn.quizzes.show', [
             'quiz' => $quiz->loadCount('questions'),
-            'submissions' => $quiz->submissions()->where('user_id', $request->user()->id)->latest()->get(),
-            'canAttempt' => $quiz->canAttempt($request->user()),
-            'totalMarks' => $quiz->totalMarks(),
+            'submissions' => $quiz->submissions()->where('user_id', $user->id)->latest()->get(),
+            'canAttempt' => $openAttempt !== null || $quiz->canAttempt($user),
+            'resuming' => $openAttempt !== null,
+            'attemptsUsed' => $quiz->attemptsBy($user, $grant),
+            'attemptsAllowed' => $quiz->allowedAttempts($user, $grant),
             'returnTo' => $this->safeReturn($request),
         ]);
     }
@@ -52,23 +62,26 @@ class QuizController extends Controller
         $user = $request->user();
         abort_unless(self::canTake($user, $quiz), 403);
 
-        if (! $quiz->canAttempt($user)) {
+        // Reloading the page resumes the running attempt: same questions, same clock.
+        $attempt = Cache::lock($this->lockKey($quiz, $user), 30)->block(10, function () use ($quiz, $user) {
+            return $this->openAttempt($quiz, $user) ?? ($quiz->canAttempt($user) ? $this->grader->start($quiz, $user) : false);
+        });
+
+        if ($attempt === false) {
             return redirect()->route('quizzes.show', $quiz)->with('error', __('You cannot attempt this quiz now.'));
         }
-
-        $questions = $this->grader->questionsFor($quiz);
-        if ($questions->isEmpty()) {
+        if ($attempt === null) {
             return redirect()->route('quizzes.show', $quiz)->with('error', __('This quiz has no questions yet.'));
         }
 
-        $request->session()->put("quiz_attempt.{$quiz->id}", [
-            'questions' => $questions->pluck('id')->all(),
-            'started_at' => now()->toIso8601String(),
-        ]);
+        $grant = $quiz->grantFor($user);
 
         return view('learn.quizzes.attempt', [
             'quiz' => $quiz,
-            'questions' => $questions,
+            'attempt' => $attempt,
+            'questions' => $this->grader->questionsOf($attempt),
+            'attemptNumber' => $quiz->attemptsBy($user, $grant) + 1,
+            'attemptsAllowed' => $quiz->allowedAttempts($user, $grant),
             'returnTo' => $this->safeReturn($request),
         ]);
     }
@@ -77,29 +90,27 @@ class QuizController extends Controller
     {
         $user = $request->user();
         abort_unless(self::canTake($user, $quiz), 403);
+        $data = $request->validate(['answers' => ['nullable', 'array']]);
 
-        $attempt = $request->session()->pull("quiz_attempt.{$quiz->id}");
-        if (! $attempt || ! $quiz->canAttempt($user)) {
+        // One submission at a time per learner and quiz, so a double submit cannot grade the attempt twice.
+        $submission = Cache::lock($this->lockKey($quiz, $user), 30)->block(10, function () use ($quiz, $user, $data) {
+            $attempt = $quiz->attempts()->open()->where('user_id', $user->id)->latest('id')->first();
+            if (! $attempt) {
+                return null;
+            }
+
+            // The clock runs in the browser and submits at zero; the server enforces it too, with a short grace
+            // period for slow connections. A later submit still uses up the attempt, but without its answers.
+            if ($attempt->isLate()) {
+                session()->flash('error', __('Time was up, so the answers of this attempt were not accepted.'));
+            }
+
+            return $this->grader->submitAttempt($attempt, $data['answers'] ?? []);
+        });
+
+        if (! $submission) {
             return redirect()->route('quizzes.show', $quiz)->with('error', __('Your quiz session has expired. Please start again.'));
         }
-
-        $data = $request->validate(['answers' => ['nullable', 'array']]);
-        $startedAt = Carbon::parse($attempt['started_at']);
-
-        // The timer runs in the browser; the server enforces it too (with a short grace for slow
-        // connections). A late attempt still counts, but without its answers.
-        $answers = $data['answers'] ?? [];
-        if ($quiz->duration_minutes && now()->gt($startedAt->copy()->addMinutes($quiz->duration_minutes)->addSeconds(90))) {
-            $answers = [];
-            session()->flash('error', __('Time was up, so the answers of this attempt were not accepted.'));
-        }
-
-        // One submission at a time per learner and quiz, so parallel requests cannot exceed the attempt limit.
-        $submission = Cache::lock("quiz-submit:{$quiz->id}:{$user->id}", 30)->block(10, function () use ($quiz, $user, $answers, $attempt, $startedAt) {
-            abort_unless($quiz->canAttempt($user), 409);
-
-            return $this->grader->grade($quiz, $user, $answers, $attempt['questions'], $startedAt);
-        });
 
         return redirect()->route('quizzes.result', ['submission' => $submission, 'return' => $this->safeReturn($request)]);
     }
@@ -117,6 +128,27 @@ class QuizController extends Controller
             'returnTo' => $this->safeReturn($request),
             'canRetry' => $submission->user_id === $user->id && $submission->quiz->canAttempt($user),
         ]);
+    }
+
+    /**
+     * The learner's running attempt. One whose time ran out without a submit (tab closed, connection lost) is
+     * closed here and graded with no answers, so it still counts as an attempt.
+     */
+    protected function openAttempt(Quiz $quiz, User $user): ?QuizAttempt
+    {
+        $attempt = $quiz->attempts()->open()->where('user_id', $user->id)->latest('id')->first();
+        if ($attempt?->isLate()) {
+            $this->grader->submitAttempt($attempt, []);
+
+            return null;
+        }
+
+        return $attempt;
+    }
+
+    protected function lockKey(Quiz $quiz, User $user): string
+    {
+        return "quiz-attempt:{$quiz->id}:{$user->id}";
     }
 
     /** Only allow same-site relative return paths. */

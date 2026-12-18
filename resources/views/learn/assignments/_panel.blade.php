@@ -6,13 +6,23 @@
     <div class="flex flex-col gap-4">
         <div class="prose-lms">{!! $assignment->question_html !!}</div>
 
-        @if ($assignment->schedule_end)
-            <p class="text-caption-1-medium text-text-tertiary"><i class="ri-time-line"></i> {{ __('Due: :date', ['date' => $assignment->schedule_end->translatedFormat('d M Y H:i')]) }}</p>
+        @if ($assignment->due_at || $assignment->schedule_end)
+            <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption-1-medium text-text-tertiary">
+                @if ($assignment->due_at)
+                    <span @class(['text-status-orange-text' => $assignment->isPastDue() && ! $submission])><i class="ri-time-line"></i> {{ __('Due: :date', ['date' => $assignment->due_at->translatedFormat('d M Y H:i')]) }}</span>
+                @endif
+                @if ($assignment->schedule_end)
+                    <span><i class="ri-lock-line"></i> {{ __('Closes: :date', ['date' => $assignment->schedule_end->translatedFormat('d M Y H:i')]) }}</span>
+                @endif
+            </p>
+        @endif
+        @if (! $submission && $assignment->isPastDue() && $assignment->isOpen())
+            <x-ui.notification type="info">{{ __('The due date has passed. You can still submit, but your work will be marked late.') }}</x-ui.notification>
         @endif
 
         @if ($submission)
             <div class="rounded-2lg bg-background-secondary-default p-3 text-body-regular">
-                <p class="mb-1 text-body-medium text-text-primary">{{ __('Your submission') }} <span class="text-caption-1-regular text-text-tertiary">· {{ $submission->updated_at->diffForHumans() }}</span></p>
+                <p class="mb-1 flex flex-wrap items-center gap-1 text-body-medium text-text-primary">{{ __('Your submission') }} <span class="text-caption-1-regular text-text-tertiary">· {{ ($submission->submitted_at ?? $submission->updated_at)->diffForHumans() }}</span>@if ($submission->isLate())<x-ui.chip color="orange">{{ __('Late') }}</x-ui.chip>@endif</p>
                 @if ($submission->answer)<div class="prose-lms">{!! $submission->answer_html !!}</div>@endif
                 @if ($submission->url)<a href="{{ $submission->url }}" target="_blank" rel="noopener nofollow" class="text-accent-600 hover:underline break-all">{{ $submission->url }}</a>@endif
                 @if ($submission->attachment_path)<a href="{{ route('assignments.file', $submission) }}" class="inline-flex items-center gap-1 text-accent-600 hover:underline"><i class="ri-attachment-2"></i>{{ $submission->attachment_name }}</a>@endif

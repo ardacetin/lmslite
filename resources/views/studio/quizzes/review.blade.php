@@ -1,10 +1,13 @@
 @php use App\Enums\QuestionType; @endphp
 <x-layouts.app :title="__('Review submission')" width="max-w-3xl">
-    <x-ui.page-header :title="$submission->user->name" :description="$submission->quiz->title.' · '.$submission->submitted_at?->translatedFormat('d M Y H:i')">
+    <x-ui.page-header :title="$submission->user->name" :description="$submission->quiz->title.' · '.$submission->submitted_at?->translatedFormat('d M Y H:i').' · '.trans_choice(':count question|:count questions', $submission->answers->count())">
         <x-slot:breadcrumb><x-ui.breadcrumb :items="[__('Quizzes') => route('studio.quizzes.index'), $submission->quiz->title => route('studio.quizzes.submissions', $submission->quiz), __('Review') => null]" /></x-slot:breadcrumb>
         <x-slot:actions><x-ui.chip size="bold" :color="$submission->passed ? 'green' : ($submission->status->value === 'pending_review' ? 'yellow' : 'red')">%{{ round($submission->percentage) }}</x-ui.chip></x-slot:actions>
     </x-ui.page-header>
 
+    @if ($submission->quiz->limit_questions_to || $submission->quiz->shuffle_questions)
+        <x-ui.notification type="info" class="mt-6">{{ __('These are the questions this learner got, in the order they were shown.') }}</x-ui.notification>
+    @endif
     <form method="POST" action="{{ route('studio.quiz-submissions.update', $submission) }}" class="mt-6 flex flex-col gap-4">
         @csrf @method('PUT')
         @foreach ($submission->answers as $answer)

@@ -14,7 +14,7 @@ class Assignment extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'question', 'type', 'grade_assignment', 'show_answer', 'answer', 'course_id', 'schedule_start', 'schedule_end', 'created_by'];
+    protected $fillable = ['title', 'question', 'type', 'grade_assignment', 'show_answer', 'answer', 'course_id', 'schedule_start', 'schedule_end', 'due_at', 'created_by'];
 
     protected function casts(): array
     {
@@ -24,6 +24,7 @@ class Assignment extends Model
             'show_answer' => 'boolean',
             'schedule_start' => 'datetime',
             'schedule_end' => 'datetime',
+            'due_at' => 'datetime',
         ];
     }
 
@@ -63,6 +64,11 @@ class Assignment extends Model
 
         return (! $this->schedule_start || $now->gte($this->schedule_start))
             && (! $this->schedule_end || $now->lte($this->schedule_end));
+    }
+
+    public function isPastDue(): bool
+    {
+        return $this->due_at !== null && now()->gt($this->due_at);
     }
 
     public function needsFile(): bool

@@ -13,6 +13,7 @@
         <nav class="flex flex-col gap-1 overflow-y-auto [scrollbar-width:none] *:shrink-0">
             @auth
                 @include('partials.nav-item', ['route' => 'dashboard', 'icon' => 'ri-home-5-line', 'label' => __('Dashboard')])
+                @include('partials.nav-item', ['route' => 'calendar.index', 'icon' => 'ri-calendar-line', 'label' => __('Calendar')])
             @endauth
             @include('partials.nav-item', ['route' => 'courses.index', 'pattern' => 'courses.*', 'icon' => 'ri-book-open-line', 'label' => __('Courses')])
             @if ($lmsSettings['show_batches'])
@@ -80,12 +81,13 @@
                     @include('partials.nav-item', ['route' => 'studio.users.index', 'pattern' => 'studio.users.*', 'icon' => 'ri-user-settings-line', 'label' => __('Users')])
 
                     <x-nav-group id="settings" :label="__('Settings')" icon="ri-settings-3-line"
-                                 :patterns="['studio.settings.*', 'studio.home.*', 'studio.emails.*', 'studio.signup-fields.*', 'studio.legal.*']">
+                                 :patterns="['studio.settings.*', 'studio.home.*', 'studio.emails.*', 'studio.signup-fields.*', 'studio.legal.*', 'studio.integrations.*']">
                         @include('partials.nav-item', ['route' => 'studio.settings.edit', 'pattern' => 'studio.settings.*', 'icon' => 'ri-equalizer-line', 'label' => __('General')])
                         @include('partials.nav-item', ['route' => 'studio.home.index', 'pattern' => 'studio.home.*', 'icon' => 'ri-home-gear-line', 'label' => __('Homepage')])
                         @include('partials.nav-item', ['route' => 'studio.emails.index', 'pattern' => 'studio.emails.*', 'icon' => 'ri-mail-settings-line', 'label' => __('Emails')])
                         @include('partials.nav-item', ['route' => 'studio.signup-fields.index', 'pattern' => 'studio.signup-fields.*', 'icon' => 'ri-survey-line', 'label' => __('Sign-up form')])
                         @include('partials.nav-item', ['route' => 'studio.legal.index', 'pattern' => 'studio.legal.*', 'icon' => 'ri-scales-3-line', 'label' => __('Legal pages')])
+                        @include('partials.nav-item', ['route' => 'studio.integrations.index', 'pattern' => 'studio.integrations.*', 'icon' => 'ri-plug-line', 'label' => __('API & webhooks')])
                     </x-nav-group>
                 @endcan
             @endcan

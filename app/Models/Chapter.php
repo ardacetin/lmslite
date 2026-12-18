@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasReleaseRule;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,9 +10,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Chapter extends Model
 {
-    use HasFactory;
+    use HasFactory, HasReleaseRule;
 
-    protected $fillable = ['course_id', 'title', 'position'];
+    protected $fillable = ['course_id', 'title', 'position', 'release_at', 'release_after_days'];
+
+    protected function casts(): array
+    {
+        return ['release_at' => 'datetime', 'release_after_days' => 'integer'];
+    }
 
     public function course(): BelongsTo
     {

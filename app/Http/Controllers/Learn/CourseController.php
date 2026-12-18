@@ -9,6 +9,7 @@ use App\Models\Certificate;
 use App\Models\CertificateRequest;
 use App\Models\Course;
 use App\Models\CourseReview;
+use App\Models\Lesson;
 use App\Services\EnrollmentService;
 use App\Services\EvaluationService;
 use App\Services\ProgressService;
@@ -57,10 +58,13 @@ class CourseController extends Controller
         $this->authorize('view', $course);
 
         $user = $request->user();
-        $course->load(['instructors', 'category', 'chapters.lessons', 'relatedCourses' => fn ($q) => $q->published(), 'reviews.user', 'evaluator']);
+        $course->load(['instructors', 'category', 'chapters.lessons', 'relatedCourses' => fn ($q) => $q->published(), 'reviews.user', 'evaluator', 'prerequisites']);
+        // The curriculum checks each lesson's release; give it its course and chapter so that does not query.
+        $course->chapters->each(fn ($chapter) => $chapter->lessons->each(fn ($l) => $l->setRelation('course', $course)->setRelation('chapter', $chapter)));
 
         $enrollment = $user?->enrollmentFor($course);
         $completed = $progress->completedLessonIds($user, $course);
+        $missingPrerequisites = $enrollment ? collect() : $enrollments->missingPrerequisites($user, $course);
 
         return view('learn.courses.show', [
             'course' => $course,
@@ -74,11 +78,20 @@ class CourseController extends Controller
             'canRequestEvaluation' => $user ? $evaluations->canRequest($user, $course) : false,
             'upcomingRequest' => $user ? CertificateRequest::where('user_id', $user->id)->where('course_id', $course->id)->where('status', CertificateRequestStatus::Upcoming)->first() : null,
             'batches' => $course->batches()->published()->where('end_date', '>=', today())->get(),
+            'opensAt' => fn (Lesson $lesson) => $progress->availableAt($user, $lesson, $enrollment ?? false),
+            'missingPrerequisites' => $missingPrerequisites,
+            'prerequisiteProgress' => $user && $missingPrerequisites->isNotEmpty()
+                ? $user->enrollments()->whereIn('course_id', $missingPrerequisites->pluck('id'))->pluck('progress', 'course_id')
+                : collect(),
+            'announcements' => $user?->can('viewAnnouncements', $course) ? $course->announcements()->with('author')->take(3)->get() : null,
         ]);
     }
 
     public function enroll(Request $request, Course $course, EnrollmentService $enrollments, ProgressService $progress)
     {
+        if ($enrollments->missingPrerequisites($request->user(), $course)->isNotEmpty()) {
+            return redirect()->route('courses.show', $course)->with('error', __('Complete the prerequisite courses first.'));
+        }
         abort_unless($enrollments->canSelfEnroll($request->user(), $course), 403, __('Self enrollment is not available for this course.'));
 
         $enrollments->enroll($request->user(), $course);

@@ -68,6 +68,28 @@ class ExportController extends Controller
         ])->setPaper('a4', 'portrait')->download($this->filename($course->slug, 'rapor', 'pdf'));
     }
 
+    /** Inactive learners of one course (same filter as the report page), as .xlsx. */
+    public function courseInactive(Request $request, Course $course)
+    {
+        $this->authorize('update', $course);
+        $days = CourseReportController::days($request);
+
+        return Spreadsheet::download($this->filename($course->slug, 'pasif-ogrenciler'), [
+            __('Inactive learners') => [
+                'headers' => [__('Full name'), __('Email'), __('Progress').' (%)', __('Last activity'), __('Enrolled'), __('Current lesson')],
+                'widths' => [28, 32, 14, 18, 18, 36],
+                'rows' => (new CourseReport($course))->inactive($days)->map(fn ($row) => [
+                    $row['enrollment']->user->name,
+                    $row['enrollment']->user->email,
+                    (float) $row['enrollment']->progress,
+                    $row['last_activity'],
+                    $row['enrollment']->created_at,
+                    $row['enrollment']->currentLesson?->title,
+                ]),
+            ],
+        ]);
+    }
+
     /** Learners of a batch with their progress in each batch course. */
     public function batchStudents(Batch $batch)
     {

@@ -96,7 +96,7 @@ class CourseController extends Controller
         $this->authorize('update', $course);
 
         return view('studio.courses.settings', [
-            'course' => $course->load('relatedCourses'),
+            'course' => $course->load('relatedCourses', 'prerequisites'),
             'evaluators' => User::role([Role::Evaluator->value, Role::Moderator->value, Role::Admin->value])->orderBy('name')->pluck('name', 'id'),
             'otherCourses' => Course::whereKeyNot($course->id)->orderBy('title')->pluck('title', 'id'),
         ]);
@@ -117,16 +117,22 @@ class CourseController extends Controller
             ...array_fill_keys(Course::DISPLAY_OPTIONS, ['boolean']),
             'related' => ['nullable', 'array'],
             'related.*' => ['integer', 'exists:courses,id'],
+            'prerequisites' => ['nullable', 'array'],
+            'prerequisites.*' => ['integer', 'exists:courses,id', Rule::notIn([$course->id])],
+        ], [
+            'prerequisites.*.not_in' => __('A course cannot be its own prerequisite.'),
         ]);
 
         if (! $request->user()->isModerator()) {
             unset($data['featured']);
         }
         $related = $data['related'] ?? [];
-        unset($data['related']);
+        $prerequisites = $data['prerequisites'] ?? [];
+        unset($data['related'], $data['prerequisites']);
 
         $course->update($data);
         $course->relatedCourses()->sync(array_diff($related, [$course->id]));
+        $course->prerequisites()->sync($prerequisites);
 
         return back()->with('success', __('Settings saved.'));
     }

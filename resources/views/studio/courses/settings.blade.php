@@ -7,6 +7,7 @@
                 <x-ui.switch name="enforce_lesson_completion" :checked="$course->enforce_lesson_completion" :label="__('Enforce lesson order')" :description="__('Learners must complete lessons in sequence.')" />
                 <x-ui.switch name="disable_self_learning" :checked="$course->disable_self_learning" :label="__('Disable self enrollment')" :description="__('Learners can only join through a batch or be added by an instructor.')" />
                 <x-ui.switch name="upcoming" :checked="$course->upcoming" :label="__('Upcoming')" :description="__('Show the course as coming soon; enrollment is closed.')" />
+                <x-ui.switch name="questions_open" :checked="$course->questions_open" :label="__('Enable lesson Q&A')" :description="__('Enrolled learners can ask questions under each lesson and reply to each other.')" />
                 @if (auth()->user()->isModerator())
                     <x-ui.switch name="featured" :checked="$course->featured" :label="__('Featured')" :description="__('Highlight this course in listings.')" />
                 @endif
@@ -37,6 +38,14 @@
                     <x-ui.select name="evaluator_id" :label="__('Evaluator')" :options="$evaluators" :value="$course->evaluator_id" :placeholder="__('Select…')" />
                 </div>
             </div>
+        </x-ui.card>
+        <x-ui.card :title="__('Prerequisites')" :description="__('Learners must complete these courses before they can enroll by themselves. Enrolling learners by hand or through a batch skips this check.')">
+            @php $pre = old('prerequisites', $course->prerequisites->pluck('id')->all()); @endphp
+            <select name="prerequisites[]" multiple size="6" aria-label="{{ __('Prerequisites') }}" class="w-full rounded-2lg border-0 bg-background-tertiary-default p-2 text-body-regular text-text-primary outline-none">
+                @foreach ($otherCourses as $id => $title)<option value="{{ $id }}" @selected(in_array($id, $pre))>{{ $title }}</option>@endforeach
+            </select>
+            @error('prerequisites.*')<x-ui.hint error>{{ $message }}</x-ui.hint>@enderror
+            <p class="mt-2 text-caption-1-regular text-text-tertiary">{{ __('Hold Ctrl/Cmd to select several.') }}</p>
         </x-ui.card>
         <x-ui.card :title="__('Related courses')">
             @php $rel = old('related', $course->relatedCourses->pluck('id')->all()); @endphp
