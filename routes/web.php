@@ -83,6 +83,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/my/certificates', [Learn\CertificateController::class, 'index'])->name('certificates.index');
 
+    Route::get('/leaderboard', [Learn\LeaderboardController::class, 'index'])->name('leaderboard');
+    Route::get('/courses/{course}/leaderboard', [Learn\LeaderboardController::class, 'course'])->name('courses.leaderboard');
+
     Route::get('/courses/{course}/evaluation', [Learn\EvaluationController::class, 'create'])->name('evaluations.create');
     Route::post('/courses/{course}/evaluation', [Learn\EvaluationController::class, 'store'])->name('evaluations.store');
     Route::post('/evaluation-requests/{certificateRequest}/cancel', [Learn\EvaluationController::class, 'cancel'])->name('evaluations.cancel');

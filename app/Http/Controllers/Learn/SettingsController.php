@@ -42,6 +42,7 @@ class SettingsController extends Controller
             'locale' => ['required', Rule::in(SetLocale::SUPPORTED)],
             'avatar' => ['nullable', 'image', 'max:2048'],
             'remove_avatar' => ['nullable', 'boolean'],
+            'show_on_leaderboard' => ['sometimes', 'boolean'],
         ]);
 
         if ($request->boolean('remove_avatar') && $user->avatar) {

@@ -186,6 +186,9 @@
                     @if ($canEdit)
                         <x-ui.button :href="route('studio.courses.edit', $course)" variant="secondary" icon="ri-edit-line" class="w-full">{{ __('Edit course') }}</x-ui.button>
                     @endif
+                    @if ($lmsSettings['points_enabled'] && ($enrollment || $canEdit))
+                        <x-ui.button :href="route('courses.leaderboard', $course)" variant="secondary" icon="ri-trophy-line" class="w-full">{{ __('Course leaderboard') }}</x-ui.button>
+                    @endif
 
                     <ul class="mt-1 flex flex-col gap-2 text-body-2-medium text-text-secondary">
                         @if ($course->show_lesson_count)<li class="flex items-center gap-2"><i class="ri-book-2-line text-foreground-icon-tertiary"></i>{{ trans_choice(':count lesson|:count lessons', $course->lessons_count) }}</li>@endif

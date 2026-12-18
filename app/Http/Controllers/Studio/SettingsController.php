@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Studio;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
+use App\Services\PointsService;
 use App\Support\Brand;
 use App\Support\Settings;
 use Illuminate\Http\Request;
@@ -43,6 +44,8 @@ class SettingsController extends Controller
             'favicon' => ['nullable', 'file', 'mimes:png,ico,jpg,jpeg,webp', 'max:512'],
             'remove_favicon' => ['nullable', 'boolean'],
             'brand_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'points_enabled' => ['boolean'],
+            ...collect(PointsService::SETTINGS)->mapWithKeys(fn ($key) => [$key => ['sometimes', 'required', 'integer', 'min:0', 'max:10000']])->all(),
         ]);
 
         // Uploaded images replace the old file; "remove" deletes it.
